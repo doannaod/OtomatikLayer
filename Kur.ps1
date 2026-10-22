@@ -36,7 +36,7 @@ try {
   throw
  }
  Write-Host ''
- Write-Host 'KURULUM TAMAMLANDI - v1.2.0' -ForegroundColor Green
+ Write-Host 'KURULUM TAMAMLANDI - v1.3.0' -ForegroundColor Green
  Write-Host $destination
  Write-Host ''
  Write-Host '1. Inventor 2027 uygulamasini acin.'

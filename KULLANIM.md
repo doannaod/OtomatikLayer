@@ -1,4 +1,4 @@
-﻿# Otomatik Layer 1.2.0 — Inventor 2027
+﻿# Otomatik Layer 1.3.0 — Inventor 2027
 
 Amaç: IDW/DWG çizim görünüşlerindeki parça ailelerini Inventor'da layer'lara ayırmak; AutoCAD'e geçince tek tek kalem ayırma işini azaltmak.
 
@@ -12,7 +12,7 @@ Bu paket derlenmiş, kurulabilir bir Inventor Add-In içerir. iLogic komutu yap�
 4. “KURULUM TAMAMLANDI” yazısını gördükten sonra Inventor 2027'yi açın.
 5. IDW/DWG teknik resminizi açın. Üstte **Otomatik Layer → Layer Ata** düğmesini kullanın.
 
-Pencere başlığında **v1.2.0** görmelisiniz. Kurulum mevcut eklentiyi günceller; eski eklenti klasörü yerel yedeklere taşınır. Çizim dosyalarına ve tek kalem tercihlerine dokunulmaz.
+Pencere başlığında **v1.3.0** görmelisiniz. Kurulum mevcut eklentiyi günceller; eski eklenti klasörü yerel yedeklere taşınır. Çizim dosyalarına ve tek kalem tercihlerine dokunulmaz.
 
 Sekme görünmüyorsa **Tools → Add-Ins** bölümünde **Otomatik Layer** kaydını bulun. **Loaded / Load Automatically** seçeneklerini açın. Engellenmiş görünüyorsa bu eklentinin engelini kaldırın. Yeniden başlatın. Listede de yoksa aşağıdaki elle kurulumu kontrol edin. Autodesk'in yerel eklenti yükleme güvenliği nedeniyle ilk açılışta bu işlem gerekebilir.
 
@@ -47,6 +47,32 @@ Makine (Tek Kalem seçili)  → Ekipman
 ```
 
 Makinenin iç flanşı genel flanş ailesine girmez. Genel flanş ataması makinenin içindeki atamayı bozmaz. İç içe işaretli montajlarda en üstteki tek kalem montaj geçerlidir.
+
+## 1.3.0 — İşlem ilerlemesi
+
+**Uygula** sırasında alt bölümde aşağıdakiler gösterilir:
+
+- Aşama: layer hazırlama, görünüş kontrolü, çizgileri alma, atama, son doğrulama, Inventor işlemini tamamlama veya hata sonrası geri alma.
+- İşlenen sayfa/görünüş, kaynak parça adı ve hedef layer.
+- Tamamlanan **parça/görünüş** sayısı ve toplamı. Bir alt IPT birden fazla görünüşte işlenirse her görünüş ayrı iş sayılır. Çizgisi olmayan ama kontrol edilen parça da bu sayaca dahildir. Tek kalem ekipmanın içindeki alt parçalar işlenirken sayaçta ayrı görünür; ekipmanın layer sahipliği değişmez.
+- Atanıp ilk kontrolden geçen çizgi segmenti sayısı ve son doğrulamanın tamamlanan/toplam sayısı.
+- Son ilerleme bildiriminin kaç saniye önce geldiği ve ilerleme dosyasının yolu.
+
+Çubuk **mevcut aşamanın** ilerlemesini gösterir; bütün işin tahmini süresi veya genel yüzdesi değildir. Atama sırasında toplam parça/görünüş sayısı, son doğrulamada toplam segment sayısı kullanılır. Çizgi toplamını bulmak için ayrıca pahalı bir ön tarama yapılmaz. Hazırlık, işlemi tamamlama ve geri alma sırasında hareketli bekleme çubuğu gösterilir. Tamamlanma yalnız Inventor transaction End çağrısı döndükten sonra bildirilir.
+
+Son bildirim 20 saniyeden eskiyse **Inventor işlemi bekleniyor; hata olduğu doğrulanmadı.** açıklaması gösterilir. Inventor'un tek bir uzun ve bloklayan API çağrısında Windows Forms zamanlayıcısı da çalışamayabilir; böyle bir çağrının içinde canlı çizgi sayısı veya kesin kilitlenme teşhisi verilemez. Çağrı öncesindeki parça/aşama diske kaydedildiğinden son ulaşılan adım kayıtta bulunur. Çağrı döndüğünde ekran ve gerçek geçen süre güncellenir. Arka planda Inventor COM nesnesi kullanılmaz.
+
+İlerleme dosyaları:
+
+```text
+%LOCALAPPDATA%\OtomatikLayer\Raporlar\Progress_*.txt
+```
+
+Her işlem ayrı bir dosya oluşturur. Uzun sürebilecek çizgi okuma, layer hazırlama, commit ve geri alma çağrılarından önce kayıt diske aktarılır; segment döngülerinde yazma sıklığı sınırlandırılır. Dosya Not Defteri veya paylaşımlı okuma yapan bir görüntüleyiciyle işlem sürerken okunabilir. Dosyanın en son satırındaki zaman, aşama ve parça kontrol edilir. İlerleme kaydı çizim yedeği veya kaldığı yerden devam etme dosyası değildir. Bir geri alma gerçekleşirse daha önce gösterilen segment sayıları kalıcı atama anlamına gelmez; sonuç aşaması esas alınır.
+
+Kayıt yazılamazsa açıklaması ekranda gösterilir; bu tanılama sorunu tek başına çizim atamasını durdurmaz. Sonuç bildirimi ve başarı/hata raporu önceki gibi korunur. Pencere açık ve düğmeler kilitli kalır.
+
+Bu sürüm yavaşlığı giderdiğini iddia etmez; hangi adımda beklediğini görünür yapar. Derleme ve dahili kontroller yapıldı; 1.3.0 canlı Inventor oturumunda henüz çalıştırılmadı. Hâlen çalışan bir Inventor işlemi güncelleme için kesilmemelidir. İşlem sonuçlandıktan ve çizim güvenle kaydedildikten sonra Inventor kapatılarak Kur.cmd çalıştırılır.
 
 ## 1.2.0 ile değişenler
 
@@ -94,7 +120,7 @@ Kaynak IPT/IAM model görünüşlerinin çizgi segmentleri işlenir. Ölçüler,
 
 Atama sırasında seçili ailelerin önceki layer'ları zorlanarak değiştirilir. Çizgi renk/çizgi tipi/kalınlık geçersiz kılmaları temizlenerek layer özelliklerinin kullanılmasına geçilir. Başka ailelerin çizgileri değiştirilmez. Var olan aynı isimli layer kullanılır ve seçilen renk/çizgi tipi ona da uygulanır; dolayısıyla o layer'daki diğer nesneler de bu layer özelliklerinden etkilenir.
 
-Eklenti DWG çeviricisinin ayarlarını değiştirmez. Özel dışa aktarma eşleştirmeniz farklı Inventor layer'larını aynı DWG layer'ına topluyorsa bu eşleştirmeyi kaldırın. AutoCAD'de nesne özellikleri layer kalınlığını bastırıyorsa kendi çalışma düzeninizde ByLayer ayarını kontrol edin. 1.0.1 sürümünün atama işlemi Inventor içinde çalıştırıldı ve çalıştığı doğrulandı. 1.1.0 arayüzü Inventor içinde açıldı ve tarandı. 1.2.0 derlendi ve dahili kontrolleri geçti; yeni çoklu seçim/önizleme arayüzü ve DWG sonucu bu sürümle canlı Inventor oturumunda henüz doğrulanmadı.
+Eklenti DWG çeviricisinin ayarlarını değiştirmez. Özel dışa aktarma eşleştirmeniz farklı Inventor layer'larını aynı DWG layer'ına topluyorsa bu eşleştirmeyi kaldırın. AutoCAD'de nesne özellikleri layer kalınlığını bastırıyorsa kendi çalışma düzeninizde ByLayer ayarını kontrol edin. 1.0.1 sürümünün atama işlemi Inventor içinde çalıştırıldı ve çalıştığı doğrulandı. 1.1.0 arayüzü Inventor içinde açıldı ve tarandı. 1.2.0 arayüzü gerçek Inventor oturumunda açıldı; uzun süren atama bildirildi. 1.3.0 ilerleme takibi derlendi ve dahili kontrolleri geçti; bu sürüm canlı Inventor oturumunda henüz doğrulanmadı.
 
 IPN kaynakları desteklenmez. Eksik model bağlantısında işlem sessizce atlanmaz; tarama durur ve neden gösterilir. Aynı kaynak dosyanın farklı model durumları tek kapsamda birlikteyse yanlış eşleştirmeyi önlemek için ayrı çizimde işlenmesi istenir. Bastırılmış ve sanal bileşenler tarama notlarında bildirilir.
 

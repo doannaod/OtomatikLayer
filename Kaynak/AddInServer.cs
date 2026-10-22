@@ -7,8 +7,8 @@ using Inv=Inventor;
 
 [assembly: AssemblyTitle("Otomatik Layer")]
 [assembly: AssemblyDescription("Inventor 2027 aile ve tek kalem montaj layer ataması")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0",FrameworkDisplayName=".NET 10.0")]
 [assembly: ComVisible(false)]
 

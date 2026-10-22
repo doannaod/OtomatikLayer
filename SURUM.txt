@@ -1,19 +1,20 @@
-Otomatik Layer 1.2.0
+Otomatik Layer 1.3.0
 Inventor 2027 / Windows x64 / .NET 10
 22 Ekim 2026
 
-Kurulum / güncelleme: Inventor kapalıyken Kur.cmd
-Kılavuz: KULLANIM.md
-Kaynak: Kaynak\
+Yeni: işlem aşaması, sayfa/görünüş, parça ve layer bilgisi;
+parça/görünüş ve segment sayaçları, son doğrulama sayacı;
+aşamaya bağlı ilerleme çubuğu ve son bildirimden geçen süre;
+işlem sürerken okunabilen ayrı Progress_*.txt kaydı.
 
-Yeni: aile listesinde çoklu seçim kutuları ve toplu layer atama/kaldırma;
-son tıklanan aile önizlemesi; Tek Kalem Montajlar sağ üst küçük resmi;
-Seçilenleri Temizle adı, fare yanında tekrar isimlerin kaldırılması,
-Aileden Bir Örnek yazısının kaldırılması ve ortak özellikler cümlesinin düzeltilmesi.
+Bu sürüm yavaşlığı düzelttiğini iddia etmez; beklenen aşamayı görünür kılar.
+Uzun bloklayan Inventor API çağrısı içinde ekran yenilemesi gecikebilir.
+Öncesindeki parça ve aşama kayıtta bulunur.
 
-1.0.1 ataması ve 1.1.0 arayüz/tarama işlemi gerçek Inventor oturumunda doğrulandı.
-1.2.0 derlemesi ve dahili kontrolleri tamamlandı; bu sürüm henüz Inventor içinde denenmedi.
-Paket ekranları örnek verili arayüz görüntüleridir; gerçek Inventor işlem sonucu değildir.
+Derleme ve dahili mantık/arayüz/ilerleme kontrolleri tamamlandı.
+1.3.0 gerçek Inventor ataması henüz doğrulanmadı.
+Ekranlar kontrollü örnek verilerdir; canlı işlem sonucu değildir.
 
-Atama motoru ve gruplama kuralları korunmuştur; AutomaticColor=False yoktur.
+Devam eden işlemi kesmeyin. İşlem sonuçlandıktan ve çizimi kaydettikten sonra
+Inventor kapalıyken Kur.cmd ile güncelleyin. Başlıkta v1.3.0 görünmelidir.
 Çizim otomatik kaydedilmez.

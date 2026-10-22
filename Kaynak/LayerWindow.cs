@@ -28,6 +28,12 @@ namespace OtomatikLayer {
   Label status,fileName,summary,selectedName,elapsed,previewPlaceholder;
   Button apply,assemblies,auto,cancel,settings;
   PictureBox preview;
+  TableLayoutPanel progressPanel;
+  Label progressDetails,progressAge,progressLog;
+  ProgressBar progressBar;
+  ApplyProgress lastProgress;
+  long lastProgressAt;
+  long lastProgressPaint=-1000;
   Bitmap gear;
   bool updating,busy,pumping,scanning;
   long lastPump;
@@ -99,11 +105,17 @@ namespace OtomatikLayer {
    preview=new PictureBox{Name="preview",Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=SystemColors.Window};previewPlaceholder=new Label{Name="previewPlaceholder",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Padding=new Padding(5),BackColor=SystemColors.Window};previewFrame.Controls.Add(preview);previewFrame.Controls.Add(previewPlaceholder);previewColumn.Controls.Add(previewFrame);
    editor.Controls.Add(previewColumn,1,0);root.Controls.Add(editor,0,3);interactive.Add(editor);
 
-   var footer=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=4,RowCount=2};footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<3;i++)footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+   var footer=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=4,RowCount=3};footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<3;i++)footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
    status=new Label{Name="status",AutoSize=true,UseMnemonic=false,Margin=new Padding(3,3,3,10)};footer.Controls.Add(status,0,0);footer.SetColumnSpan(status,4);footer.Layout+=(s,e)=>status.MaximumSize=new Size(Math.Max(200,footer.ClientSize.Width-8),0);
-   elapsed=new Label{Name="elapsed",AutoSize=true,Margin=new Padding(3,9,3,6),UseMnemonic=false};footer.Controls.Add(elapsed,0,1);
-   scope=new ComboBox{Name="scope",Width=155,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(4,5,8,3)};scope.SelectedIndexChanged+=ScopeChanged;footer.Controls.Add(scope,1,1);
-   apply=Btn("apply",ApplyPlan);apply.Enabled=false;footer.Controls.Add(apply,2,1);cancel=Btn("cancel",(s,e)=>{if(!busy){DialogResult=DialogResult.Cancel;Close();}});footer.Controls.Add(cancel,3,1);CancelButton=cancel;root.Controls.Add(footer,0,4);
+   progressPanel=new TableLayoutPanel{Name="progressPanel",Dock=DockStyle.Fill,AutoSize=true,ColumnCount=1,RowCount=4,Visible=false,Margin=new Padding(3,0,3,4)};progressPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<4;i++)progressPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+   progressDetails=new Label{Name="progressDetails",AutoSize=true,UseMnemonic=false,Margin=new Padding(0,0,0,3)};progressPanel.Controls.Add(progressDetails,0,0);
+   progressBar=new ProgressBar{Name="progressBar",Dock=DockStyle.Fill,Height=12,Minimum=0,Maximum=1000,Margin=new Padding(0,1,0,3)};progressPanel.Controls.Add(progressBar,0,1);
+   progressAge=new Label{Name="progressAge",AutoSize=true,UseMnemonic=false,Margin=new Padding(0,0,0,2)};progressPanel.Controls.Add(progressAge,0,2);
+   progressLog=new Label{Name="progressLog",AutoSize=true,UseMnemonic=false,Margin=new Padding(0,0,0,3)};progressPanel.Controls.Add(progressLog,0,3);
+   progressPanel.Layout+=(s,e)=>{int width=Math.Max(200,progressPanel.ClientSize.Width-6);progressDetails.MaximumSize=new Size(width,0);progressAge.MaximumSize=new Size(width,0);progressLog.MaximumSize=new Size(width,0);};footer.Controls.Add(progressPanel,0,1);footer.SetColumnSpan(progressPanel,4);
+   elapsed=new Label{Name="elapsed",AutoSize=true,Margin=new Padding(3,9,3,6),UseMnemonic=false};footer.Controls.Add(elapsed,0,2);
+   scope=new ComboBox{Name="scope",Width=155,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(4,5,8,3)};scope.SelectedIndexChanged+=ScopeChanged;footer.Controls.Add(scope,1,2);
+   apply=Btn("apply",ApplyPlan);apply.Enabled=false;footer.Controls.Add(apply,2,2);cancel=Btn("cancel",(s,e)=>{if(!busy){DialogResult=DialogResult.Cancel;Close();}});footer.Controls.Add(cancel,3,2);CancelButton=cancel;root.Controls.Add(footer,0,4);
    interactive.Add(scope);interactive.Add(apply);interactive.Add(cancel);
    clock.Tick+=(s,e)=>UpdateElapsed();FormClosing+=(s,e)=>{if(busy||scanning){e.Cancel=true;DialogResult=DialogResult.None;}};
    I18n.LanguageChanged+=ApplyLanguage;ApplyLanguage();
@@ -122,10 +134,18 @@ namespace OtomatikLayer {
     scope.Items.Clear();scope.Items.AddRange(new object[]{I18n.T("allSheets"),I18n.T("activeSheet")});scope.SelectedIndex=scopeIndex;scope.Width=Math.Max(155,TextRenderer.MeasureText(I18n.T("activeSheet"),Font).Width+38);lines.SelectedIndex=line;
     settings.AccessibleName=I18n.T("settings");tips.SetToolTip(settings,I18n.T("settings"));tips.SetToolTip(auto,I18n.T("autoTip"));tips.SetToolTip(assemblies,I18n.T("assemblyTip"));tips.SetToolTip(scope,I18n.T("scopeTip"));
    }finally{updating=false;ResumeLayout(true);}
-   UpdateGroups();RefreshList();updating=true;target.Text=draft;colors.SelectedIndex=color;lines.SelectedIndex=line;updating=false;SetStatus(statusKey,statusArgs);UpdateElapsed();
+   UpdateGroups();RefreshList();updating=true;target.Text=draft;colors.SelectedIndex=color;lines.SelectedIndex=line;updating=false;SetStatus(statusKey,statusArgs);if(lastProgress!=null)RenderProgress();UpdateElapsed();
   }
   void SetStatus(string key,params object[] args){statusKey=key;statusArgs=args;status.Text=I18n.T(key,args);}
-  void UpdateElapsed(){elapsed.Text=I18n.T("elapsed",(long)watch.Elapsed.TotalMinutes,watch.Elapsed.Seconds);}
+  void UpdateElapsed(){elapsed.Text=I18n.T("elapsed",(long)watch.Elapsed.TotalMinutes,watch.Elapsed.Seconds);if(lastProgress!=null){long age=Math.Max(0,(watch.ElapsedMilliseconds-lastProgressAt)/1000);progressAge.Text=I18n.T("progressAge",age)+(busy&&age>=20?" "+I18n.T("progressWaiting"):"");}}
+  public void ReceiveProgress(ApplyProgress value){bool changed=lastProgress==null||lastProgress.Stage!=value.Stage||lastProgress.Part!=value.Part||lastProgress.ViewIndex!=value.ViewIndex||value.Terminal;lastProgress=value.Copy();lastProgressAt=watch.ElapsedMilliseconds;if(changed||watch.ElapsedMilliseconds-lastProgressPaint>=100){lastProgressPaint=watch.ElapsedMilliseconds;RenderProgress();}PumpProgress();}
+  void RenderProgress(){var p=lastProgress;progressPanel.Visible=true;progressDetails.Text=p.Describe();status.Text=p.StageText;progressLog.Text=p.JournalError!=""?I18n.T("progressLogError",p.JournalError):p.JournalPath==""?"":I18n.T("progressLog",p.JournalPath);
+   bool assigning=p.Stage==ApplyStage.Assigning||p.Stage==ApplyStage.Reading;bool verifying=p.Stage==ApplyStage.Verifying;long done=verifying?p.Verified:p.WorkDone,total=verifying?p.VerificationTotal:p.WorkTotal;
+   if(p.Terminal){progressBar.Style=ProgressBarStyle.Continuous;progressBar.Value=p.Stage==ApplyStage.Completed?1000:(int)Math.Clamp(total==0?0:done*1000/total,0,1000);}
+   else if((assigning||verifying)&&total>0){progressBar.Style=ProgressBarStyle.Continuous;progressBar.Value=(int)Math.Clamp(done*1000/total,0,1000);}
+   else{progressBar.Style=ProgressBarStyle.Marquee;progressBar.MarqueeAnimationSpeed=30;}
+  }
+  void ClearProgress(){lastProgress=null;lastProgressPaint=-1000;progressPanel.Visible=false;}
   public bool IsApplying=>busy;
   public void PumpProgress() {
    if(!busy||pumping)return;UpdateElapsed();long now=watch.ElapsedMilliseconds;if(now-lastPump<60)return;lastPump=now;
@@ -137,9 +157,9 @@ namespace OtomatikLayer {
   }
   void ApplyPlan(object sender,EventArgs e) {
    if(busy||scanning)return;if(Data==null||Plan.Assignments.Count==0){SetStatus("noAssignments");return;}
-   SetBusy(true);watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();
+   ClearProgress();SetBusy(true);watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();
    try {
-    PumpProgress();var result=engine.Apply(Data,Plan,PumpProgress);watch.Stop();clock.Stop();UpdateElapsed();SetStatus("done");
+    PumpProgress();var result=engine.Apply(Data,Plan,ReceiveProgress);watch.Stop();clock.Stop();UpdateElapsed();SetStatus("done");
     string message=I18n.T("result",result.Members,result.Segments)+(result.Unseen>0?"\n"+I18n.T("unseen",result.Unseen):"")+"\n\n"+I18n.T("saveDrawing")+"\n\n"+elapsed.Text+"\n\n"+I18n.T("report")+": "+result.Report;
     Dialogs.Show(this,I18n.T("brand"),message);
    }catch(Exception ex){watch.Stop();clock.Stop();UpdateElapsed();SetStatus("failed");Dialogs.Show(this,I18n.T("brand"),ex.Message+"\n\n"+I18n.T("planKept"),true);}
@@ -155,7 +175,7 @@ namespace OtomatikLayer {
   void Scan(object sender,EventArgs e) {
    if(busy||scanning)return;scanning=true;UseWaitCursor=true;SetStatus("scanning");status.Refresh();
    try {
-    var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=true;SetStatus("scanned");
+    var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;ClearProgress();Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=true;SetStatus("scanned");
     if(Data.Notes.Count>0){string report=LocalStore.Log(string.Join(Environment.NewLine,Data.Notes));Dialogs.Show(this,I18n.T("scanNotes"),string.Join("\n",Data.Notes.Take(8))+"\n\n"+I18n.T("report")+": "+report);}
     if(!Data.BoundariesReviewed){UseWaitCursor=false;ChooseAssemblies(this,EventArgs.Empty);}
    }catch(Exception ex){Error(ex);}finally{UseWaitCursor=false;scanning=false;}
@@ -205,8 +225,8 @@ namespace OtomatikLayer {
   }
   void Remove(object sender,EventArgs e){if(busy||scanning)return;grid.EndEdit();var selected=Targets();if(selected.Length==0)return;foreach(var g in selected)Plan.Assignments.Remove(g.Key);checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("batchRemoved",selected.Length);}
   void AutoAssign(object sender,EventArgs e){if(busy||scanning||Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);if(!Data.BoundariesReviewed)return;}int count=Plan.AutoAssign(Data.Model.Groups.Values);checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("autoDone",count);}
-  void ResetPlan(object sender,EventArgs e){if(busy||scanning)return;Plan.Reset();checkedFamilies.Clear();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();SetStatus("resetDone");}
-  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;Data=null;Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=false;SetStatus("scopeChanged");}
+  void ResetPlan(object sender,EventArgs e){if(busy||scanning)return;ClearProgress();Plan.Reset();checkedFamilies.Clear();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();SetStatus("resetDone");}
+  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;Data=null;ClearProgress();Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=false;SetStatus("scopeChanged");}
   void Reveal(object sender,EventArgs e) {
    if(busy||scanning)return;var g=Selected;if(g==null)return;var occurrence=g.Members[0].Occurrence;if(occurrence==null){SetStatus("noBrowserNode");return;}
    foreach(Inv.BrowserPane pane in document.BrowserPanes){try{pane.GetBrowserNodeFromObject(occurrence).EnsureVisible();SetStatus("browserFound");return;}catch{}}
