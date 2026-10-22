@@ -1,6 +1,4 @@
-# Otomatik Layer 1.0.1 — Inventor 2027
-
-**1.0.1 güncellemesi:** Canlı Uygula raporunda hatanın `Layer.AutomaticColor=False` satırında, çizgi atamaları başlamadan oluştuğu görüldü. Satır kaldırıldı; renk doğrudan Color özelliğine yazılır. Autodesk [AutomaticColor belgesi](https://help.autodesk.com/cloudhelp/2027/ENU/Inventor-API/files/Layer_AutomaticColor.htm), bu özelliğe yalnız True verilebildiğini ve Color atamasının otomatik olarak False yaptığını açıklar. Atama hatasından sonra pencere aynı layer planıyla yeniden açılır; ikinci bir hata raporu üretilmez. Güncellemek için Inventor kapalıyken bu paketin Kur.cmd dosyasını çalıştırın. Başlıkta v1.0.1 görünmelidir.
+﻿# Otomatik Layer 1.1.0 — Inventor 2027
 
 Amaç: IDW/DWG çizim görünüşlerindeki parça ailelerini Inventor'da layer'lara ayırmak; AutoCAD'e geçince tek tek kalem ayırma işini azaltmak.
 
@@ -13,6 +11,8 @@ Bu paket derlenmiş, kurulabilir bir Inventor Add-In içerir. iLogic komutu yap�
 3. **Kur.cmd** dosyasına çift tıklayın. Yönetici olarak çalıştırmanız gerekmez.
 4. “KURULUM TAMAMLANDI” yazısını gördükten sonra Inventor 2027'yi açın.
 5. IDW/DWG teknik resminizi açın. Üstte **Otomatik Layer → Layer Ata** düğmesini kullanın.
+
+Pencere başlığında **v1.1.0** görmelisiniz. Kurulum mevcut eklentiyi günceller; eski eklenti klasörü yerel yedeklere taşınır. Çizim dosyalarına ve tek kalem tercihlerine dokunulmaz.
 
 Sekme görünmüyorsa **Tools → Add-Ins** bölümünde **Otomatik Layer** kaydını bulun. **Loaded / Load Automatically** seçeneklerini açın. Engellenmiş görünüyorsa bu eklentinin engelini kaldırın. Yeniden başlatın. Listede de yoksa aşağıdaki elle kurulumu kontrol edin. Autodesk'in yerel eklenti yükleme güvenliği nedeniyle ilk açılışta bu işlem gerekebilir.
 
@@ -28,11 +28,11 @@ Kaldırmak için Inventor kapalıyken **Kaldir.cmd** çalıştırılır. Bu, çi
 
 ## Kullanım
 
-1. **Parçaları Tara**: Seçili sayfa kapsamındaki kaynak modeller okunur. Varsayılan kapsam **Tüm sayfalar**dır. Birden çok görünüşte aynı montaj varsa yerleşim sayısı görünüş sayısıyla çarpılmaz.
-2. **Tek Kalem Montajlar**: Aynı çizimde ilk taramadan sonra bu pencere kendiliğinden açılır. Makine, pompa veya vana gibi bütün kalmasını istediğiniz montajları işaretleyip **Tamam** deyin. Bütün gruplar açılsın istiyorsanız işaretlemeden Tamam deyin. “Satın alınmış”, “Normal”, üretici veya ekipman türü aranmaz. Aynı ad ailesindeki diğer yerleşimler de işaretlenir. Borulama grupları gibi içine girilmesini istediğiniz montajları işaretlemeyin. Vazgeç derseniz program montaj sınırını tahmin etmez; atamaya geçmeden bu seçim tekrar açılır. Sonraki değişiklikler için üstteki **Tek Kalem Montajlar** düğmesi kullanılır.
+1. **Parçaları Tara**: Seçili sayfa kapsamındaki kaynak modeller okunur. Varsayılan kapsam **Tüm Sayfalar**dır. Birden çok görünüşte aynı montaj varsa yerleşim sayısı görünüş sayısıyla çarpılmaz.
+2. **Tek Kalem Montajlar**: Aynı çizimde ilk taramadan sonra bu pencere kendiliğinden açılır. Makine, pompa veya vana gibi bütün kalmasını istediğiniz montajları işaretleyip **Tamam** deyin. Bütün gruplar açılsın istiyorsanız işaretlemeden Tamam deyin. “Satın alınmış”, “Normal”, üretici veya ekipman türü aranmaz. Aynı ad ailesindeki diğer yerleşimler de işaretlenir. Borulama grupları gibi içine girilmesini istediğiniz montajları işaretlemeyin. İptal derseniz program montaj sınırını tahmin etmez; atamaya geçmeden bu seçim tekrar açılır. Sonraki değişiklikler için üstteki **Tek Kalem Montajlar** düğmesi kullanılır.
 3. Ana ekranda yalnız tek kalemler ve diğer grupların içinden toplanmış parça aileleri görünür. Aynı aile farklı borulama gruplarında olsa da çaplarından bağımsız tek satırda birleşir.
 4. Bir aileyi seçin; hedef layer adını yazın veya açılır listeden bu oturumda oluşturduğunuz adı seçin. Renk ve çizgi tipini seçip **Layer'a Ekle** düğmesine basın. Örneğin flanş ve redüksiyona aynı **Fittings** adını verebilirsiniz.
-5. İsterseniz **Otomatik Layer Ata** düğmesine basın. Taranan **bütün atanmamış ailelere**, ekrandaki arama/filtreyi dikkate almadan, **Layer1, Layer2…** verir. Elle verilmiş atamalar korunur. Tek kalem bir makinenin bütün alt parçaları onun tek layer'ına gider. Otomatik atama renk olarak siyah ve çizgi tipi olarak Continuous kullanır.
+5. İsterseniz **Otomatik Layer Atama** düğmesine basın. Taranan **bütün atanmamış ailelere**, ekrandaki arama/filtreyi dikkate almadan, **Layer1, Layer2…** verir. Elle verilmiş atamalar korunur. Tek kalem bir makinenin bütün alt parçaları onun tek layer'ına gider. Otomatik atama renk olarak siyah ve çizgi tipi olarak Continuous kullanır.
 6. **Uygula** düğmesi planı çizime yazar. Atanmış segmentlerin layer adları geri okunarak doğrulanır. Başarısızlıkta işlem Inventor transaction'ı ile geri alınır. Başarı mesajından sonra çizimi siz kaydedersiniz.
 7. Kullandığınız normal yöntemle AutoCAD DWG dışa aktarımını yapın. AutoCAD'de layer adlarını ve kalınlıklarını düzenleyin; isterseniz LAYTRANS eşleştirmenizi kullanın.
 
@@ -47,6 +47,16 @@ Makine (Tek Kalem seçili)  → Ekipman
 ```
 
 Makinenin iç flanşı genel flanş ailesine girmez. Genel flanş ataması makinenin içindeki atamayı bozmaz. İç içe işaretli montajlarda en üstteki tek kalem montaj geçerlidir.
+
+## 1.1.0 ile değişenler
+
+- Yazılar, renk adları ve düğmeler ölçülerek yerleştirilir. Pencere sistemin ileti kutusu yazı tipini kullanır. Türkçe ve İngilizce ile büyük yazı boyutunda yerleşim kontrol edilmiştir.
+- Sağ üstteki dişli düğmesinden **Türkçe / English** seçilir. Tercih bu kullanıcı için hatırlanır. Ana pencerenin dili hemen, Inventor sekmesinin dili ana pencere kapanınca değişir. Dosya, model ve kullanıcı layer adları çevrilmez. Inventor'un kendi menüleri ve işletim sistemi/API kaynaklı hata metinleri eklentinin dil ayarından bağımsızdır.
+- Seçilen ailenin bir temsilcisine ait kayıtlı küçük resim sağ altta gösterilir. Tek kalem montajda montajın kendi küçük resmi kullanılır. Model açılmaz ve yeniden görüntü üretilmez. Kaynakta küçük resim yoksa **Önizleme Bulunamadı** gösterilir; işlem engellenmez. Resimler yalnız açık pencerenin belleğinde sınırlı olarak tutulur.
+- **Uygula** sırasında pencere açık kalır. Altta **Süre : 00 : 00** gerçek geçen dakika ve saniyeyi gösterir; bitince durur. Inventor'un tek bir uzun API işlemi sırasında ekran yenilemesi gecikebilir; işlem aralarında sayaç güncel süreyi gösterir.
+- İşlem sırasında bütün düğmeler, seçimler ve **İptal** kilitlenir. Pencere kapatılamaz. Sonuç bildirimi onaylandıktan sonra kontroller yeniden açılır. Başarılı işlemde de hata durumunda da layer planı ekranda kalır.
+- **İptal**, başlamamış pencereyi kapatır. Uygulanmış çizim değişikliklerini geri alma veya çalışan atamayı yarıda kesme komutu değildir.
+- İlk açılışta otomatik layer adı/atama oluşmaz. Otomatik ve elle atama ile makinenin iç parçalarını tek layer'da tutan kurallar korunmuştur.
 
 ## Ekran davranışları
 
@@ -73,7 +83,7 @@ Kaynak IPT/IAM model görünüşlerinin çizgi segmentleri işlenir. Ölçüler,
 
 Atama sırasında seçili ailelerin önceki layer'ları zorlanarak değiştirilir. Çizgi renk/çizgi tipi/kalınlık geçersiz kılmaları temizlenerek layer özelliklerinin kullanılmasına geçilir. Başka ailelerin çizgileri değiştirilmez. Var olan aynı isimli layer kullanılır ve seçilen renk/çizgi tipi ona da uygulanır; dolayısıyla o layer'daki diğer nesneler de bu layer özelliklerinden etkilenir.
 
-Eklenti DWG çeviricisinin ayarlarını değiştirmez. Özel dışa aktarma eşleştirmeniz farklı Inventor layer'larını aynı DWG layer'ına topluyorsa bu eşleştirmeyi kaldırın. AutoCAD'de nesne özellikleri layer kalınlığını bastırıyorsa kendi çalışma düzeninizde ByLayer ayarını kontrol edin. Bu paketin canlı Inventor yüklemesi ve AutoCAD DWG sonucu henüz bu oturumda doğrulanmadı; bu gerçek kullanım kontrolü kurulumdan sonra yapılacaktır.
+Eklenti DWG çeviricisinin ayarlarını değiştirmez. Özel dışa aktarma eşleştirmeniz farklı Inventor layer'larını aynı DWG layer'ına topluyorsa bu eşleştirmeyi kaldırın. AutoCAD'de nesne özellikleri layer kalınlığını bastırıyorsa kendi çalışma düzeninizde ByLayer ayarını kontrol edin. 1.0.1 sürümünün atama işlemi Inventor içinde çalıştırıldı ve çalıştığı doğrulandı. 1.1.0 sürümü derlendi ve dahili kontrolleri geçti; yeni arayüz, gerçek model küçük resimleri ve DWG dışa aktarma sonucu bu sürümle canlı Inventor oturumunda henüz doğrulanmadı.
 
 IPN kaynakları desteklenmez. Eksik model bağlantısında işlem sessizce atlanmaz; tarama durur ve neden gösterilir. Aynı kaynak dosyanın farklı model durumları tek kapsamda birlikteyse yanlış eşleştirmeyi önlemek için ayrı çizimde işlenmesi istenir. Bastırılmış ve sanal bileşenler tarama notlarında bildirilir.
 
@@ -82,6 +92,7 @@ IPN kaynakları desteklenmez. Eksik model bağlantısında işlem sessizce atlan
 ```text
 %LOCALAPPDATA%\OtomatikLayer\Raporlar\
 %LOCALAPPDATA%\OtomatikLayer\MontajTercihleri\
+%LOCALAPPDATA%\OtomatikLayer\Ayarlar.json
 ```
 
 Başarı raporunda her aile, yerleşim, görünüş, layer ve doğrulanan çizgi sayısı bulunur. Kaynak dosyaları ağdaysa raporda bu yollar da yer alır; raporlar yalnız bilgisayarınızda tutulur. İnternet bağlantısı veya hesap girişi yoktur.

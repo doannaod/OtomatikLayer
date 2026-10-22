@@ -10,6 +10,6 @@
   <UserUnloadable>1</UserUnloadable>
   <Hidden>0</Hidden>
   <LoadBehavior>0</LoadBehavior>
-  <UserInterfaceVersion>1</UserInterfaceVersion>
+  <UserInterfaceVersion>2</UserInterfaceVersion>
   <DataVersion>1</DataVersion>
 </Addin>

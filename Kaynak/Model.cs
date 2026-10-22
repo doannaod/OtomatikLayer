@@ -24,15 +24,17 @@ namespace OtomatikLayer {
   }
   public static void CheckLayer(string name) {
    if(string.IsNullOrWhiteSpace(name)||name.Length>230||Regex.IsMatch(name,@"[\x00-\x1f<>/\\"":;?*|=]"))
-    throw new InvalidOperationException("Geçerli bir layer adı girin. <>/\\\":;?*|= karakterleri kullanılamaz.");
+    throw new InvalidOperationException(I18n.S("Geçerli bir layer adı girin. <>/\\\":;?*|= karakterleri kullanılamaz.","Enter a valid layer name. The characters <>/\\\":;?*|= are not allowed."));
    if(name.Equals("Defpoints",StringComparison.OrdinalIgnoreCase)||name=="0")
-    throw new InvalidOperationException("AutoCAD için 0 ve Defpoints yerine başka bir layer adı seçin.");
+    throw new InvalidOperationException(I18n.S("AutoCAD için 0 ve Defpoints yerine başka bir layer adı seçin.","Choose a layer name other than 0 or Defpoints for AutoCAD."));
   }
  }
  public sealed class PartNode {
   public string Id="", SourceId="", Name="", Description="", File="", FamilyKey="", FamilyName="";
   public bool IsAssembly;
   public Inventor.ComponentOccurrence Occurrence;
+  public Inventor.Document ModelDocument;
+  public string ModelKey="";
   public PartNode Parent;
   public readonly List<PartNode> Children=new List<PartNode>();
   public IEnumerable<PartNode> Leaves() {
@@ -57,8 +59,8 @@ namespace OtomatikLayer {
   public readonly Dictionary<string,LayerSpec> Styles=new Dictionary<string,LayerSpec>(StringComparer.OrdinalIgnoreCase);
   public void Assign(string family, string name,int color,string line) {
    name=(name??"").Trim(); Names.CheckLayer(name);
-   if(color<0||color>=Palette.Colors.Length)throw new InvalidOperationException("Geçersiz renk seçimi.");
-   if(!Palette.Lines.Contains(line))throw new InvalidOperationException("Geçersiz çizgi tipi.");
+   if(color<0||color>=Palette.Colors.Length)throw new InvalidOperationException(I18n.S("Geçersiz renk seçimi.","Invalid color selection."));
+   if(!Palette.Lines.Contains(line))throw new InvalidOperationException(I18n.S("Geçersiz çizgi tipi.","Invalid line type."));
    if(Styles.TryGetValue(name,out var old)) name=old.Name;
    Styles[name]=new LayerSpec{Name=name,ColorIndex=color,Line=line};
    Assignments[family]=name;

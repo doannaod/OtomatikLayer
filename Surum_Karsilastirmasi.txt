@@ -1,0 +1,22 @@
+UNCHANGED (message translations excluded): Model.cs / Family
+UNCHANGED (message translations excluded): Model.cs / CheckLayer
+UNCHANGED (message translations excluded): Model.cs / Leaves
+UNCHANGED (message translations excluded): Model.cs / Clone
+UNCHANGED (message translations excluded): Model.cs / Assign
+UNCHANGED (message translations excluded): Model.cs / Target
+UNCHANGED (message translations excluded): Model.cs / AutoAssign
+UNCHANGED (message translations excluded): Model.cs / Prune
+UNCHANGED (message translations excluded): Model.cs / Reset
+UNCHANGED (message translations excluded): Model.cs / AllNodes
+UNCHANGED (message translations excluded): Model.cs / Walk
+UNCHANGED (message translations excluded): Model.cs / Rebuild
+UNCHANGED (message translations excluded): Model.cs / Cut
+UNCHANGED (message translations excluded): InventorEngine.cs / Key
+UNCHANGED (message translations excluded): InventorEngine.cs / HasAtomic
+UNCHANGED (message translations excluded): InventorEngine.cs / ReadAtomic
+UNCHANGED (message translations excluded): InventorEngine.cs / SaveAtomic
+UNCHANGED (message translations excluded): InventorEngine.cs / Log
+UNCHANGED (message translations excluded): InventorEngine.cs / Scan
+UNCHANGED (message translations excluded): InventorEngine.cs / ReadNode
+UNCHANGED (message translations excluded): InventorEngine.cs / GetLayer
+Describe adds source-document and thumbnail cache references. Apply adds UI progress callbacks and message translations; API assignment order is retained. Live Inventor operation is not exercised by this comparison.

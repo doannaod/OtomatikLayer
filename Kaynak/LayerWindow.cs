@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -10,170 +11,201 @@ namespace OtomatikLayer {
   readonly Inv.Application app;
   readonly Inv.DrawingDocument document;
   readonly InventorEngine engine;
+  readonly ThumbnailCache thumbnails=new ThumbnailCache();
+  readonly Stopwatch watch=new Stopwatch();
+  readonly Timer clock=new Timer{Interval=200};
+  readonly ToolTip tips=new ToolTip();
+  readonly Dictionary<Control,string> captions=new Dictionary<Control,string>();
+  readonly Dictionary<Control,bool> enabledBeforeApply=new Dictionary<Control,bool>();
+  readonly List<Control> interactive=new List<Control>();
   public ScanData Data {get;private set;}
   public LayerPlan Plan {get;}=new LayerPlan();
   DataGridView grid;
   ListBox groups;
   ComboBox target,colors,lines,scope;
   TextBox search;
-  Label status,summary,selectedName;
-  Button apply,assemblies,auto;
-  bool updating;
+  Label status,fileName,summary,selectedName,elapsed,previewPlaceholder;
+  Button apply,assemblies,auto,cancel,settings;
+  PictureBox preview;
+  Bitmap gear;
+  bool updating,busy,pumping,scanning;
+  long lastPump;
+  string statusKey="ready";
+  object[] statusArgs=Array.Empty<object>();
+
   public LayerWindow(Inv.Application application,Inv.DrawingDocument drawing) {
    app=application;document=drawing;engine=new InventorEngine(app,document);
-   Text="Otomatik Layer v"+typeof(LayerWindow).Assembly.GetName().Version.ToString(3)+" · Inventor 2027";
-   Font=SystemFonts.MessageBoxFont;AutoScaleMode=AutoScaleMode.Font;
-   ClientSize=new Size(1050,690);MinimumSize=new Size(980,680);
+   Font=SystemFonts.MessageBoxFont;AutoScaleDimensions=new SizeF(7,15);AutoScaleMode=AutoScaleMode.Font;
+   ClientSize=new Size(1080,740);MinimumSize=new Size(930,670);
    StartPosition=FormStartPosition.CenterParent;ShowInTaskbar=false;
    var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=5,Padding=new Padding(12)};
-   root.RowStyles.Add(new RowStyle(SizeType.Absolute,44));
-   root.RowStyles.Add(new RowStyle(SizeType.Absolute,30));
-   root.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-   root.RowStyles.Add(new RowStyle(SizeType.Absolute,123));
-   root.RowStyles.Add(new RowStyle(SizeType.Absolute,65));
-   Controls.Add(root);
-   var top=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};
-   top.Controls.Add(Btn("Parçaları Tara",125,Scan));
-   assemblies=Btn("Tek Kalem Montajlar",165,ChooseAssemblies);assemblies.Enabled=false;top.Controls.Add(assemblies);
-   auto=Btn("Otomatik Layer Ata",160,AutoAssign);auto.Enabled=false;top.Controls.Add(auto);
-   top.Controls.Add(Btn("Sıfırla",80,ResetPlan));root.Controls.Add(top,0,0);
-   summary=new Label{Dock=DockStyle.Fill,Text=document.DisplayName+" · Önce Parçaları Tara düğmesine basın.",AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft};root.Controls.Add(summary,0,1);
-   var center=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1};
-   center.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,175));center.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));root.Controls.Add(center,0,2);
+   root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+   root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+   root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(root);
+
+   var toolbar=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,AutoSize=true};
+   toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+   var buttons=Flow();buttons.WrapContents=false;buttons.Controls.Add(Btn("scan",Scan));
+   assemblies=Btn("assemblies",ChooseAssemblies);assemblies.Enabled=false;buttons.Controls.Add(assemblies);
+   auto=Btn("auto",AutoAssign);auto.Enabled=false;buttons.Controls.Add(auto);buttons.Controls.Add(Btn("reset",ResetPlan));toolbar.Controls.Add(buttons,0,0);
+   gear=GearIcon();settings=new Button{Name="settings",Image=gear,Size=new Size(36,36),Anchor=AnchorStyles.Top|AnchorStyles.Right,UseVisualStyleBackColor=true,Margin=new Padding(8,3,3,3)};settings.Click+=Settings;toolbar.Controls.Add(settings,1,0);root.Controls.Add(toolbar,0,0);interactive.Add(toolbar);
+
+   var header=Flow();header.Margin=new Padding(3,5,3,9);header.Padding=Padding.Empty;
+   fileName=new Label{Name="fileName",Text=document.DisplayName,BorderStyle=BorderStyle.FixedSingle,AutoSize=true,Padding=new Padding(6,3,6,3),Margin=Padding.Empty,UseMnemonic=false};
+   summary=new Label{Name="summary",AutoSize=true,Margin=new Padding(0,4,0,0),UseMnemonic=false};header.Controls.Add(fileName);header.Controls.Add(summary);
+   header.Layout+=(s,e)=>fileName.MaximumSize=new Size(Math.Max(200,header.ClientSize.Width-12),0);root.Controls.Add(header,0,1);
+
+   var body=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=new Padding(3,0,3,6)};
+   body.RowStyles.Add(new RowStyle(SizeType.Percent,100));body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,175));body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
    var left=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Padding=new Padding(0,0,10,0)};
-   left.RowStyles.Add(new RowStyle(SizeType.Absolute,26));left.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-   left.Controls.Add(new Label{Text="Layer grupları",Dock=DockStyle.Fill},0,0);
-   groups=new ListBox{Dock=DockStyle.Fill,IntegralHeight=false,BorderStyle=BorderStyle.FixedSingle};
-   groups.Items.AddRange(new object[]{"Atanmayanlar","Tümü"});groups.SelectedIndex=0;groups.SelectedIndexChanged+=(s,e)=>RefreshList();left.Controls.Add(groups,0,1);center.Controls.Add(left,0,0);
-   var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2};right.RowStyles.Add(new RowStyle(SizeType.Absolute,34));right.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-   var find=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1};find.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,65));find.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-   find.Controls.Add(new Label{Text="Aile ara",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft},0,0);search=new TextBox{Dock=DockStyle.Fill};search.TextChanged+=(s,e)=>RefreshList();find.Controls.Add(search,1,0);right.Controls.Add(find,0,0);
-   grid=new DataGridView{Dock=DockStyle.Fill,ReadOnly=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,AllowUserToResizeRows=false,RowHeadersVisible=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,AutoGenerateColumns=false,BackgroundColor=SystemColors.Window,BorderStyle=BorderStyle.FixedSingle,AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells};
-   grid.Columns.Add("Family","Parça / ekipman ailesi");grid.Columns[0].AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;
-   grid.Columns.Add("Kind","Kapsam");grid.Columns[1].Width=105;
-   grid.Columns.Add("Count","Adet");grid.Columns[2].Width=65;
-   grid.Columns.Add("Layer","Hedef layer");grid.Columns[3].Width=160;
-   foreach(DataGridViewColumn column in grid.Columns)column.SortMode=DataGridViewColumnSortMode.NotSortable;
-   grid.SelectionChanged+=(s,e)=>SelectionChanged();right.Controls.Add(grid,0,1);center.Controls.Add(right,1,0);
-   var editor=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=3,Padding=new Padding(0,10,0,0)};
-   editor.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,90));editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-   editor.RowStyles.Add(new RowStyle(SizeType.Absolute,25));editor.RowStyles.Add(new RowStyle(SizeType.Absolute,39));editor.RowStyles.Add(new RowStyle(SizeType.Absolute,39));
-   selectedName=new Label{Dock=DockStyle.Fill,AutoEllipsis=true,Text="Bir aile seçin."};editor.Controls.Add(selectedName,0,0);editor.SetColumnSpan(selectedName,2);
-   editor.Controls.Add(new Label{Text="Hedef layer",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft},0,1);
-   var targetRow=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};
-   target=new ComboBox{Width=300,DropDownStyle=ComboBoxStyle.DropDown,AutoCompleteMode=AutoCompleteMode.SuggestAppend,AutoCompleteSource=AutoCompleteSource.ListItems};target.SelectionChangeCommitted+=(s,e)=>LoadStyle();target.TextChanged+=(s,e)=>{if(!updating)LoadStyle();};
-   targetRow.Controls.Add(target);targetRow.Controls.Add(Btn("Layer'a Ekle",115,Assign));targetRow.Controls.Add(Btn("Atamayı Kaldır",125,Remove));targetRow.Controls.Add(Btn("Ağaçta Bul",100,Reveal));editor.Controls.Add(targetRow,1,1);
-   editor.Controls.Add(new Label{Text="Özellikler",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft},0,2);
-   var styleRow=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};
-   colors=new ComboBox{Width=145,DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=22};colors.Items.AddRange(Palette.Names);colors.SelectedIndex=0;colors.DrawItem+=DrawColor;
-   lines=new ComboBox{Width=130,DropDownStyle=ComboBoxStyle.DropDownList};lines.Items.AddRange(Palette.Lines);lines.SelectedIndex=0;
-   styleRow.Controls.Add(colors);styleRow.Controls.Add(lines);styleRow.Controls.Add(new Label{Text="Aynı layer'ın rengi ve çizgi tipi ortaktır.",AutoSize=true,Padding=new Padding(8,5,0,0)});editor.Controls.Add(styleRow,1,2);root.Controls.Add(editor,0,3);
-   var foot=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,RowCount=2};foot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));foot.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,155));foot.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,105));
-   status=new Label{Dock=DockStyle.Fill,Text="Başlangıçta layer atanmaz. Makine ve vanaları Tek Kalem Montajlar bölümünden işaretleyebilirsiniz.",AutoEllipsis=true};foot.Controls.Add(status,0,0);foot.SetRowSpan(status,2);
-   scope=new ComboBox{Width=150,DropDownStyle=ComboBoxStyle.DropDownList};scope.Items.AddRange(new object[]{"Tüm sayfalar","Aktif sayfa"});scope.SelectedIndex=0;
-   scope.SelectedIndexChanged+=(s,e)=>{if(Data!=null){Data=null;Plan.Reset();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=false;status.Text="Sayfa kapsamı değişti. Yeniden tarayın.";}};
-   foot.Controls.Add(scope,1,0);
-   apply=Btn("Uygula",100,(s,e)=>{if(Plan.Assignments.Count==0){status.Text="Önce elle atayın veya Otomatik Layer Ata düğmesini kullanın.";return;}DialogResult=DialogResult.OK;Close();});apply.Enabled=false;foot.Controls.Add(apply,2,0);root.Controls.Add(foot,0,4);
-   var tip=new ToolTip();tip.SetToolTip(auto,"Listedeki arama veya filtreye bakmadan, taranan bütün atanmamış ailelere Layer1, Layer2… verir.");tip.SetToolTip(assemblies,"Makine ve vanaları bir kere işaretleyin. İçindeki bütün parçalar tek layer'a gider.");tip.SetToolTip(scope,"Kapsamı değiştirmek tarama ve planı temizler; çizime uygulanmış layer'ları silmez.");
+   left.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+   left.RowStyles.Add(new RowStyle(SizeType.AutoSize));left.RowStyles.Add(new RowStyle(SizeType.Percent,100));left.Controls.Add(LabelFor("groupTitle"),0,0);
+   groups=new ListBox{Name="groups",Dock=DockStyle.Fill,IntegralHeight=false,BorderStyle=BorderStyle.FixedSingle};groups.SelectedIndexChanged+=(s,e)=>{if(!updating&&!busy)RefreshList();};left.Controls.Add(groups,0,1);body.Controls.Add(left,0,0);
+   var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2};right.RowStyles.Add(new RowStyle(SizeType.AutoSize));right.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+   right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+   var find=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,AutoSize=true,Margin=new Padding(0,0,0,6)};find.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));find.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+   find.Controls.Add(LabelFor("search"),0,0);search=new TextBox{Name="search",Dock=DockStyle.Fill,Margin=new Padding(8,3,0,3)};search.TextChanged+=(s,e)=>{if(!updating&&!busy)RefreshList();};find.Controls.Add(search,1,0);right.Controls.Add(find,0,0);
+   grid=new DataGridView{Name="grid",Dock=DockStyle.Fill,ReadOnly=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,AllowUserToResizeRows=false,RowHeadersVisible=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,AutoGenerateColumns=false,BackgroundColor=SystemColors.Window,BorderStyle=BorderStyle.FixedSingle,AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.AutoSize};
+   grid.Columns.Add("Family","");grid.Columns[0].AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;grid.Columns[0].MinimumWidth=170;
+   grid.Columns.Add("Kind","");grid.Columns[1].AutoSizeMode=DataGridViewAutoSizeColumnMode.AllCells;
+   grid.Columns.Add("Count","");grid.Columns[2].AutoSizeMode=DataGridViewAutoSizeColumnMode.AllCells;
+   grid.Columns.Add("Layer","");grid.Columns[3].Width=155;
+   foreach(DataGridViewColumn col in grid.Columns)col.SortMode=DataGridViewColumnSortMode.NotSortable;
+   grid.SelectionChanged+=(s,e)=>SelectionChanged();right.Controls.Add(grid,0,1);body.Controls.Add(right,1,0);root.Controls.Add(body,0,2);interactive.Add(body);
+
+   var editor=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,AutoSize=true,Padding=new Padding(0,5,0,5)};
+   editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+   var fields=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=2,RowCount=5,Margin=new Padding(0,0,12,0)};
+   fields.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<5;i++)fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+   selectedName=new Label{Name="selectedName",AutoSize=true,UseMnemonic=false,Margin=new Padding(3,2,3,9)};fields.Controls.Add(selectedName,0,0);fields.SetColumnSpan(selectedName,2);
+   fields.Layout+=(s,e)=>selectedName.MaximumSize=new Size(Math.Max(150,fields.ClientSize.Width-6),0);
+   fields.Controls.Add(LabelFor("target"),0,1);target=new ComboBox{Name="target",Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDown,AutoCompleteMode=AutoCompleteMode.SuggestAppend,AutoCompleteSource=AutoCompleteSource.ListItems,Margin=new Padding(9,3,3,5)};
+   target.SelectionChangeCommitted+=(s,e)=>LoadStyle();target.TextChanged+=(s,e)=>{if(!updating&&!busy)LoadStyle();};fields.Controls.Add(target,1,1);
+   fields.Controls.Add(LabelFor("properties"),0,2);var style=Flow();style.WrapContents=false;style.Margin=new Padding(6,0,0,0);
+   colors=new ComboBox{Name="colors",Width=170,DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,IntegralHeight=false,MaxDropDownItems=10};colors.DrawItem+=DrawColor;
+   lines=new ComboBox{Name="lines",Width=145,DropDownStyle=ComboBoxStyle.DropDownList};lines.Items.AddRange(Palette.Lines);lines.SelectedIndex=0;style.Controls.Add(colors);style.Controls.Add(lines);fields.Controls.Add(style,1,2);
+   var editButtons=Flow();editButtons.WrapContents=false;editButtons.Margin=new Padding(6,1,0,0);editButtons.Controls.Add(Btn("add",Assign));editButtons.Controls.Add(Btn("remove",Remove));editButtons.Controls.Add(Btn("reveal",Reveal));fields.Controls.Add(editButtons,1,3);
+   var shared=LabelFor("shared");shared.Margin=new Padding(9,4,3,4);fields.Controls.Add(shared,1,4);editor.Controls.Add(fields,0,0);
+   var previewColumn=new FlowLayoutPanel{AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,FlowDirection=FlowDirection.TopDown,WrapContents=false,Margin=new Padding(7,0,0,0),Anchor=AnchorStyles.Top};
+   var previewTitle=LabelFor("preview");previewTitle.Margin=new Padding(0,0,0,5);previewColumn.Controls.Add(previewTitle);
+   var previewFrame=new Panel{Name="previewFrame",Size=new Size(128,128),BorderStyle=BorderStyle.FixedSingle,BackColor=SystemColors.Window,Margin=Padding.Empty};
+   previewFrame.SizeChanged+=(s,e)=>{if(previewFrame.Height!=previewFrame.Width)previewFrame.Height=previewFrame.Width;};
+   preview=new PictureBox{Name="preview",Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=SystemColors.Window};previewPlaceholder=new Label{Name="previewPlaceholder",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Padding=new Padding(5),BackColor=SystemColors.Window};previewFrame.Controls.Add(preview);previewFrame.Controls.Add(previewPlaceholder);previewColumn.Controls.Add(previewFrame);
+   var sample=LabelFor("example");sample.MaximumSize=new Size(155,0);sample.Margin=new Padding(0,5,0,0);previewColumn.Controls.Add(sample);editor.Controls.Add(previewColumn,1,0);root.Controls.Add(editor,0,3);interactive.Add(editor);
+
+   var footer=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=4,RowCount=2};footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<3;i++)footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+   status=new Label{Name="status",AutoSize=true,UseMnemonic=false,Margin=new Padding(3,3,3,10)};footer.Controls.Add(status,0,0);footer.SetColumnSpan(status,4);footer.Layout+=(s,e)=>status.MaximumSize=new Size(Math.Max(200,footer.ClientSize.Width-8),0);
+   elapsed=new Label{Name="elapsed",AutoSize=true,Margin=new Padding(3,9,3,6),UseMnemonic=false};footer.Controls.Add(elapsed,0,1);
+   scope=new ComboBox{Name="scope",Width=155,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(4,5,8,3)};scope.SelectedIndexChanged+=ScopeChanged;footer.Controls.Add(scope,1,1);
+   apply=Btn("apply",ApplyPlan);apply.Enabled=false;footer.Controls.Add(apply,2,1);cancel=Btn("cancel",(s,e)=>{if(!busy){DialogResult=DialogResult.Cancel;Close();}});footer.Controls.Add(cancel,3,1);CancelButton=cancel;root.Controls.Add(footer,0,4);
+   interactive.Add(scope);interactive.Add(apply);interactive.Add(cancel);
+   clock.Tick+=(s,e)=>UpdateElapsed();FormClosing+=(s,e)=>{if(busy||scanning){e.Cancel=true;DialogResult=DialogResult.None;}};
+   I18n.LanguageChanged+=ApplyLanguage;ApplyLanguage();
   }
-  static Button Btn(string text,int width,EventHandler handler){var b=new Button{Text=text,Width=width,Height=31,UseVisualStyleBackColor=true,AutoEllipsis=false};b.Click+=handler;return b;}
-  void DrawColor(object sender,DrawItemEventArgs e){e.DrawBackground();if(e.Index<0)return;using(var b=new SolidBrush(Palette.Colors[e.Index]))e.Graphics.FillRectangle(b,e.Bounds.X+4,e.Bounds.Y+4,22,e.Bounds.Height-8);e.Graphics.DrawRectangle(SystemPens.ControlDark,e.Bounds.X+4,e.Bounds.Y+4,22,e.Bounds.Height-8);using(var text=new SolidBrush(e.ForeColor))e.Graphics.DrawString(Palette.Names[e.Index],e.Font,text,e.Bounds.X+34,e.Bounds.Y+3);e.DrawFocusRectangle();}
-  FamilyGroup Selected {get {return grid.SelectedRows.Count==0?null:grid.SelectedRows[0].Tag as FamilyGroup;}}
-  void Scan(object sender,EventArgs e) {
-   UseWaitCursor=true;
+  static FlowLayoutPanel Flow()=>new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=true,Margin=Padding.Empty};
+  Label LabelFor(string key){var label=new Label{AutoSize=true,UseMnemonic=false,Margin=new Padding(3,6,6,5)};captions[label]=key;return label;}
+  Button Btn(string key,EventHandler handler){var b=new Button{Name=key,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=new Padding(13,6,13,6),Margin=new Padding(3),UseVisualStyleBackColor=true,TextAlign=ContentAlignment.MiddleCenter};captions[b]=key;b.Click+=handler;return b;}
+  void ApplyLanguage() {
+   if(busy)return;string draft=target.Text;int color=Math.Max(0,colors.SelectedIndex),line=Math.Max(0,lines.SelectedIndex),scopeIndex=Math.Max(0,scope.SelectedIndex);updating=true;SuspendLayout();
    try {
-    var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;Plan.Reset();target.Items.Clear();target.Text="";search.Clear();UpdateGroups();RefreshList();
-    assemblies.Enabled=auto.Enabled=apply.Enabled=true;
-    string note=Data.Notes.Count==0?"": " · "+Data.Notes.Count+" not var; Ayrıntılar dosyasına yazılır.";
-    status.Text="Tarama tamamlandı. Makine/vanaları Tek Kalem Montajlar'dan işaretleyin; sonra ailelere layer verin."+note;
-    if(Data.Notes.Count>0){string report=LocalStore.Log(string.Join(Environment.NewLine,Data.Notes));MessageBox.Show(this,"Tarama notları:\n"+string.Join("\n",Data.Notes.Take(8))+"\n\nRapor: "+report,"Tarama bilgisi",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+    Text=I18n.T("brand")+" v"+typeof(LayerWindow).Assembly.GetName().Version.ToString(3)+" · Inventor 2027";
+    foreach(var pair in captions)pair.Key.Text=I18n.T(pair.Value);
+    grid.Columns[0].HeaderText=I18n.T("family");grid.Columns[1].HeaderText=I18n.T("scope");grid.Columns[2].HeaderText=I18n.T("count");grid.Columns[3].HeaderText=I18n.T("target");
+    colors.Items.Clear();for(int i=0;i<Palette.Colors.Length;i++)colors.Items.Add(I18n.T("color"+i));colors.SelectedIndex=color;
+    colors.ItemHeight=Font.Height+10;int max=Enumerable.Range(0,10).Max(i=>TextRenderer.MeasureText(I18n.T("color"+i),Font).Width);colors.Width=Math.Max(165,max+72);colors.DropDownWidth=colors.Width;colors.DropDownHeight=colors.ItemHeight*10+4;
+    scope.Items.Clear();scope.Items.AddRange(new object[]{I18n.T("allSheets"),I18n.T("activeSheet")});scope.SelectedIndex=scopeIndex;scope.Width=Math.Max(155,TextRenderer.MeasureText(I18n.T("activeSheet"),Font).Width+38);lines.SelectedIndex=line;
+    settings.AccessibleName=I18n.T("settings");tips.SetToolTip(settings,I18n.T("settings"));tips.SetToolTip(auto,I18n.T("autoTip"));tips.SetToolTip(assemblies,I18n.T("assemblyTip"));tips.SetToolTip(scope,I18n.T("scopeTip"));
+   }finally{updating=false;ResumeLayout(true);}
+   UpdateGroups();RefreshList();updating=true;target.Text=draft;colors.SelectedIndex=color;lines.SelectedIndex=line;updating=false;SetStatus(statusKey,statusArgs);UpdateElapsed();
+  }
+  void SetStatus(string key,params object[] args){statusKey=key;statusArgs=args;status.Text=I18n.T(key,args);}
+  void UpdateElapsed(){elapsed.Text=I18n.T("elapsed",(long)watch.Elapsed.TotalMinutes,watch.Elapsed.Seconds);}
+  public bool IsApplying=>busy;
+  public void PumpProgress() {
+   if(!busy||pumping)return;UpdateElapsed();long now=watch.ElapsedMilliseconds;if(now-lastPump<60)return;lastPump=now;
+   pumping=true;try{Application.DoEvents();}finally{pumping=false;}
+  }
+  void SetBusy(bool value) {
+   if(value){busy=true;enabledBeforeApply.Clear();foreach(var c in interactive){enabledBeforeApply[c]=c.Enabled;c.Enabled=false;}UseWaitCursor=true;}
+   else{foreach(var pair in enabledBeforeApply)pair.Key.Enabled=pair.Value;enabledBeforeApply.Clear();UseWaitCursor=false;busy=false;}
+  }
+  void ApplyPlan(object sender,EventArgs e) {
+   if(busy||scanning)return;if(Data==null||Plan.Assignments.Count==0){SetStatus("noAssignments");return;}
+   SetBusy(true);watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();
+   try {
+    PumpProgress();var result=engine.Apply(Data,Plan,PumpProgress);watch.Stop();clock.Stop();UpdateElapsed();SetStatus("done");
+    string message=I18n.T("result",result.Members,result.Segments)+(result.Unseen>0?"\n"+I18n.T("unseen",result.Unseen):"")+"\n\n"+I18n.T("saveDrawing")+"\n\n"+elapsed.Text+"\n\n"+I18n.T("report")+": "+result.Report;
+    Dialogs.Show(this,I18n.T("brand"),message);
+   }catch(Exception ex){watch.Stop();clock.Stop();UpdateElapsed();SetStatus("failed");Dialogs.Show(this,I18n.T("brand"),ex.Message+"\n\n"+I18n.T("planKept"),true);}
+   finally{watch.Stop();clock.Stop();UpdateElapsed();SetBusy(false);}
+  }
+  void DrawColor(object sender,DrawItemEventArgs e) {
+   e.DrawBackground();if(e.Index<0)return;int h=Math.Max(8,Math.Min(20,e.Bounds.Height-8)),y=e.Bounds.Top+(e.Bounds.Height-h)/2;
+   using(var b=new SolidBrush(Palette.Colors[e.Index]))e.Graphics.FillRectangle(b,e.Bounds.X+6,y,24,h);e.Graphics.DrawRectangle(SystemPens.ControlDark,e.Bounds.X+6,y,24,h);
+   using(var brush=new SolidBrush(e.ForeColor))using(var format=new StringFormat{LineAlignment=StringAlignment.Center})e.Graphics.DrawString(I18n.T("color"+e.Index),e.Font,brush,new RectangleF(e.Bounds.X+39,e.Bounds.Y,e.Bounds.Width-43,e.Bounds.Height),format);e.DrawFocusRectangle();
+  }
+  FamilyGroup Selected=>grid.SelectedRows.Count==0?null:grid.SelectedRows[0].Tag as FamilyGroup;
+  string FilterId=>(groups.SelectedItem as FilterItem)?.Id??"none";
+  void Scan(object sender,EventArgs e) {
+   if(busy||scanning)return;scanning=true;UseWaitCursor=true;SetStatus("scanning");status.Refresh();
+   try {
+    var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;Plan.Reset();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=true;SetStatus("scanned");
+    if(Data.Notes.Count>0){string report=LocalStore.Log(string.Join(Environment.NewLine,Data.Notes));Dialogs.Show(this,I18n.T("scanNotes"),string.Join("\n",Data.Notes.Take(8))+"\n\n"+I18n.T("report")+": "+report);}
     if(!Data.BoundariesReviewed){UseWaitCursor=false;ChooseAssemblies(this,EventArgs.Empty);}
-   }catch(Exception ex){Error(ex);}finally{UseWaitCursor=false;}
+   }catch(Exception ex){Error(ex);}finally{UseWaitCursor=false;scanning=false;}
   }
   void ChooseAssemblies(object sender,EventArgs e) {
-   if(Data==null)return;
-   using(var dialog=new AssemblyWindow(Data.Model)) {
-    if(dialog.ShowDialog(this)!=DialogResult.OK)return;
-    Data.Model.Atomic.Clear();Data.Model.Atomic.UnionWith(dialog.Chosen);Data.Model.Rebuild();Data.BoundariesReviewed=true;Plan.Prune(Data.Model.Groups.Values);
-    try{LocalStore.SaveAtomic(document,Data.Model.Atomic);}catch(Exception ex){MessageBox.Show(this,"Tercihler bu oturumda kullanılacak; diske kaydedilemedi: "+ex.Message);}
-    UpdateGroups();RefreshList();status.Text="Tek kalem sınırları güncellendi. Makinenin iç parçaları genel aile listesine girmez.";
+   if(busy||Data==null)return;using(var dialog=new AssemblyWindow(Data.Model)) {
+    if(dialog.ShowDialog(this)!=DialogResult.OK)return;Data.Model.Atomic.Clear();Data.Model.Atomic.UnionWith(dialog.Chosen);Data.Model.Rebuild();Data.BoundariesReviewed=true;Plan.Prune(Data.Model.Groups.Values);
+    try{LocalStore.SaveAtomic(document,Data.Model.Atomic);}catch(Exception ex){Dialogs.Show(this,I18n.T("brand"),I18n.T("savePreferencesFailed",ex.Message),true);}
+    UpdateGroups();RefreshList();SetStatus("boundariesUpdated");
    }
   }
   void UpdateGroups() {
-   updating=true;string previous=Convert.ToString(groups.SelectedItem);groups.Items.Clear();groups.Items.AddRange(new object[]{"Atanmayanlar","Tümü"});
-   foreach(var name in Plan.Assignments.Values.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase))groups.Items.Add(name);
-   groups.SelectedItem=previous;if(groups.SelectedIndex<0)groups.SelectedIndex=0;
-   target.Items.Clear();foreach(var name in Plan.Styles.Values.Select(x=>x.Name).OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase))target.Items.Add(name);
-   updating=false;
+   bool before=updating;updating=true;string previous=FilterId;
+   try{groups.Items.Clear();groups.Items.Add(new FilterItem("none",I18n.T("unassigned")));groups.Items.Add(new FilterItem("all",I18n.T("all")));
+    foreach(var name in Plan.Assignments.Values.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase))groups.Items.Add(new FilterItem("layer:"+name,name));
+    groups.SelectedIndex=0;for(int i=0;i<groups.Items.Count;i++)if(((FilterItem)groups.Items[i]).Id.Equals(previous,StringComparison.OrdinalIgnoreCase)){groups.SelectedIndex=i;break;}
+    string draft=target.Text;target.Items.Clear();foreach(var name in Plan.Styles.Values.Select(x=>x.Name).OrderBy(x=>x,StringComparer.CurrentCultureIgnoreCase))target.Items.Add(name);target.Text=draft;
+   }finally{updating=before;}
   }
   void RefreshList() {
-   if(updating||grid==null)return;updating=true;
-   string previous=Selected?.Key??"";grid.Rows.Clear();
-   if(Data!=null) {
-    string filter=Convert.ToString(groups.SelectedItem),query=search.Text.Trim();
-    foreach(var g in Data.Model.Groups.Values.OrderBy(x=>Plan.Target(x.Key)==""?"\uffff":Plan.Target(x.Key),StringComparer.CurrentCultureIgnoreCase).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase)) {
-     string name=Plan.Target(g.Key);
-     if(filter=="Atanmayanlar"&&name!="")continue;
-     if(filter!="Atanmayanlar"&&filter!="Tümü"&&!string.Equals(filter,name,StringComparison.OrdinalIgnoreCase))continue;
-     if(query!=""&&!g.Name.Contains(query,StringComparison.CurrentCultureIgnoreCase)&&!g.Members.Any(n=>n.Name.Contains(query,StringComparison.CurrentCultureIgnoreCase)||n.Description.Contains(query,StringComparison.CurrentCultureIgnoreCase)))continue;
-     int i=grid.Rows.Add(g.Name,g.WholeAssembly?"Tek kalem":"Parça",g.Count,name==""?"Atanmadı":name);grid.Rows[i].Tag=g;
-     grid.Rows[i].Cells[0].ToolTipText=string.Join("\n",g.Members.Select(n=>n.Name+(n.Description==""?"":" · "+n.Description)).Distinct().Take(8));
-    }
-    summary.Text=document.DisplayName+" · "+Data.Model.Groups.Count+" aile · "+Data.Model.Groups.Values.Sum(x=>x.Count)+" yerleşim · "+Plan.Assignments.Count+" aile planlandı";
-   }else summary.Text=document.DisplayName+" · Yeniden tarama bekleniyor.";
-   grid.ClearSelection();foreach(DataGridViewRow row in grid.Rows)if(((FamilyGroup)row.Tag).Key==previous){row.Selected=true;grid.CurrentCell=row.Cells[0];break;}
-   updating=false;SelectionChanged();
+   if(updating||busy||grid==null)return;updating=true;string previous=Selected?.Key??"";
+   try{grid.Rows.Clear();
+    if(Data!=null){string filter=FilterId,query=search.Text.Trim();
+     foreach(var g in Data.Model.Groups.Values.OrderBy(x=>Plan.Target(x.Key)==""?"\uffff":Plan.Target(x.Key),StringComparer.CurrentCultureIgnoreCase).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase)) {
+      string name=Plan.Target(g.Key);if(filter=="none"&&name!="")continue;if(filter.StartsWith("layer:",StringComparison.Ordinal)&&!filter.Substring(6).Equals(name,StringComparison.OrdinalIgnoreCase))continue;
+      if(query!=""&&!g.Name.Contains(query,StringComparison.CurrentCultureIgnoreCase)&&!g.Members.Any(n=>n.Name.Contains(query,StringComparison.CurrentCultureIgnoreCase)||n.Description.Contains(query,StringComparison.CurrentCultureIgnoreCase)))continue;
+      int i=grid.Rows.Add(g.Name,I18n.T(g.WholeAssembly?"whole":"part"),g.Count,name==""?I18n.T("notAssigned"):name);grid.Rows[i].Tag=g;grid.Rows[i].Cells[0].ToolTipText=string.Join("\n",g.Members.Select(n=>n.Name+(n.Description==""?"":" · "+n.Description)).Distinct().Take(8));
+     }
+     summary.Text="  "+I18n.T("summary",Data.Model.Groups.Count,Data.Model.Groups.Values.Sum(x=>x.Count),Plan.Assignments.Count);
+    }else summary.Text="  "+I18n.T("firstScan");
+    grid.ClearSelection();foreach(DataGridViewRow row in grid.Rows)if(((FamilyGroup)row.Tag).Key==previous){row.Selected=true;grid.CurrentCell=row.Cells[0];break;}
+   }finally{updating=false;}SelectionChanged();
   }
   void SelectionChanged() {
-   if(updating)return;var g=Selected;target.Text="";
-   selectedName.Text=g==null?"Bir aile seçin.":g.Name+" · "+g.Count+" yerleşim"+(g.WholeAssembly?" · Bütün alt parçaları dahildir.":"");
+   if(updating||busy)return;var g=Selected;target.Text="";selectedName.Text=g==null?I18n.T("select"):I18n.T("selection",g.Name,g.Count)+(g.WholeAssembly?" · "+I18n.T("includesChildren"):"");
    if(g!=null){target.Text=Plan.Target(g.Key);LoadStyle();}
+   preview.Image=g==null?null:thumbnails.Get(g.Members[0]);previewPlaceholder.Text=I18n.T(g==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;
   }
   void LoadStyle(){if(Plan.Styles.TryGetValue(target.Text.Trim(),out var s)){colors.SelectedIndex=s.ColorIndex;lines.SelectedItem=s.Line;}}
   void Assign(object sender,EventArgs e) {
-   try{if(Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);status.Text=Data.BoundariesReviewed?"Montaj sınırları güncellendi; listeden aileyi yeniden seçin.":"Atamadan önce Tek Kalem Montajlar seçimini Tamam ile onaylayın.";return;}var g=Selected;if(g==null)throw new InvalidOperationException("Önce listeden bir aile seçin.");Plan.Assign(g.Key,target.Text,colors.SelectedIndex,lines.Text);UpdateGroups();RefreshList();status.Text=g.Name+" ailesi plana eklendi. Çizime yazmak için Uygula.";}catch(Exception ex){Error(ex);}
+   if(busy||scanning)return;try{if(Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);SetStatus(Data.BoundariesReviewed?"reselect":"reviewFirst");return;}var g=Selected;if(g==null)throw new InvalidOperationException(I18n.T("chooseFirst"));Plan.Assign(g.Key,target.Text,colors.SelectedIndex,lines.Text);UpdateGroups();RefreshList();SetStatus("planned",g.Name);}catch(Exception ex){Error(ex);}
   }
-  void Remove(object sender,EventArgs e){var g=Selected;if(g==null)return;Plan.Assignments.Remove(g.Key);UpdateGroups();RefreshList();status.Text="Ailenin planı kaldırıldı. Çizimde daha önce uygulanmış layer değiştirilmedi.";}
-  void AutoAssign(object sender,EventArgs e){if(Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);if(!Data.BoundariesReviewed)return;}int count=Plan.AutoAssign(Data.Model.Groups.Values);UpdateGroups();RefreshList();status.Text=count+" atanmamış aileye otomatik layer adı verildi. Elle atamalar ve tek kalem montajlar korundu. Uygula ile çizime yazılır.";}
-  void ResetPlan(object sender,EventArgs e){Plan.Reset();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();UpdateGroups();RefreshList();status.Text="Layer planı ve isim geçmişi tamamen temizlendi. Tek kalem tercihleri ve çizimde uygulanmış layer'lar korundu.";}
+  void Remove(object sender,EventArgs e){if(busy||scanning)return;var g=Selected;if(g==null)return;Plan.Assignments.Remove(g.Key);UpdateGroups();RefreshList();SetStatus("removed");}
+  void AutoAssign(object sender,EventArgs e){if(busy||scanning||Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);if(!Data.BoundariesReviewed)return;}int count=Plan.AutoAssign(Data.Model.Groups.Values);UpdateGroups();RefreshList();SetStatus("autoDone",count);}
+  void ResetPlan(object sender,EventArgs e){if(busy||scanning)return;Plan.Reset();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();SetStatus("resetDone");}
+  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;Data=null;Plan.Reset();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=false;SetStatus("scopeChanged");}
   void Reveal(object sender,EventArgs e) {
-   var g=Selected;if(g==null)return;var occurrence=g.Members[0].Occurrence;
-   if(occurrence==null){status.Text="Bu aile doğrudan IPT görünüşünden geliyor; alt montaj düğümü yok.";return;}
-   foreach(Inv.BrowserPane pane in document.BrowserPanes) {
-    try{var node=pane.GetBrowserNodeFromObject(occurrence);node.EnsureVisible();status.Text="Ailenin ilk yerleşimi Inventor ağacında görünür hâle getirildi.";return;}catch{}
-   }
-   status.Text="Bu görünüşte Inventor ağaç düğümü bulunamadı. Kaynak: "+g.Members[0].Name;
+   if(busy||scanning)return;var g=Selected;if(g==null)return;var occurrence=g.Members[0].Occurrence;if(occurrence==null){SetStatus("noBrowserNode");return;}
+   foreach(Inv.BrowserPane pane in document.BrowserPanes){try{pane.GetBrowserNodeFromObject(occurrence).EnsureVisible();SetStatus("browserFound");return;}catch{}}
+   SetStatus("browserMissing",g.Members[0].Name);
   }
-  void Error(Exception ex){string message=ex.Message;try{message+="\n\nRapor: "+LocalStore.Log(ex.ToString());}catch{}MessageBox.Show(this,message,"Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
- }
- public sealed class AssemblyWindow : Form {
-  public HashSet<string> Chosen {get;}
-  readonly TreeView tree;
-  bool syncing;
-  public AssemblyWindow(ProjectModel model) {
-   Chosen=new HashSet<string>(model.Atomic,StringComparer.OrdinalIgnoreCase);
-   Text="Tek Kalem Montajlar";Font=SystemFonts.MessageBoxFont;AutoScaleMode=AutoScaleMode.Font;ClientSize=new Size(780,550);MinimumSize=new Size(650,470);StartPosition=FormStartPosition.CenterParent;ShowInTaskbar=false;
-   var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Padding=new Padding(12)};layout.RowStyles.Add(new RowStyle(SizeType.Absolute,66));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,43));Controls.Add(layout);
-   layout.Controls.Add(new Label{Dock=DockStyle.Fill,Text="Makine veya vana gibi bütün kalacak montajları işaretleyin.\nİçindeki bütün parçalar onun layer'ına gider. Aynı ailedeki montajlar birlikte işaretlenir.\nBorulama gibi açılacak grupları işaretlemeyin; içindeki aileler birlikte listelenir."},0,0);
-   tree=new TreeView{Dock=DockStyle.Fill,CheckBoxes=true,HideSelection=false,ShowNodeToolTips=true};layout.Controls.Add(tree,0,1);
-   foreach(var source in model.Roots.GroupBy(n=>n.SourceId)) {
-    string label=System.IO.Path.GetFileName(source.Key.Split('\u001f')[0]);var root=tree.Nodes.Add(label);
-    foreach(var n in source) AddAssembly(n,root);
-    root.Expand();
-   }
-   tree.BeforeCheck+=(s,e)=>{if(e.Node.Tag==null)e.Cancel=true;};
-   tree.AfterCheck+=(s,e)=>{if(syncing)return;var part=e.Node.Tag as PartNode;if(part==null)return;syncing=true;if(e.Node.Checked)Chosen.Add(part.FamilyKey);else Chosen.Remove(part.FamilyKey);foreach(TreeNode root in tree.Nodes)Sync(root,part.FamilyKey,e.Node.Checked);syncing=false;};
-   var foot=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft};
-   var ok=new Button{Text="Tamam",Width=100,Height=30,DialogResult=DialogResult.OK,UseVisualStyleBackColor=true};var cancel=new Button{Text="Vazgeç",Width=100,Height=30,DialogResult=DialogResult.Cancel,UseVisualStyleBackColor=true};
-   var clear=new Button{Text="İşaretleri Temizle",Width=145,Height=30,UseVisualStyleBackColor=true};clear.Click+=(s,e)=>{Chosen.Clear();syncing=true;foreach(TreeNode root in tree.Nodes)Clear(root);syncing=false;};
-   foot.Controls.Add(ok);foot.Controls.Add(cancel);foot.Controls.Add(clear);layout.Controls.Add(foot,0,2);AcceptButton=ok;CancelButton=cancel;
-  }
-  void AddAssembly(PartNode n,TreeNode parent) {
-   if(!n.IsAssembly)return;
-   var node=parent.Nodes.Add(n.Name);node.Tag=n;node.Checked=Chosen.Contains(n.FamilyKey);node.ToolTipText="Aile: "+n.FamilyName+"\nAlt IPT: "+n.Leaves().Count()+"\n"+n.Description;
-   foreach(var c in n.Children)AddAssembly(c,node);
-  }
-  static void Sync(TreeNode node,string family,bool value){if(node.Tag is PartNode n&&n.FamilyKey==family)node.Checked=value;foreach(TreeNode c in node.Nodes)Sync(c,family,value);}
-  static void Clear(TreeNode n){n.Checked=false;foreach(TreeNode c in n.Nodes)Clear(c);}
+  void Settings(object sender,EventArgs e){if(busy||scanning)return;using(var dialog=new SettingsWindow()){if(dialog.ShowDialog(this)!=DialogResult.OK)return;try{I18n.SetLanguage(dialog.SelectedLanguage);}catch(Exception ex){Dialogs.Show(this,I18n.T("settings"),I18n.T("settingsSaveFailed",ex.Message),true);}}}
+  void Error(Exception ex){string text=ex.Message;try{text+="\n\n"+I18n.T("report")+": "+LocalStore.Log(ex.ToString());}catch{}Dialogs.Show(this,I18n.T("brand"),text,true);}
+  static Bitmap GearIcon(){var image=new Bitmap(24,24);using(var g=Graphics.FromImage(image)){g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;var pts=new PointF[32];for(int i=0;i<pts.Length;i++){double a=i*Math.PI/16;float r=(i%4==0||i%4==3)?10:8;pts[i]=new PointF(12+(float)Math.Cos(a)*r,12+(float)Math.Sin(a)*r);}using(var b=new SolidBrush(SystemColors.ControlText))g.FillPolygon(b,pts);using(var b=new SolidBrush(SystemColors.Control))g.FillEllipse(b,8,8,8,8);}return image;}
+  protected override void OnFontChanged(EventArgs e){base.OnFontChanged(e);if(colors!=null&&scope!=null&&apply!=null)ApplyLanguage();}
+  protected override void Dispose(bool disposing){if(disposing){I18n.LanguageChanged-=ApplyLanguage;clock.Dispose();tips.Dispose();if(preview!=null)preview.Image=null;thumbnails.Dispose();gear?.Dispose();}base.Dispose(disposing);}
+  sealed class FilterItem {public string Id,Caption;public FilterItem(string id,string caption){Id=id;Caption=caption;}public override string ToString()=>Caption;}
  }
 }

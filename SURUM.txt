@@ -1,15 +1,19 @@
-Otomatik Layer 1.0.1
+Otomatik Layer 1.1.0
 Inventor 2027 / Windows x64 / .NET 10
 22 Ekim 2026
 
-Eklenti: Eklenti\OtomatikLayer.dll + OtomatikLayer.addin
-Kurulum: Inventor kapaliyken Kur.cmd
-Kilavuz: KULLANIM.md
+Kurulum / güncelleme: Inventor kapalıyken Kur.cmd
+Kılavuz: KULLANIM.md
 Kaynak: Kaynak\
 
-1.0.0 surumunun canli Inventor yuklemesi ve taramasi gercek Inventor oturumunda dogrulandi.
-1.0.1 atama duzeltmesi ve AutoCAD DWG aktarimi henuz canli dogrulanmadi.
-Mantik kontrolleri ve API'ye karsi derleme ayrintilari Dogrulama.txt dosyasindadir.
+Yeni: düzenli ve ölçülmüş yerleşim, Türkçe/English ayarı,
+kayıtlı model küçük resmi, görünür işlem ekranı, süre göstergesi,
+işlem sırasında kontrollerin kilitlenmesi ve İptal düğmesi.
 
-1.0.1: Uygula sirasinda hata veren AutomaticColor=False kaldirildi.
-Renk dogrudan Color ozelligi ile atanir. Atama hatasinda ayni pencere ve layer plani korunur.
+1.0.1 sürümünün gerçek Inventor ataması doğrulandı.
+1.1.0 için API'ye karşı derleme ve dahili mantık/arayüz kontrolleri yapıldı.
+1.1.0 gerçek model küçük resimleri ve canlı Inventor/DWG aktarımı henüz doğrulanmadı.
+Örnek ekranlar canlı Inventor sonucu değildir; örnek verili arayüz görüntüleridir.
+
+Çalışan atama kuralları korunmuştur. AutomaticColor=False eklenmemiştir.
+Model/BOM bilgisi ve çizim dosyası otomatik kaydedilmez.

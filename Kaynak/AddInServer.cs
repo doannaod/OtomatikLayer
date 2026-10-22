@@ -7,8 +7,8 @@ using Inv=Inventor;
 
 [assembly: AssemblyTitle("Otomatik Layer")]
 [assembly: AssemblyDescription("Inventor 2027 aile ve tek kalem montaj layer ataması")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0",FrameworkDisplayName=".NET 10.0")]
 [assembly: ComVisible(false)]
 
@@ -24,50 +24,53 @@ namespace OtomatikLayer {
   Inv.ButtonDefinition button;
   Inv.UserInterfaceEvents uiEvents;
   bool running;
+  bool languageRefresh;
+  Control dispatch;
   Bitmap small,large;
   public void Activate(Inv.ApplicationAddInSite site,bool firstTime) {
    app=site.Application;
    try {
+    I18n.Load();dispatch=new Control();var handle=dispatch.Handle;I18n.LanguageChanged+=LanguageChanged;
     small=Icon(16);large=Icon(32);
-    try{button=(Inv.ButtonDefinition)app.CommandManager.ControlDefinitions[Command];}
-    catch {button=app.CommandManager.ControlDefinitions.AddButtonDefinition("Layer Ata",Command,Inv.CommandTypesEnum.kShapeEditCmdType,Client,"Aileleri tarar; parçaları ve tek kalem montajları layer'lara atar.","Otomatik Layer",Picture.Convert(small),Picture.Convert(large),Inv.ButtonDisplayEnum.kDisplayTextInLearningMode);}
-    button.OnExecute+=OnExecute;
+    MakeButton();
     uiEvents=app.UserInterfaceManager.UserInterfaceEvents;uiEvents.OnResetRibbonInterface+=ResetRibbon;
-    MakeRibbon();
-   }catch(Exception ex){try{LocalStore.Log("EKLENTİ YÜKLEME HATASI\n"+ex);}catch{}throw;}
+    MakeRibbon(true);
+   }catch(Exception ex){try{LocalStore.Log(I18n.S("EKLENTİ YÜKLEME HATASI\n","ADD-IN LOADING ERROR\n")+ex);}catch{}throw;}
   }
-  void MakeRibbon() {
+  void MakeButton(){
+   if(button!=null)button.OnExecute-=OnExecute;
+   string name=Command+"."+I18n.Language;
+   try{button=(Inv.ButtonDefinition)app.CommandManager.ControlDefinitions[name];}
+   catch{button=app.CommandManager.ControlDefinitions.AddButtonDefinition(I18n.T("ribbonButton"),name,Inv.CommandTypesEnum.kShapeEditCmdType,Client,I18n.T("ribbonTip"),I18n.T("brand"),Picture.Convert(small),Picture.Convert(large),Inv.ButtonDisplayEnum.kDisplayTextInLearningMode);}
+   button.OnExecute+=OnExecute;
+  }
+  void MakeRibbon(bool recreate=false) {
    var ribbon=app.UserInterfaceManager.Ribbons["Drawing"];
+   if(recreate){try{ribbon.RibbonTabs[TabName].Delete();}catch{}}
    Inv.RibbonTab tab;
-   try{tab=ribbon.RibbonTabs[TabName];}catch{tab=ribbon.RibbonTabs.Add("Otomatik Layer",TabName,Client);}
+   try{tab=ribbon.RibbonTabs[TabName];}catch{tab=ribbon.RibbonTabs.Add(I18n.T("brand"),TabName,Client);}
    Inv.RibbonPanel panel;
-   try{panel=tab.RibbonPanels[PanelName];}catch{panel=tab.RibbonPanels.Add("Layer İşlemleri",PanelName,Client);}
-   foreach(Inv.CommandControl control in panel.CommandControls)if(control.ControlDefinition.InternalName==Command)return;
+   try{panel=tab.RibbonPanels[PanelName];}catch{panel=tab.RibbonPanels.Add(I18n.T("ribbonPanel"),PanelName,Client);}
+   foreach(Inv.CommandControl control in panel.CommandControls)if(control.ControlDefinition.InternalName==button.InternalName)return;
    panel.CommandControls.AddButton(button,true,true);
   }
-  void ResetRibbon(Inv.NameValueMap context){try{MakeRibbon();}catch(Exception ex){try{LocalStore.Log("MENÜ HATASI\n"+ex);}catch{}}}
+  void LanguageChanged(){languageRefresh=true;}
+  void RefreshLanguage(){if(app==null||running||!languageRefresh)return;try{MakeButton();MakeRibbon(true);languageRefresh=false;}catch(Exception ex){try{LocalStore.Log(ex.ToString());}catch{}}}
+  void ResetRibbon(Inv.NameValueMap context){try{MakeRibbon();}catch(Exception ex){try{LocalStore.Log(I18n.S("MENÜ HATASI\n","RIBBON ERROR\n")+ex);}catch{}}}
   void OnExecute(Inv.NameValueMap context) {
    if(running)return;
-   if(!(app.ActiveDocument is Inv.DrawingDocument drawing)){MessageBox.Show("Bir IDW veya DWG teknik resmi açın.","Otomatik Layer");return;}
+   if(!(app.ActiveDocument is Inv.DrawingDocument drawing)){Dialogs.Show(new InventorOwner(new IntPtr(app.MainFrameHWND)),I18n.T("brand"),I18n.T("selectDrawing"));return;}
    running=true;
    try {
     using(var window=new LayerWindow(app,drawing)) {
      var owner=new InventorOwner(new IntPtr(app.MainFrameHWND));
-     while(window.ShowDialog(owner)==DialogResult.OK) {
-      try {
-       var result=new InventorEngine(app,drawing).Apply(window.Data,window.Plan);
-       MessageBox.Show(owner,"ATAMA TAMAMLANDI\n"+result.Members+" parça / ekipman yerleşimi\n"+result.Segments+" çizgi segmenti doğrulandı."+(result.Unseen>0?"\n"+result.Unseen+" alt parçanın görünüşlerde çizgisi yok.":"")+"\n\nÇizimi kaydedip normal DWG dışa aktarma işleminizle devam edebilirsiniz.\n\nRapor: "+result.Report,"Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Information);
-       break;
-      }catch(Exception ex){
-       MessageBox.Show(owner,ex.Message+"\n\nLayer planınız korundu; pencere yeniden açılacak.","Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Error);
-       window.DialogResult=DialogResult.None;
-      }
-     }
+     window.ShowDialog(owner);
     }
-   }catch(Exception ex){string report="";try{report=LocalStore.Log(ex.ToString());}catch{}MessageBox.Show(ex.Message+(report==""?"":"\n\nRapor: "+report),"Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Error);}
-   finally{running=false;}
+   }catch(Exception ex){string report="";try{report=LocalStore.Log(ex.ToString());}catch{}Dialogs.Show(new InventorOwner(new IntPtr(app.MainFrameHWND)),I18n.T("brand"),ex.Message+(report==""?"":"\n\n"+I18n.T("report")+": "+report),true);}
+   finally{running=false;if(languageRefresh&&dispatch!=null&&!dispatch.IsDisposed)dispatch.BeginInvoke(new Action(RefreshLanguage));}
   }
   public void Deactivate() {
+   I18n.LanguageChanged-=LanguageChanged;dispatch?.Dispose();dispatch=null;
    if(button!=null){button.OnExecute-=OnExecute;}
    if(uiEvents!=null)uiEvents.OnResetRibbonInterface-=ResetRibbon;
    uiEvents=null;button=null;app=null;small?.Dispose();large?.Dispose();small=null;large=null;

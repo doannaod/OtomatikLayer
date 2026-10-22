@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+
+namespace OtomatikLayer {
+ public static class I18n {
+  public static string Language {get;private set;}="tr";
+  public static bool English=>Language=="en";
+  public static event Action LanguageChanged;
+  public static string S(string tr,string en)=>English?en:tr;
+  static readonly Dictionary<string,string[]> Words=new Dictionary<string,string[]> {
+   {"brand",new[]{"Otomatik Layer","Automatic Layer"}},
+   {"scan",new[]{"Parçaları Tara","Scan Components"}},
+   {"assemblies",new[]{"Tek Kalem Montajlar","Keep Assemblies Together"}},
+   {"auto",new[]{"Otomatik Layer Atama","Assign Layers Automatically"}},
+   {"reset",new[]{"Sıfırla","Reset"}},
+   {"groupTitle",new[]{"Layer Grupları","Layer Groups"}},
+   {"unassigned",new[]{"Atanmayanlar","Unassigned"}},
+   {"all",new[]{"Tümü","All"}},
+   {"search",new[]{"Aile Ara","Search Families"}},
+   {"family",new[]{"Parça / Ekipman Ailesi","Component / Equipment Family"}},
+   {"scope",new[]{"Kapsam","Scope"}},
+   {"count",new[]{"Adet","Quantity"}},
+   {"target",new[]{"Hedef Layer","Target Layer"}},
+   {"select",new[]{"Listeden Seçim Yapın","Select An Item From The List"}},
+   {"add",new[]{"Layer'a Ekle","Add To Layer"}},
+   {"remove",new[]{"Atamayı Kaldır","Remove Assignment"}},
+   {"reveal",new[]{"Ağaçta Bul","Find In Browser"}},
+   {"properties",new[]{"Özellikler","Properties"}},
+   {"shared",new[]{"Aynı Layer İçin Renk ve Çizgi Tipi Ortaktır.","Color And Line Type Are Shared By The Same Layer."}},
+   {"preview",new[]{"Parça Önizlemesi","Component Preview"}},
+   {"example",new[]{"Aileden Bir Örnek","One Example From The Family"}},
+   {"noPreview",new[]{"Önizleme Bulunamadı","Preview Not Available"}},
+   {"allSheets",new[]{"Tüm Sayfalar","All Sheets"}},
+   {"activeSheet",new[]{"Aktif Sayfa","Active Sheet"}},
+   {"apply",new[]{"Uygula","Apply"}},
+   {"cancel",new[]{"İptal","Cancel"}},
+   {"ok",new[]{"Tamam","OK"}},
+   {"elapsed",new[]{"Süre : {0:00} : {1:00}","Elapsed : {0:00} : {1:00}"}},
+   {"firstScan",new[]{"Önce Parçaları Tara Düğmesine Basın","Click Scan Components First"}},
+   {"summary",new[]{"{0} Aile · {1} Yerleşim · {2} Aile Planlandı","{0} Families · {1} Occurrences · {2} Families Planned"}},
+   {"whole",new[]{"Tek Kalem","Whole Assembly"}},
+   {"part",new[]{"Parça","Part"}},
+   {"notAssigned",new[]{"Atanmadı","Not Assigned"}},
+   {"selection",new[]{"{0} · {1} Yerleşim","{0} · {1} Occurrences"}},
+   {"includesChildren",new[]{"Bütün Alt Parçaları Dahildir.","Includes All Child Parts."}},
+   {"ready",new[]{"Başlangıçta Layer Atanmaz. Makine ve Vanaları Tek Kalem Montajlar Bölümünden İşaretleyebilirsiniz.","No Layers Are Assigned On Startup. Use Keep Assemblies Together For Machines And Valves."}},
+   {"scanning",new[]{"Parçalar Taranıyor…","Scanning Components…"}},
+   {"scanned",new[]{"Tarama Tamamlandı. Ailelere Layer Verin veya Otomatik Layer Atama Düğmesini Kullanın.","Scan Complete. Assign Families To Layers Or Use Assign Layers Automatically."}},
+   {"scanNotes",new[]{"Tarama Notları","Scan Notes"}},
+   {"report",new[]{"Rapor","Report"}},
+   {"scopeChanged",new[]{"Sayfa Kapsamı Değişti. Yeniden Tarayın.","Sheet Scope Changed. Scan Again."}},
+   {"boundariesUpdated",new[]{"Tek Kalem Sınırları Güncellendi. Makinenin İç Parçaları Genel Aile Listesine Girmez.","Assembly Boundaries Updated. Internal Machine Parts Are Excluded From General Families."}},
+   {"savePreferencesFailed",new[]{"Tercihler Bu Oturumda Kullanılacak; Kaydedilemedi: {0}","Preferences Will Be Used In This Session; Could Not Save Them: {0}"}},
+   {"reviewFirst",new[]{"Atamadan Önce Tek Kalem Montajlar Seçimini Tamam İle Onaylayın.","Confirm Keep Assemblies Together Before Assigning Layers."}},
+   {"reselect",new[]{"Montaj Sınırları Güncellendi. Listeden Yeniden Seçim Yapın.","Assembly Boundaries Updated. Select An Item From The List Again."}},
+   {"chooseFirst",new[]{"Önce Listeden Bir Aile Seçin.","Select A Family From The List First."}},
+   {"planned",new[]{"{0} Ailesi Plana Eklendi. Çizime Yazmak İçin Uygula.","{0} Was Added To The Plan. Click Apply To Update The Drawing."}},
+   {"removed",new[]{"Ailenin Planı Kaldırıldı. Çizimde Daha Önce Uygulanmış Layer Değiştirilmedi.","Assignment Removed From The Plan. Previously Applied Drawing Layers Were Kept."}},
+   {"autoDone",new[]{"{0} Aileye Otomatik Layer Adı Verildi. Elle Atamalar ve Tek Kalem Montajlar Korundu.","Automatic Layer Names Assigned To {0} Families. Manual Assignments And Whole Assemblies Were Kept."}},
+   {"resetDone",new[]{"Layer Planı ve İsim Geçmişi Temizlendi. Tek Kalem Tercihleri ve Çizimdeki Layer'lar Korundu.","Layer Plan And Name History Cleared. Assembly Preferences And Existing Drawing Layers Were Kept."}},
+   {"noBrowserNode",new[]{"Bu Kalemin Alt Montaj Düğümü Yok.","This Item Has No Subassembly Browser Node."}},
+   {"browserFound",new[]{"Ailenin İlk Yerleşimi Inventor Ağacında Görünür Hâle Getirildi.","The First Family Occurrence Was Made Visible In The Inventor Browser."}},
+   {"browserMissing",new[]{"Inventor Ağaç Düğümü Bulunamadı. Kaynak: {0}","Inventor Browser Node Not Found. Source: {0}"}},
+   {"noAssignments",new[]{"Önce Elle Atayın veya Otomatik Layer Atama Düğmesini Kullanın.","Assign Layers Manually Or Use Assign Layers Automatically First."}},
+   {"working",new[]{"Layer Ataması Yapılıyor. Lütfen Bekleyin…","Assigning Layers. Please Wait…"}},
+   {"done",new[]{"Atama Tamamlandı.","Assignment Complete."}},
+   {"failed",new[]{"Atama Tamamlanamadı. Layer Planınız Korundu.","Assignment Failed. Your Layer Plan Was Kept."}},
+   {"result",new[]{"ATAMA TAMAMLANDI\n{0} Parça / Ekipman Yerleşimi\n{1} Çizgi Segmenti Doğrulandı.","ASSIGNMENT COMPLETE\n{0} Component / Equipment Occurrences\n{1} Drawing Segments Verified."}},
+   {"unseen",new[]{"{0} Alt Parçanın Görünüşlerde Çizgisi Yok.","{0} Child Parts Have No Drawing Curves In The Selected Views."}},
+   {"saveDrawing",new[]{"Çizimi Kaydedip Normal DWG Dışa Aktarma İşleminizle Devam Edebilirsiniz.","Save The Drawing And Continue With Your Normal DWG Export Workflow."}},
+   {"planKept",new[]{"Layer Planınız Korundu.","Your Layer Plan Was Kept."}},
+   {"settings",new[]{"Ayarlar","Settings"}},
+   {"language",new[]{"Uygulama Dili","Application Language"}},
+   {"languageNote",new[]{"Dil Bu Pencereye Hemen Uygulanır. Inventor Sekmesi Pencereyi Kapattığınızda Yenilenir.","The Window Language Changes Immediately. The Inventor Ribbon Updates When You Close This Window."}},
+   {"settingsSaveFailed",new[]{"Dil Tercihi Kaydedilemedi: {0}","Could Not Save Language Preference: {0}"}},
+   {"assemblyHelp",new[]{"Makine veya Vana Gibi Bütün Kalacak Montajları İşaretleyin.\nİçindeki Bütün Parçalar Onun Layer'ına Gider. Aynı Ailedeki Montajlar Birlikte İşaretlenir.\nBorulama Gibi Açılacak Grupları İşaretlemeyin; İçindeki Aileler Birlikte Listelenir.","Check Assemblies That Must Stay Together, Such As Machines Or Valves.\nAll Their Child Parts Use The Same Layer. Assemblies In The Same Family Are Checked Together.\nLeave Routing Groups Unchecked To List Their Component Families Together."}},
+   {"clearChecks",new[]{"İşaretleri Temizle","Clear Checkmarks"}},
+   {"assemblyTooltip",new[]{"Aile: {0}\nAlt IPT: {1}\n{2}","Family: {0}\nChild IPT Files: {1}\n{2}"}},
+   {"autoTip",new[]{"Arama veya Filtreyi Dikkate Almadan Bütün Atanmamış Ailelere Layer1, Layer2… Verir.","Assigns Layer1, Layer2… To All Unassigned Families, Regardless Of Search And Filters."}},
+   {"assemblyTip",new[]{"Makine ve Vanaları Bir Kere İşaretleyin. İçindeki Bütün Parçalar Tek Layer'a Gider.","Mark Machines And Valves Once. All Their Child Parts Use One Layer."}},
+   {"scopeTip",new[]{"Kapsam Değişikliği Tarama ve Planı Temizler; Çizimdeki Layer'ları Silmez.","Changing Scope Clears The Scan And Plan; Existing Drawing Layers Are Kept."}},
+   {"selectDrawing",new[]{"Bir IDW veya DWG Teknik Resmi Açın.","Open An IDW Or DWG Drawing."}},
+   {"ribbonButton",new[]{"Layer Ata","Assign Layers"}},
+   {"ribbonPanel",new[]{"Layer İşlemleri","Layer Tools"}},
+   {"ribbonTip",new[]{"Aileleri Tarar; Parçaları ve Tek Kalem Montajları Layer'lara Atar.","Scans Families And Assigns Parts And Whole Assemblies To Layers."}},
+   {"color0",new[]{"Siyah","Black"}}, {"color1",new[]{"Beyaz","White"}},
+   {"color2",new[]{"Kırmızı","Red"}}, {"color3",new[]{"Sarı","Yellow"}},
+   {"color4",new[]{"Yeşil","Green"}}, {"color5",new[]{"Camgöbeği","Cyan"}},
+   {"color6",new[]{"Mavi","Blue"}}, {"color7",new[]{"Magenta","Magenta"}},
+   {"color8",new[]{"Turuncu","Orange"}}, {"color9",new[]{"Gri","Gray"}}
+  };
+  public static IEnumerable<string> Keys=>Words.Keys;
+  public static string T(string key,params object[] args) {
+   if(!Words.TryGetValue(key,out var pair))throw new ArgumentException("Unknown UI resource: "+key);
+   string text=pair[English?1:0];
+   return args.Length==0?text:string.Format(English?CultureInfo.GetCultureInfo("en-US"):CultureInfo.GetCultureInfo("tr-TR"),text,args);
+  }
+  static string SettingsPath=>Path.Combine(LocalStore.Folder,"Ayarlar.json");
+  public static void Load(){Language="tr";try{if(File.Exists(SettingsPath)){var setting=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(SettingsPath));if(setting!=null&&setting.TryGetValue("language",out var lang)&&lang=="en")Language="en";}}catch{Language="tr";}}
+  public static void SetLanguage(string language,bool persist=true) {
+   if(language!="tr"&&language!="en")throw new ArgumentException("Invalid language.");
+   if(persist){Directory.CreateDirectory(LocalStore.Folder);string temp=SettingsPath+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(new Dictionary<string,string>{{"language",language}}));File.Move(temp,SettingsPath,true);}
+   if(Language==language)return;Language=language;LanguageChanged?.Invoke();
+  }
+ }
+}

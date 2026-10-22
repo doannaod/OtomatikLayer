@@ -61,16 +61,16 @@ namespace OtomatikLayer {
    if(allSheets){foreach(Inv.Sheet s in drawing.Sheets)sheets.Add(s);}else sheets.Add(drawing.ActiveSheet);
    foreach(var sheet in sheets) foreach(Inv.DrawingView view in sheet.DrawingViews) {
     var descriptor=view.ReferencedDocumentDescriptor;
-    if(descriptor==null){result.Notes.Add("Model kaynağı olmayan görünüş atlandı: "+sheet.Name+" / "+view.Name);continue;}
+    if(descriptor==null){result.Notes.Add(I18n.S("Model kaynağı olmayan görünüş atlandı: ","View without a model source was skipped: ")+sheet.Name+" / "+view.Name);continue;}
     if(descriptor.ReferenceMissing||descriptor.ReferenceDisabled||descriptor.ReferenceSuppressed)
-     throw new InvalidOperationException("Kaynak model okunamıyor: "+sheet.Name+" / "+view.Name+". Eksik veya bastırılmış bağlantıyı düzeltip tekrar tarayın.");
+     throw new InvalidOperationException(I18n.S("Kaynak model okunamıyor: ","Cannot read source model: ")+sheet.Name+" / "+view.Name+I18n.S(". Eksik veya bastırılmış bağlantıyı düzeltip tekrar tarayın.",". Fix the missing or suppressed reference and scan again."));
     Inv.Document model=(Inv.Document)descriptor.ReferencedDocument;
-    if(model==null)throw new InvalidOperationException("Kaynak model yüklenemedi: "+view.Name);
+    if(model==null)throw new InvalidOperationException(I18n.S("Kaynak model yüklenemedi: ","Could not load source model: ")+view.Name);
     string state=view.ActiveModelState??"";
     string file=model.FullFileName;
     // A shared COM document may expose only one active state. Refuse ambiguous scans.
     if(fileStates.TryGetValue(file,out string previous)&&!string.Equals(previous,state,StringComparison.OrdinalIgnoreCase))
-     throw new InvalidOperationException("Aynı dosyanın farklı model durumları birlikte bulundu: "+model.DisplayName+". Her model durumunu ayrı çizimde işleyin; yanlış yerleşim saymamak için tarama durduruldu.");
+     throw new InvalidOperationException(I18n.S("Aynı dosyanın farklı model durumları birlikte bulundu: ","Different model states of the same file were found together: ")+model.DisplayName+I18n.S(". Her model durumunu ayrı çizimde işleyin; yanlış yerleşim saymamak için tarama durduruldu.",". Process each model state in a separate drawing. Scanning stopped to prevent incorrect occurrence counts."));
     fileStates[file]=state;
     string id=file+"\u001f"+state;
     result.Views.Add(new ViewBinding{View=view,Sheet=sheet,SourceId=id,State=state});
@@ -85,15 +85,15 @@ namespace OtomatikLayer {
     } else if(model is Inv.PartDocument) {
      var n=Describe(model,null,id,id+"\u001ePART",null,labels);
      result.Model.Roots.Add(n);
-    } else throw new InvalidOperationException("Bu görünüşün kaynağı IPT/IAM değil: "+model.DisplayName+". IPN ve diğer kaynaklar bu sürümde desteklenmiyor.");
+    } else throw new InvalidOperationException(I18n.S("Bu görünüşün kaynağı IPT/IAM değil: ","The source of this view is not IPT/IAM: ")+model.DisplayName+I18n.S(". IPN ve diğer kaynaklar bu sürümde desteklenmiyor.",". IPN and other sources are not supported in this version."));
    }
-   if(result.Model.Roots.Count==0)throw new InvalidOperationException("Seçilen sayfalarda okunabilir IPT veya IAM yerleşimi bulunamadı.");
+   if(result.Model.Roots.Count==0)throw new InvalidOperationException(I18n.S("Seçilen sayfalarda okunabilir IPT veya IAM yerleşimi bulunamadı.","No readable IPT or IAM occurrences were found on the selected sheets."));
    try {result.Model.Atomic.UnionWith(LocalStore.ReadAtomic(drawing));result.BoundariesReviewed=LocalStore.HasAtomic(drawing);}
-   catch(Exception ex){result.Notes.Add("Önceki tek kalem tercihleri okunamadı: "+ex.Message);}
+   catch(Exception ex){result.Notes.Add(I18n.S("Önceki tek kalem tercihleri okunamadı: ","Could not read previous whole-assembly preferences: ")+ex.Message);}
    result.Model.Rebuild();
    if(!result.Model.AllNodes().Any(n=>n.IsAssembly))result.BoundariesReviewed=true;
-   if(result.Suppressed>0)result.Notes.Add(result.Suppressed+" bastırılmış yerleşim atlandı.");
-   if(result.Virtual>0)result.Notes.Add(result.Virtual+" sanal bileşenin çizim geometrisi yok; atlandı.");
+   if(result.Suppressed>0)result.Notes.Add(result.Suppressed+I18n.S(" bastırılmış yerleşim atlandı."," suppressed occurrences were skipped."));
+   if(result.Virtual>0)result.Notes.Add(result.Virtual+I18n.S(" sanal bileşenin çizim geometrisi yok; atlandı."," virtual components have no drawing geometry and were skipped."));
    return result;
   }
   PartNode ReadNode(Inv.ComponentOccurrence occurrence,string source,string parentId,PartNode parent,ScanData result,Dictionary<string,Tuple<string,string>> labels) {
@@ -120,42 +120,43 @@ namespace OtomatikLayer {
    string family=Names.Family(label.Item1);
    if(string.IsNullOrWhiteSpace(family))family=Names.Family(Path.GetFileNameWithoutExtension(model.FullFileName));
    if(string.IsNullOrWhiteSpace(family))family="ADSIZ "+model.InternalName;
-   return new PartNode{Id=id,SourceId=source,Name=label.Item1,Description=label.Item2,File=model.FullFileName,Parent=parent,Occurrence=occurrence,IsAssembly=assembly,FamilyName=family,FamilyKey=(assembly?"A|":"P|")+family};
+   return new PartNode{Id=id,SourceId=source,Name=label.Item1,Description=label.Item2,File=model.FullFileName,Parent=parent,Occurrence=occurrence,ModelDocument=model,ModelKey=key,IsAssembly=assembly,FamilyName=family,FamilyKey=(assembly?"A|":"P|")+family};
   }
-  public ApplyResult Apply(ScanData data,LayerPlan plan) {
-   if(plan.Assignments.Count==0)throw new InvalidOperationException("Henüz layer ataması yapılmadı.");
+  public ApplyResult Apply(ScanData data,LayerPlan plan,Action progress=null) {
+   if(plan.Assignments.Count==0)throw new InvalidOperationException(I18n.S("Henüz layer ataması yapılmadı.","No layers have been assigned yet."));
    if(app.ActiveDocument==null||app.ActiveDocument.InternalName!=data.InternalName||drawing.FullFileName!=data.DrawingName)
-    throw new InvalidOperationException("Aktif çizim değişmiş. Yeniden tarayın.");
-   if(!drawing.IsModifiable)throw new InvalidOperationException("Çizim şu anda değiştirilemiyor. Salt okunur durumunu veya açık düzenleme işlemini kontrol edin.");
+    throw new InvalidOperationException(I18n.S("Aktif çizim değişmiş. Yeniden tarayın.","The active drawing has changed. Scan again."));
+   if(!drawing.IsModifiable)throw new InvalidOperationException(I18n.S("Çizim şu anda değiştirilemiyor. Salt okunur durumunu veya açık düzenleme işlemini kontrol edin.","The drawing cannot be modified at present. Check its read-only status or active editing operation."));
    var result=new ApplyResult();var log=new StringBuilder();
-   log.AppendLine("Otomatik Layer "+typeof(InventorEngine).Assembly.GetName().Version.ToString(3)+" · "+DateTime.Now.ToString("O"));log.AppendLine(drawing.FullFileName);
-   foreach(string note in data.Notes)log.AppendLine("NOT: "+note);
+   log.AppendLine(I18n.S("Otomatik Layer ","Automatic Layer ")+typeof(InventorEngine).Assembly.GetName().Version.ToString(3)+" · "+DateTime.Now.ToString("O"));log.AppendLine(drawing.FullFileName);
+   foreach(string note in data.Notes)log.AppendLine(I18n.S("NOT: ","NOTE: ")+note);
    var selected=new Dictionary<string,Tuple<PartNode,string>>(StringComparer.OrdinalIgnoreCase);
    foreach(var p in plan.Assignments) {
-    if(!data.Model.Groups.TryGetValue(p.Key,out var group))throw new InvalidOperationException("Aile listesi değişmiş. Yeniden tarayın.");
-    if(!plan.Styles.ContainsKey(p.Value))throw new InvalidOperationException("Layer özellikleri eksik: "+p.Value);
+    if(!data.Model.Groups.TryGetValue(p.Key,out var group))throw new InvalidOperationException(I18n.S("Aile listesi değişmiş. Yeniden tarayın.","The family list has changed. Scan again."));
+    if(!plan.Styles.ContainsKey(p.Value))throw new InvalidOperationException(I18n.S("Layer özellikleri eksik: ","Missing layer properties: ")+p.Value);
     foreach(var member in group.Members)foreach(var leaf in member.Leaves()) {
      if(selected.TryGetValue(leaf.Id,out var existing)&&!existing.Item2.Equals(p.Value,StringComparison.OrdinalIgnoreCase))
-      throw new InvalidOperationException("Bir parça iki farklı layer'a planlanmış. İşlem durduruldu.");
+      throw new InvalidOperationException(I18n.S("Bir parça iki farklı layer'a planlanmış. İşlem durduruldu.","A part was planned for two different layers. The operation was stopped."));
      selected[leaf.Id]=Tuple.Create(leaf,p.Value);
     }
     result.Members+=group.Count;
-    log.AppendLine("AİLE: "+group.Name+" | adet="+group.Count+" | layer="+p.Value+" | bütün montaj="+group.WholeAssembly);
+    log.AppendLine(I18n.S("AİLE: ","FAMILY: ")+group.Name+I18n.S(" | adet="," | quantity=")+group.Count+" | layer="+p.Value+I18n.S(" | bütün montaj="," | whole assembly=")+group.WholeAssembly);
    }
    var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
    var verification=new List<Tuple<Inv.DrawingCurveSegment,string>>();
    Inv.Transaction transaction=null;
    bool screen=app.ScreenUpdating,committed=false;
    try {
-    transaction=app.TransactionManager.StartTransaction((Inv._Document)drawing,"Otomatik Layer");
+    transaction=app.TransactionManager.StartTransaction((Inv._Document)drawing,I18n.S("Otomatik Layer","Automatic Layer"));
     app.ScreenUpdating=false;
     var layers=new Dictionary<string,Inv.Layer>(StringComparer.OrdinalIgnoreCase);
-    foreach(string name in selected.Values.Select(x=>x.Item2).Distinct(StringComparer.OrdinalIgnoreCase))layers[name]=GetLayer(plan.Styles[name]);
+    foreach(string name in selected.Values.Select(x=>x.Item2).Distinct(StringComparer.OrdinalIgnoreCase)){layers[name]=GetLayer(plan.Styles[name]);progress?.Invoke();}
     // Assign each leaf once per view; atomic parents never overlap the global part families.
     foreach(var binding in data.Views) {
+     progress?.Invoke();
      var desc=binding.View.ReferencedDocumentDescriptor;
      if(desc==null||desc.ReferenceMissing||!string.Equals(((Inv.Document)desc.ReferencedDocument).FullFileName+"\u001f"+(binding.View.ActiveModelState??""),binding.SourceId,StringComparison.OrdinalIgnoreCase))
-      throw new InvalidOperationException("Görünüş kaynağı değişmiş: "+binding.View.Name+". Yeniden tarayın.");
+      throw new InvalidOperationException(I18n.S("Görünüş kaynağı değişmiş: ","The view source has changed: ")+binding.View.Name+I18n.S(". Yeniden tarayın.",". Scan again."));
      foreach(var item in selected.Values) {
       var leaf=item.Item1;if(!string.Equals(leaf.SourceId,binding.SourceId,StringComparison.OrdinalIgnoreCase))continue;
       var curves=leaf.Occurrence==null?binding.View.DrawingCurves[Type.Missing]:binding.View.DrawingCurves[leaf.Occurrence];
@@ -165,29 +166,32 @@ namespace OtomatikLayer {
        curve.Color=null;curve.LineType=Inv.LineTypeEnum.kDefaultLineType;curve.LineWeight=0;
        foreach(Inv.DrawingCurveSegment segment in curve.Segments) {
         segment.Layer=layers[item.Item2];
-        if(segment.Layer==null||!segment.Layer.Name.Equals(item.Item2,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Layer ataması doğrulanamadı: "+leaf.Name);
+        if(segment.Layer==null||!segment.Layer.Name.Equals(item.Item2,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException(I18n.S("Layer ataması doğrulanamadı: ","Could not verify layer assignment: ")+leaf.Name);
         verification.Add(Tuple.Create(segment,item.Item2));
         count++;
+        if(count%32==0)progress?.Invoke();
        }
       }
       if(count>0)seen.Add(leaf.Id);
       result.Segments+=count;
-      log.AppendLine(binding.Sheet.Name+" / "+binding.View.Name+" | "+leaf.Id.Replace('\u001e','/')+" | "+item.Item2+" | çizgi="+count);
+      progress?.Invoke();
+      log.AppendLine(binding.Sheet.Name+" / "+binding.View.Name+" | "+leaf.Id.Replace('\u001e','/')+" | "+item.Item2+I18n.S(" | çizgi="," | segments=")+count);
      }
     }
-    if(result.Segments==0)throw new InvalidOperationException("Seçilen ailelere ait görünür çizgi bulunamadı. Hiçbir atama uygulanmadı.");
-    foreach(var check in verification)if(check.Item1.Layer==null||!check.Item1.Layer.Name.Equals(check.Item2,StringComparison.OrdinalIgnoreCase))
-     throw new InvalidOperationException("Son kontrolde bir çizginin layer'ı uyuşmadı. Atamalar geri alınacak; rapordaki görünüşü kontrol edin.");
+    if(result.Segments==0)throw new InvalidOperationException(I18n.S("Seçilen ailelere ait görünür çizgi bulunamadı. Hiçbir atama uygulanmadı.","No drawing curves were found for the selected families. No assignment was applied."));
+    int checkedCount=0;
+    foreach(var check in verification){if(check.Item1.Layer==null||!check.Item1.Layer.Name.Equals(check.Item2,StringComparison.OrdinalIgnoreCase))
+     throw new InvalidOperationException(I18n.S("Son kontrolde bir çizginin layer'ı uyuşmadı. Atamalar geri alınacak; rapordaki görünüşü kontrol edin.","A drawing segment failed final layer verification. The assignments will be rolled back; check the view listed in the report."));if(++checkedCount%64==0)progress?.Invoke();}
     result.Unseen=selected.Count-seen.Count;
-    log.AppendLine("SONUÇ: BAŞARILI; yerleşim="+result.Members+"; çizgi="+result.Segments+"; görünüşte çizgisi bulunmayan alt parça="+result.Unseen);
+    log.AppendLine(I18n.S("SONUÇ: BAŞARILI; yerleşim=","RESULT: SUCCESS; occurrences=")+result.Members+I18n.S("; çizgi=","; segments=")+result.Segments+I18n.S("; görünüşte çizgisi bulunmayan alt parça=","; child parts without drawing curves=")+result.Unseen);
     transaction.End();transaction=null;committed=true;
    } catch(Exception ex) {
-    if(transaction!=null) {try {transaction.Abort();}catch(Exception abort){log.AppendLine("GERİ ALMA HATASI: "+abort);throw new InvalidOperationException("Atama başarısız; otomatik geri alma da hata verdi. Çizimi kaydetmeden önce Geri Al ile kontrol edin.",ex);}}
-    log.AppendLine("SONUÇ: GERİ ALINDI\n"+ex);
+    if(transaction!=null) {try {transaction.Abort();}catch(Exception abort){log.AppendLine(I18n.S("GERİ ALMA HATASI: ","ROLLBACK ERROR: ")+abort);throw new InvalidOperationException(I18n.S("Atama başarısız; otomatik geri alma da hata verdi. Çizimi kaydetmeden önce Geri Al ile kontrol edin.","The assignment failed and automatic rollback also failed. Check Undo before saving the drawing."),ex);}}
+    log.AppendLine(I18n.S("SONUÇ: GERİ ALINDI\n","RESULT: ROLLED BACK\n")+ex);
     try{result.Report=LocalStore.Log(log.ToString());}catch{}
-    throw new InvalidOperationException(ex.Message+(result.Report==""?"":"\nRapor: "+result.Report),ex);
+    throw new InvalidOperationException(ex.Message+(result.Report==""?"":I18n.S("\nRapor: ","\nReport: ")+result.Report),ex);
    } finally {app.ScreenUpdating=screen;}
-   if(committed){try{result.Report=LocalStore.Log(log.ToString());}catch(Exception ex){result.Report="Rapor kaydedilemedi: "+ex.Message;}}
+   if(committed){try{result.Report=LocalStore.Log(log.ToString());}catch(Exception ex){result.Report=I18n.S("Rapor kaydedilemedi: ","Could not save report: ")+ex.Message;}}
    return result;
   }
   Inv.Layer GetLayer(LayerSpec spec) {
@@ -200,7 +204,7 @@ namespace OtomatikLayer {
    var line=Inv.LineTypeEnum.kContinuousLineType;
    switch(spec.Line){case "Dashed":line=Inv.LineTypeEnum.kDashedLineType;break;case "Hidden":line=Inv.LineTypeEnum.kDashedHiddenLineType;break;case "Chain":line=Inv.LineTypeEnum.kChainLineType;break;case "Dotted":line=Inv.LineTypeEnum.kDottedLineType;break;}
    layer.LineType=line;
-   if(layer.LineType!=line||layer.Color.Red!=c.R||layer.Color.Green!=c.G||layer.Color.Blue!=c.B)throw new InvalidOperationException("Layer özellikleri doğrulanamadı: "+spec.Name);
+   if(layer.LineType!=line||layer.Color.Red!=c.R||layer.Color.Green!=c.G||layer.Color.Blue!=c.B)throw new InvalidOperationException(I18n.S("Layer özellikleri doğrulanamadı: ","Could not verify layer properties: ")+spec.Name);
    return layer;
   }
  }
