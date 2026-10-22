@@ -1,5 +1,5 @@
-﻿1.2.0 -> 1.3.0 karşılaştırması
-Model.cs ve ThumbnailCache.cs aynıdır. Aile adlandırma ve tek kalem sahipliği değiştirilmedi. InventorEngine.cs dosyasına ilerleme/kayıt çağrıları eklendi; segment atama ve geri okuma sırası korundu. LayerWindow.cs ilerleme alanını gösterir.
+﻿1.3.0 -> 1.4.0
+Model.cs, ThumbnailCache.cs ve Dialogs.cs aynı kaldı. Aile kuralları ve tek kalem sahipliği değişmedi. Atama motorunda toplu kuyruk eklendi; çizgi geri okuma/son doğrulama kaldırıldı. Bitir yalnız pencereyi kapatır.
 58B6FF0DF6B262FC59AB8484D6C6DA05E0D65CA0311FFAC1D740CF716170EC8F  Model.cs
 97C2BC8A7070573D0ACA5538A393EFA2E45FBEE3F42903086DC0C2B59A79A5AF  ThumbnailCache.cs
 5B034C70EDE8348980FE6BA03FDE711FCBF0186F27BB9898983A9689271F4CEC  Dialogs.cs

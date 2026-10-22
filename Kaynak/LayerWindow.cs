@@ -26,7 +26,8 @@ namespace OtomatikLayer {
   ComboBox target,colors,lines,scope;
   TextBox search;
   Label status,fileName,summary,selectedName,elapsed,previewPlaceholder;
-  Button apply,assemblies,auto,cancel,settings;
+  Button apply,assemblies,auto,cancel,settings,finish;
+  bool completed;
   PictureBox preview;
   TableLayoutPanel progressPanel;
   Label progressDetails,progressAge,progressLog;
@@ -105,18 +106,18 @@ namespace OtomatikLayer {
    preview=new PictureBox{Name="preview",Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=SystemColors.Window};previewPlaceholder=new Label{Name="previewPlaceholder",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Padding=new Padding(5),BackColor=SystemColors.Window};previewFrame.Controls.Add(preview);previewFrame.Controls.Add(previewPlaceholder);previewColumn.Controls.Add(previewFrame);
    editor.Controls.Add(previewColumn,1,0);root.Controls.Add(editor,0,3);interactive.Add(editor);
 
-   var footer=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=4,RowCount=3};footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<3;i++)footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-   status=new Label{Name="status",AutoSize=true,UseMnemonic=false,Margin=new Padding(3,3,3,10)};footer.Controls.Add(status,0,0);footer.SetColumnSpan(status,4);footer.Layout+=(s,e)=>status.MaximumSize=new Size(Math.Max(200,footer.ClientSize.Width-8),0);
+   var footer=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=5,RowCount=3};footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<4;i++)footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+   status=new Label{Name="status",AutoSize=true,UseMnemonic=false,Margin=new Padding(3,3,3,10)};footer.Controls.Add(status,0,0);footer.SetColumnSpan(status,5);footer.Layout+=(s,e)=>status.MaximumSize=new Size(Math.Max(200,footer.ClientSize.Width-8),0);
    progressPanel=new TableLayoutPanel{Name="progressPanel",Dock=DockStyle.Fill,AutoSize=true,ColumnCount=1,RowCount=4,Visible=false,Margin=new Padding(3,0,3,4)};progressPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<4;i++)progressPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
    progressDetails=new Label{Name="progressDetails",AutoSize=true,UseMnemonic=false,Margin=new Padding(0,0,0,3)};progressPanel.Controls.Add(progressDetails,0,0);
    progressBar=new ProgressBar{Name="progressBar",Dock=DockStyle.Fill,Height=12,Minimum=0,Maximum=1000,Margin=new Padding(0,1,0,3)};progressPanel.Controls.Add(progressBar,0,1);
    progressAge=new Label{Name="progressAge",AutoSize=true,UseMnemonic=false,Margin=new Padding(0,0,0,2)};progressPanel.Controls.Add(progressAge,0,2);
    progressLog=new Label{Name="progressLog",AutoSize=true,UseMnemonic=false,Margin=new Padding(0,0,0,3)};progressPanel.Controls.Add(progressLog,0,3);
-   progressPanel.Layout+=(s,e)=>{int width=Math.Max(200,progressPanel.ClientSize.Width-6);progressDetails.MaximumSize=new Size(width,0);progressAge.MaximumSize=new Size(width,0);progressLog.MaximumSize=new Size(width,0);};footer.Controls.Add(progressPanel,0,1);footer.SetColumnSpan(progressPanel,4);
+   progressPanel.Layout+=(s,e)=>{int width=Math.Max(200,progressPanel.ClientSize.Width-6);progressDetails.MaximumSize=new Size(width,0);progressAge.MaximumSize=new Size(width,0);progressLog.MaximumSize=new Size(width,0);};footer.Controls.Add(progressPanel,0,1);footer.SetColumnSpan(progressPanel,5);
    elapsed=new Label{Name="elapsed",AutoSize=true,Margin=new Padding(3,9,3,6),UseMnemonic=false};footer.Controls.Add(elapsed,0,2);
    scope=new ComboBox{Name="scope",Width=155,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(4,5,8,3)};scope.SelectedIndexChanged+=ScopeChanged;footer.Controls.Add(scope,1,2);
-   apply=Btn("apply",ApplyPlan);apply.Enabled=false;footer.Controls.Add(apply,2,2);cancel=Btn("cancel",(s,e)=>{if(!busy){DialogResult=DialogResult.Cancel;Close();}});footer.Controls.Add(cancel,3,2);CancelButton=cancel;root.Controls.Add(footer,0,4);
-   interactive.Add(scope);interactive.Add(apply);interactive.Add(cancel);
+   apply=Btn("apply",ApplyPlan);apply.Enabled=false;footer.Controls.Add(apply,2,2);finish=Btn("finish",(s,e)=>{if(!busy&&completed){DialogResult=DialogResult.OK;Close();}});finish.Enabled=false;footer.Controls.Add(finish,3,2);cancel=Btn("cancel",(s,e)=>{if(!busy){DialogResult=DialogResult.Cancel;Close();}});footer.Controls.Add(cancel,4,2);CancelButton=cancel;root.Controls.Add(footer,0,4);
+   interactive.Add(scope);interactive.Add(apply);interactive.Add(finish);interactive.Add(cancel);
    clock.Tick+=(s,e)=>UpdateElapsed();FormClosing+=(s,e)=>{if(busy||scanning){e.Cancel=true;DialogResult=DialogResult.None;}};
    I18n.LanguageChanged+=ApplyLanguage;ApplyLanguage();
   }
@@ -138,14 +139,14 @@ namespace OtomatikLayer {
   }
   void SetStatus(string key,params object[] args){statusKey=key;statusArgs=args;status.Text=I18n.T(key,args);}
   void UpdateElapsed(){elapsed.Text=I18n.T("elapsed",(long)watch.Elapsed.TotalMinutes,watch.Elapsed.Seconds);if(lastProgress!=null){long age=Math.Max(0,(watch.ElapsedMilliseconds-lastProgressAt)/1000);progressAge.Text=I18n.T("progressAge",age)+(busy&&age>=20?" "+I18n.T("progressWaiting"):"");}}
-  public void ReceiveProgress(ApplyProgress value){bool changed=lastProgress==null||lastProgress.Stage!=value.Stage||lastProgress.Part!=value.Part||lastProgress.ViewIndex!=value.ViewIndex||value.Terminal;lastProgress=value.Copy();lastProgressAt=watch.ElapsedMilliseconds;if(changed||watch.ElapsedMilliseconds-lastProgressPaint>=100){lastProgressPaint=watch.ElapsedMilliseconds;RenderProgress();}PumpProgress();}
+  public void ReceiveProgress(ApplyProgress value){bool changed=lastProgress==null||lastProgress.Stage!=value.Stage||lastProgress.Part!=value.Part||lastProgress.ViewIndex!=value.ViewIndex||value.Terminal;lastProgress=value.Copy();lastProgressAt=watch.ElapsedMilliseconds;if(changed||watch.ElapsedMilliseconds-lastProgressPaint>=100){lastProgressPaint=watch.ElapsedMilliseconds;RenderProgress();}if(changed&&(value.Stage==ApplyStage.Committing||value.Stage==ApplyStage.Redrawing||value.Stage==ApplyStage.RollingBack||value.Terminal))lastPump=watch.ElapsedMilliseconds-60;PumpProgress();}
   void RenderProgress(){var p=lastProgress;progressPanel.Visible=true;progressDetails.Text=p.Describe();status.Text=p.StageText;progressLog.Text=p.JournalError!=""?I18n.T("progressLogError",p.JournalError):p.JournalPath==""?"":I18n.T("progressLog",p.JournalPath);
-   bool assigning=p.Stage==ApplyStage.Assigning||p.Stage==ApplyStage.Reading;bool verifying=p.Stage==ApplyStage.Verifying;long done=verifying?p.Verified:p.WorkDone,total=verifying?p.VerificationTotal:p.WorkTotal;
+   bool assigning=p.Stage==ApplyStage.Assigning||p.Stage==ApplyStage.Reading;long done=p.WorkDone,total=p.WorkTotal;
    if(p.Terminal){progressBar.Style=ProgressBarStyle.Continuous;progressBar.Value=p.Stage==ApplyStage.Completed?1000:(int)Math.Clamp(total==0?0:done*1000/total,0,1000);}
-   else if((assigning||verifying)&&total>0){progressBar.Style=ProgressBarStyle.Continuous;progressBar.Value=(int)Math.Clamp(done*1000/total,0,1000);}
+   else if(assigning&&total>0){progressBar.Style=ProgressBarStyle.Continuous;progressBar.Value=(int)Math.Clamp(done*1000/total,0,999);}
    else{progressBar.Style=ProgressBarStyle.Marquee;progressBar.MarqueeAnimationSpeed=30;}
   }
-  void ClearProgress(){lastProgress=null;lastProgressPaint=-1000;progressPanel.Visible=false;}
+  void ClearProgress(){lastProgress=null;lastProgressPaint=-1000;progressPanel.Visible=false;completed=false;finish.Enabled=false;}
   public bool IsApplying=>busy;
   public void PumpProgress() {
    if(!busy||pumping)return;UpdateElapsed();long now=watch.ElapsedMilliseconds;if(now-lastPump<60)return;lastPump=now;
@@ -159,11 +160,11 @@ namespace OtomatikLayer {
    if(busy||scanning)return;if(Data==null||Plan.Assignments.Count==0){SetStatus("noAssignments");return;}
    ClearProgress();SetBusy(true);watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();
    try {
-    PumpProgress();var result=engine.Apply(Data,Plan,ReceiveProgress);watch.Stop();clock.Stop();UpdateElapsed();SetStatus("done");
+    PumpProgress();var result=engine.Apply(Data,Plan,ReceiveProgress);completed=true;watch.Stop();clock.Stop();UpdateElapsed();SetStatus("done");
     string message=I18n.T("result",result.Members,result.Segments)+(result.Unseen>0?"\n"+I18n.T("unseen",result.Unseen):"")+"\n\n"+I18n.T("saveDrawing")+"\n\n"+elapsed.Text+"\n\n"+I18n.T("report")+": "+result.Report;
     Dialogs.Show(this,I18n.T("brand"),message);
-   }catch(Exception ex){watch.Stop();clock.Stop();UpdateElapsed();SetStatus("failed");Dialogs.Show(this,I18n.T("brand"),ex.Message+"\n\n"+I18n.T("planKept"),true);}
-   finally{watch.Stop();clock.Stop();UpdateElapsed();SetBusy(false);}
+   }catch(Exception ex){completed=false;watch.Stop();clock.Stop();UpdateElapsed();SetStatus("failed");Dialogs.Show(this,I18n.T("brand"),ex.Message+"\n\n"+I18n.T("planKept"),true);}
+   finally{watch.Stop();clock.Stop();UpdateElapsed();SetBusy(false);finish.Enabled=completed;}
   }
   void DrawColor(object sender,DrawItemEventArgs e) {
    e.DrawBackground();if(e.Index<0)return;int h=Math.Max(8,Math.Min(20,e.Bounds.Height-8)),y=e.Bounds.Top+(e.Bounds.Height-h)/2;

@@ -1,20 +1,11 @@
-Otomatik Layer 1.3.0
-Inventor 2027 / Windows x64 / .NET 10
+Otomatik Layer 1.4.0 — Inventor 2027 / Windows x64 / .NET 10
 22 Ekim 2026
 
-Yeni: işlem aşaması, sayfa/görünüş, parça ve layer bilgisi;
-parça/görünüş ve segment sayaçları, son doğrulama sayacı;
-aşamaya bağlı ilerleme çubuğu ve son bildirimden geçen süre;
-işlem sürerken okunabilen ayrı Progress_*.txt kaydı.
+Yeni: 256'lık toplu layer atama; çizgi başına ve sondaki geri okuma kontrollerinin kaldırılması;
+başarılı işlemden sonra yalnız eklenti penceresini kapatan Bitir düğmesi;
+transaction kapatma/ekran yenileme aşamalarının görünür güncellenmesi ve ayrıntılı süre raporu.
 
-Bu sürüm yavaşlığı düzelttiğini iddia etmez; beklenen aşamayı görünür kılar.
-Uzun bloklayan Inventor API çağrısı içinde ekran yenilemesi gecikebilir.
-Öncesindeki parça ve aşama kayıtta bulunur.
-
-Derleme ve dahili mantık/arayüz/ilerleme kontrolleri tamamlandı.
-1.3.0 gerçek Inventor ataması henüz doğrulanmadı.
-Ekranlar kontrollü örnek verilerdir; canlı işlem sonucu değildir.
-
-Devam eden işlemi kesmeyin. İşlem sonuçlandıktan ve çizimi kaydettikten sonra
-Inventor kapalıyken Kur.cmd ile güncelleyin. Başlıkta v1.3.0 görünmelidir.
-Çizim otomatik kaydedilmez.
+Derlendi; dahili davranış kontrolleri geçti. Gerçek 1.4.0 Inventor süresi henüz ölçülmedi.
+Mevcut başarılı çizimi kaydedin, Inventor'u kapatın, Kur.cmd ile güncelleyin.
+Pencere başlığında v1.4.0 görünmelidir. Bitir çizimi kaydetmez veya kapatmaz.
+Kaynak: Kaynak\  |  Kılavuz: KULLANIM.md  |  Eski gerçek süreler: Performans_Ozeti.md

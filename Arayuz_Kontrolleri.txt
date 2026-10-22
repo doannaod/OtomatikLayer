@@ -1,8 +1,9 @@
-﻿Otomatik Layer 1.3.0 — Dahili kontroller
+﻿Otomatik Layer 1.4.0 — Dahili kontroller
 Sonuç: BAŞARILI
-İlerleme/sayaç/kayıt kodu gerçek; Inventor işlemi bu kontrollerde benzetilmiştir. Canlı performans veya Inventor atama doğrulaması değildir.
+Gerçek Inventor çağrısı bu kontrollerde benzetilmiştir. Canlı hız ölçümü değildir. 35.402 kontrollü nesnede doğru hedefe tek yazma, kuyruk sınırı, kalan grup, hata iletimi, Bitir ve arayüz kontrol edildi.
 
 Startup keeps target names and assignments empty.
+Finish starts disabled.
 Approved Turkish selection caption.
 Framed file label is followed by the exact two-space note.
 File name has a visible frame.
@@ -29,9 +30,11 @@ Control stays inside the window: remove {X=213,Y=562,Width=119,Height=40} / {Wid
 Button text fully fits: Ağaçta Bul
 Control stays inside the window: reveal {X=338,Y=562,Width=99,Height=40} / {Width=1080, Height=740}
 Control stays inside the window: previewFrame {X=938,Y=489,Width=126,Height=126} / {Width=1080, Height=740}
-Control stays inside the window: scope {X=746,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
+Control stays inside the window: scope {X=678,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
 Button text fully fits: Uygula
-Control stays inside the window: apply {X=912,Y=682,Width=79,Height=40} / {Width=1080, Height=740}
+Control stays inside the window: apply {X=844,Y=682,Width=79,Height=40} / {Width=1080, Height=740}
+Button text fully fits: Bitir
+Control stays inside the window: finish {X=929,Y=682,Width=62,Height=40} / {Width=1080, Height=740}
 Button text fully fits: İptal
 Control stays inside the window: cancel {X=997,Y=682,Width=65,Height=40} / {Width=1080, Height=740}
 Language changes preserve family assignments and user layer names.
@@ -61,9 +64,11 @@ Control stays inside the window: remove {X=223,Y=562,Width=152,Height=40} / {Wid
 Button text fully fits: Find In Browser
 Control stays inside the window: reveal {X=381,Y=562,Width=124,Height=40} / {Width=1080, Height=740}
 Control stays inside the window: previewFrame {X=938,Y=489,Width=126,Height=126} / {Width=1080, Height=740}
-Control stays inside the window: scope {X=741,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
+Control stays inside the window: scope {X=663,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
 Button text fully fits: Apply
-Control stays inside the window: apply {X=907,Y=682,Width=72,Height=40} / {Width=1080, Height=740}
+Control stays inside the window: apply {X=829,Y=682,Width=72,Height=40} / {Width=1080, Height=740}
+Button text fully fits: Finish
+Control stays inside the window: finish {X=907,Y=682,Width=72,Height=40} / {Width=1080, Height=740}
 Button text fully fits: Cancel
 Control stays inside the window: cancel {X=985,Y=682,Width=77,Height=40} / {Width=1080, Height=740}
 Button text fully fits: Scan Components
@@ -89,9 +94,11 @@ Control stays inside the window: remove {X=268,Y=767,Width=185,Height=48} / {Wid
 Button text fully fits: Find In Browser
 Control stays inside the window: reveal {X=459,Y=767,Width=150,Height=48} / {Width=1234, Height=987}
 Control stays inside the window: previewFrame {X=1072,Y=671,Width=144,Height=144} / {Width=1234, Height=987}
-Control stays inside the window: scope {X=865,Y=918,Width=155,Height=28} / {Width=1234, Height=987}
+Control stays inside the window: scope {X=774,Y=918,Width=155,Height=28} / {Width=1234, Height=987}
 Button text fully fits: Apply
-Control stays inside the window: apply {X=1032,Y=915,Width=85,Height=48} / {Width=1234, Height=987}
+Control stays inside the window: apply {X=941,Y=915,Width=85,Height=48} / {Width=1234, Height=987}
+Button text fully fits: Finish
+Control stays inside the window: finish {X=1032,Y=915,Width=85,Height=48} / {Width=1234, Height=987}
 Button text fully fits: Cancel
 Control stays inside the window: cancel {X=1123,Y=915,Width=91,Height=48} / {Width=1234, Height=987}
 Button text fully fits: Parçaları Tara
@@ -117,9 +124,11 @@ Control stays inside the window: remove {X=255,Y=767,Width=144,Height=48} / {Wid
 Button text fully fits: Ağaçta Bul
 Control stays inside the window: reveal {X=405,Y=767,Width=118,Height=48} / {Width=1234, Height=987}
 Control stays inside the window: previewFrame {X=1072,Y=671,Width=144,Height=144} / {Width=1234, Height=987}
-Control stays inside the window: scope {X=872,Y=918,Width=155,Height=28} / {Width=1234, Height=987}
+Control stays inside the window: scope {X=794,Y=918,Width=155,Height=28} / {Width=1234, Height=987}
 Button text fully fits: Uygula
-Control stays inside the window: apply {X=1039,Y=915,Width=93,Height=48} / {Width=1234, Height=987}
+Control stays inside the window: apply {X=961,Y=915,Width=93,Height=48} / {Width=1234, Height=987}
+Button text fully fits: Bitir
+Control stays inside the window: finish {X=1060,Y=915,Width=72,Height=48} / {Width=1234, Height=987}
 Button text fully fits: İptal
 Control stays inside the window: cancel {X=1138,Y=915,Width=76,Height=48} / {Width=1234, Height=987}
 Preview frame remains square when font size changes.
@@ -146,9 +155,11 @@ Control stays inside the window: remove {X=255,Y=621,Width=144,Height=48} / {Wid
 Button text fully fits: Ağaçta Bul
 Control stays inside the window: reveal {X=405,Y=621,Width=118,Height=48} / {Width=1045, Height=841}
 Control stays inside the window: previewFrame {X=883,Y=525,Width=144,Height=144} / {Width=1045, Height=841}
-Control stays inside the window: scope {X=683,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
+Control stays inside the window: scope {X=605,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
 Button text fully fits: Uygula
-Control stays inside the window: apply {X=850,Y=769,Width=93,Height=48} / {Width=1045, Height=841}
+Control stays inside the window: apply {X=772,Y=769,Width=93,Height=48} / {Width=1045, Height=841}
+Button text fully fits: Bitir
+Control stays inside the window: finish {X=871,Y=769,Width=72,Height=48} / {Width=1045, Height=841}
 Button text fully fits: İptal
 Control stays inside the window: cancel {X=949,Y=769,Width=76,Height=48} / {Width=1045, Height=841}
 The main window stays open while applying.
@@ -165,6 +176,7 @@ Busy control disabled: lines
 Busy control disabled: scope
 Busy control disabled: apply
 Busy control disabled: cancel
+Busy control disabled: finish
 Busy control disabled: add
 Busy control disabled: remove
 Busy control disabled: reveal
@@ -197,9 +209,11 @@ Control stays inside the window: remove {X=255,Y=449,Width=144,Height=48} / {Wid
 Button text fully fits: Ağaçta Bul
 Control stays inside the window: reveal {X=405,Y=449,Width=118,Height=48} / {Width=1045, Height=841}
 Control stays inside the window: previewFrame {X=883,Y=353,Width=144,Height=144} / {Width=1045, Height=841}
-Control stays inside the window: scope {X=683,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
+Control stays inside the window: scope {X=605,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
 Button text fully fits: Uygula
-Control stays inside the window: apply {X=850,Y=769,Width=93,Height=48} / {Width=1045, Height=841}
+Control stays inside the window: apply {X=772,Y=769,Width=93,Height=48} / {Width=1045, Height=841}
+Button text fully fits: Bitir
+Control stays inside the window: finish {X=871,Y=769,Width=72,Height=48} / {Width=1045, Height=841}
 Button text fully fits: İptal
 Control stays inside the window: cancel {X=949,Y=769,Width=76,Height=48} / {Width=1045, Height=841}
 Commit is shown as waiting until Inventor confirms completion.
@@ -208,6 +222,7 @@ The main window stays locked until the result dialog is acknowledged.
 Cancel stays disabled during the result dialog.
 Result text matches the current application language.
 Window remains open after completion or failure.
+Finish is enabled only after successful Apply, and stays disabled after failure.
 Apply success/failure preserves the plan.
 Restored control: scan
 Restored control: assemblies
@@ -232,6 +247,7 @@ Busy control disabled: lines
 Busy control disabled: scope
 Busy control disabled: apply
 Busy control disabled: cancel
+Busy control disabled: finish
 Busy control disabled: add
 Busy control disabled: remove
 Busy control disabled: reveal
@@ -264,15 +280,18 @@ Control stays inside the window: remove {X=268,Y=449,Width=185,Height=48} / {Wid
 Button text fully fits: Find In Browser
 Control stays inside the window: reveal {X=459,Y=449,Width=150,Height=48} / {Width=1045, Height=841}
 Control stays inside the window: previewFrame {X=883,Y=353,Width=144,Height=144} / {Width=1045, Height=841}
-Control stays inside the window: scope {X=676,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
+Control stays inside the window: scope {X=585,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
 Button text fully fits: Apply
-Control stays inside the window: apply {X=843,Y=769,Width=85,Height=48} / {Width=1045, Height=841}
+Control stays inside the window: apply {X=752,Y=769,Width=85,Height=48} / {Width=1045, Height=841}
+Button text fully fits: Finish
+Control stays inside the window: finish {X=843,Y=769,Width=85,Height=48} / {Width=1045, Height=841}
 Button text fully fits: Cancel
 Control stays inside the window: cancel {X=934,Y=769,Width=91,Height=48} / {Width=1045, Height=841}
 The main window stays locked until the result dialog is acknowledged.
 Cancel stays disabled during the result dialog.
 Result text matches the current application language.
 Window remains open after completion or failure.
+Finish is enabled only after successful Apply, and stays disabled after failure.
 Apply success/failure preserves the plan.
 Restored control: scan
 Restored control: assemblies
@@ -285,9 +304,19 @@ Restored control: colors
 Elapsed time stops after completion.
 Both success and failure generate one result notice.
 Language preference persists across reload.
+Finish closes only the add-in window; no document object is needed or saved.
+Managed pending buffer stays bounded by layer count and batch size.
+Batches stay on their target sheet and layer.
+All 35,402 example segments are assigned exactly once, including tail batches.
+Batch scheduler needs 141 native write requests rather than 35,402 individual writes for this controlled three-layer distribution.
+Repeated empty flushes do not repeat native layer writes.
+Native batch failures propagate to the engine transaction; they are not counted as successful or silently skipped.
+Batch capacity one and empty input remain valid.
+Invalid batch capacity is rejected.
+Progress increments by the successful batch size and identifies a batch as a batch.
 Native-call checkpoint is flushed before any segments are assigned.
 Progress snapshots cannot change when later counters advance.
-Visited work, assigned segments and final checks have independent exact counts, including parts with no curves.
+Visited work and assigned segments have exact independent counts, including parts with no curves.
 Transaction commit is not prematurely reported as success.
 Success is present in the final progress checkpoint.
 A failed UI observer does not interrupt layer work.
@@ -333,9 +362,11 @@ Control stays inside the window: remove {X=213,Y=562,Width=119,Height=40} / {Wid
 Button text fully fits: Ağaçta Bul
 Control stays inside the window: reveal {X=338,Y=562,Width=99,Height=40} / {Width=1080, Height=740}
 Control stays inside the window: previewFrame {X=938,Y=489,Width=126,Height=126} / {Width=1080, Height=740}
-Control stays inside the window: scope {X=746,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
+Control stays inside the window: scope {X=678,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
 Button text fully fits: Uygula
-Control stays inside the window: apply {X=912,Y=682,Width=79,Height=40} / {Width=1080, Height=740}
+Control stays inside the window: apply {X=844,Y=682,Width=79,Height=40} / {Width=1080, Height=740}
+Button text fully fits: Bitir
+Control stays inside the window: finish {X=929,Y=682,Width=62,Height=40} / {Width=1080, Height=740}
 Button text fully fits: İptal
 Control stays inside the window: cancel {X=997,Y=682,Width=65,Height=40} / {Width=1080, Height=740}
 Synchronizing same-family checkboxes does not steal the last selected preview.
@@ -434,6 +465,8 @@ TR resource: activeSheet
 EN resource: activeSheet
 TR resource: apply
 EN resource: apply
+TR resource: finish
+EN resource: finish
 TR resource: cancel
 EN resource: cancel
 TR resource: ok
@@ -450,10 +483,12 @@ TR resource: phaseReading
 EN resource: phaseReading
 TR resource: phaseAssigning
 EN resource: phaseAssigning
-TR resource: phaseVerifying
-EN resource: phaseVerifying
+TR resource: batchPart
+EN resource: batchPart
 TR resource: phaseCommitting
 EN resource: phaseCommitting
+TR resource: phaseRedrawing
+EN resource: phaseRedrawing
 TR resource: phaseRollingBack
 EN resource: phaseRollingBack
 TR resource: phaseCompleted

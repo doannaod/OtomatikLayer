@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
+using System.Diagnostics;
 using Inv=Inventor;
 
 namespace OtomatikLayer {
@@ -128,7 +129,7 @@ namespace OtomatikLayer {
     throw new InvalidOperationException(I18n.S("Aktif çizim değişmiş. Yeniden tarayın.","The active drawing has changed. Scan again."));
    if(!drawing.IsModifiable)throw new InvalidOperationException(I18n.S("Çizim şu anda değiştirilemiyor. Salt okunur durumunu veya açık düzenleme işlemini kontrol edin.","The drawing cannot be modified at present. Check its read-only status or active editing operation."));
    using var monitor=new ApplyProgressTracker(progress);
-   var result=new ApplyResult{ProgressReport=monitor.Path};var log=new StringBuilder();
+   var result=new ApplyResult{ProgressReport=monitor.Path};var log=new StringBuilder();var metrics=new ApplyMetrics();long operationStart=Stopwatch.GetTimestamp();
    log.AppendLine(I18n.S("Otomatik Layer ","Automatic Layer ")+typeof(InventorEngine).Assembly.GetName().Version.ToString(3)+" · "+DateTime.Now.ToString("O"));log.AppendLine(drawing.FullFileName);
    foreach(string note in data.Notes)log.AppendLine(I18n.S("NOT: ","NOTE: ")+note);
    var selected=new Dictionary<string,Tuple<PartNode,string>>(StringComparer.OrdinalIgnoreCase);
@@ -145,7 +146,6 @@ namespace OtomatikLayer {
    }
    var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
    monitor.SetTotal(data.Views.Sum(v=>(long)selected.Values.Count(x=>string.Equals(x.Item1.SourceId,v.SourceId,StringComparison.OrdinalIgnoreCase))),data.Views.Count);
-   var verification=new List<Tuple<Inv.DrawingCurveSegment,string>>();
    Inv.Transaction transaction=null;
    bool screen=app.ScreenUpdating,committed=false;
    try {
@@ -156,48 +156,50 @@ namespace OtomatikLayer {
     // Assign each leaf once per view; atomic parents never overlap the global part families.
     int viewIndex=0;
     foreach(var binding in data.Views) {
-     monitor.BeginView(++viewIndex,binding.Sheet.Name,binding.View.Name);
+     string sheetName=binding.Sheet.Name,viewName=binding.View.Name;
+     monitor.BeginView(++viewIndex,sheetName,viewName);
      var desc=binding.View.ReferencedDocumentDescriptor;
      if(desc==null||desc.ReferenceMissing||!string.Equals(((Inv.Document)desc.ReferencedDocument).FullFileName+"\u001f"+(binding.View.ActiveModelState??""),binding.SourceId,StringComparison.OrdinalIgnoreCase))
       throw new InvalidOperationException(I18n.S("Görünüş kaynağı değişmiş: ","The view source has changed: ")+binding.View.Name+I18n.S(". Yeniden tarayın.",". Scan again."));
+     var batches=new LayerBatchQueue<Inv.DrawingCurveSegment>(256,(name,segments)=>{
+      long started=Stopwatch.GetTimestamp();var objects=app.TransientObjects.CreateObjectCollection();foreach(var segment in segments)objects.Add(segment);metrics.CollectionTicks+=Stopwatch.GetTimestamp()-started;
+      monitor.BeginBatch(name,segments.Count);started=Stopwatch.GetTimestamp();binding.Sheet.ChangeLayer(objects,layers[name]);metrics.WriteTicks+=Stopwatch.GetTimestamp()-started;metrics.BatchCalls++;monitor.Assigned(segments.Count);
+     });
      foreach(var item in selected.Values) {
       var leaf=item.Item1;if(!string.Equals(leaf.SourceId,binding.SourceId,StringComparison.OrdinalIgnoreCase))continue;
       monitor.BeginPart(leaf.Name,item.Item2);
+      long readStart=Stopwatch.GetTimestamp();
       var curves=leaf.Occurrence==null?binding.View.DrawingCurves[Type.Missing]:binding.View.DrawingCurves[leaf.Occurrence];
+      metrics.ReadTicks+=Stopwatch.GetTimestamp()-readStart;
       monitor.BeginAssigning();
       int count=0;
       if(curves!=null)foreach(Inv.DrawingCurve curve in curves) {
        // Let layer settings control export color/line type/weight; clear per-curve overrides.
-       curve.Color=null;curve.LineType=Inv.LineTypeEnum.kDefaultLineType;curve.LineWeight=0;
+       long overrideStart=Stopwatch.GetTimestamp();curve.Color=null;curve.LineType=Inv.LineTypeEnum.kDefaultLineType;curve.LineWeight=0;metrics.OverrideTicks+=Stopwatch.GetTimestamp()-overrideStart;
        foreach(Inv.DrawingCurveSegment segment in curve.Segments) {
-        segment.Layer=layers[item.Item2];
-        if(segment.Layer==null||!segment.Layer.Name.Equals(item.Item2,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException(I18n.S("Layer ataması doğrulanamadı: ","Could not verify layer assignment: ")+leaf.Name);
-        verification.Add(Tuple.Create(segment,item.Item2));
+        batches.Add(item.Item2,segment);
         count++;
-        monitor.Assigned();
        }
       }
       if(count>0)seen.Add(leaf.Id);
       result.Segments+=count;
       monitor.CompletePart();
-      log.AppendLine(binding.Sheet.Name+" / "+binding.View.Name+" | "+leaf.Id.Replace('\u001e','/')+" | "+item.Item2+I18n.S(" | çizgi="," | segments=")+count);
+      log.AppendLine(sheetName+" / "+viewName+" | "+leaf.Id.Replace('\u001e','/')+" | "+item.Item2+I18n.S(" | çizgi="," | segments=")+count);
      }
+     batches.FlushAll();
     }
     if(result.Segments==0)throw new InvalidOperationException(I18n.S("Seçilen ailelere ait görünür çizgi bulunamadı. Hiçbir atama uygulanmadı.","No drawing curves were found for the selected families. No assignment was applied."));
-    monitor.BeginVerification(verification.Count);
-    foreach(var check in verification){if(check.Item1.Layer==null||!check.Item1.Layer.Name.Equals(check.Item2,StringComparison.OrdinalIgnoreCase))
-     throw new InvalidOperationException(I18n.S("Son kontrolde bir çizginin layer'ı uyuşmadı. Atamalar geri alınacak; rapordaki görünüşü kontrol edin.","A drawing segment failed final layer verification. The assignments will be rolled back; check the view listed in the report."));monitor.Verified();}
     result.Unseen=selected.Count-seen.Count;
     log.AppendLine(I18n.S("SONUÇ: BAŞARILI; yerleşim=","RESULT: SUCCESS; occurrences=")+result.Members+I18n.S("; çizgi=","; segments=")+result.Segments+I18n.S("; görünüşte çizgisi bulunmayan alt parça=","; child parts without drawing curves=")+result.Unseen);
-    monitor.SetStage(ApplyStage.Committing);transaction.End();transaction=null;committed=true;monitor.SetStage(ApplyStage.Completed);
+    monitor.SetStage(ApplyStage.Committing);long commitStart=Stopwatch.GetTimestamp();transaction.End();metrics.CommitTicks+=Stopwatch.GetTimestamp()-commitStart;transaction=null;committed=true;
    } catch(Exception ex) {
     if(transaction!=null) {try {monitor.SetStage(ApplyStage.RollingBack);transaction.Abort();}catch(Exception abort){monitor.SetStage(ApplyStage.Failed);log.AppendLine(I18n.S("GERİ ALMA HATASI: ","ROLLBACK ERROR: ")+abort);throw new InvalidOperationException(I18n.S("Atama başarısız; otomatik geri alma da hata verdi. Çizimi kaydetmeden önce Geri Al ile kontrol edin.","The assignment failed and automatic rollback also failed. Check Undo before saving the drawing."),ex);}}
     monitor.SetStage(ApplyStage.RolledBack);
     log.AppendLine(I18n.S("SONUÇ: GERİ ALINDI\n","RESULT: ROLLED BACK\n")+ex);
     try{result.Report=LocalStore.Log(log.ToString());}catch{}
     throw new InvalidOperationException(ex.Message+(result.Report==""?"":I18n.S("\nRapor: ","\nReport: ")+result.Report),ex);
-   } finally {app.ScreenUpdating=screen;}
-   if(committed){try{result.Report=LocalStore.Log(log.ToString());}catch(Exception ex){result.Report=I18n.S("Rapor kaydedilemedi: ","Could not save report: ")+ex.Message;}}
+   } finally {if(committed)monitor.SetStage(ApplyStage.Redrawing);long screenStart=Stopwatch.GetTimestamp();app.ScreenUpdating=screen;metrics.ScreenTicks+=Stopwatch.GetTimestamp()-screenStart;}
+   if(committed){metrics.TotalTicks=Stopwatch.GetTimestamp()-operationStart;log.AppendLine(metrics.Describe());try{result.Report=LocalStore.Log(log.ToString());}catch(Exception ex){result.Report=I18n.S("Rapor kaydedilemedi: ","Could not save report: ")+ex.Message;}monitor.SetStage(ApplyStage.Completed);}
    return result;
   }
   Inv.Layer GetLayer(LayerSpec spec) {

@@ -4,18 +4,18 @@ using System.IO;
 using System.Text;
 
 namespace OtomatikLayer {
- public enum ApplyStage { Preparing, Layers, View, Reading, Assigning, Verifying, Committing, RollingBack, Completed, RolledBack, Failed }
+ public enum ApplyStage { Preparing, Layers, View, Reading, Assigning, Committing, Redrawing, RollingBack, Completed, RolledBack, Failed }
  // Plain data only: no Inventor COM objects leave the engine callback.
  public sealed class ApplyProgress {
   public ApplyStage Stage;
   public string Sheet="",View="",Part="",Layer="",JournalPath="",JournalError="";
-  public int ViewIndex,ViewCount,Verified,VerificationTotal;
+  public int ViewIndex,ViewCount;
   public long WorkDone,WorkTotal,Segments;
   public DateTime TimestampUtc;
   public bool Terminal=>Stage==ApplyStage.Completed||Stage==ApplyStage.RolledBack||Stage==ApplyStage.Failed;
   public string StageText=>I18n.T("phase"+Stage);
   public string Describe()=>I18n.T("progressView",ViewIndex,ViewCount,Sheet,View)+"\n"+
-   I18n.T("progressPart",Part,Layer)+"\n"+I18n.T("progressCounts",WorkDone,WorkTotal,Segments,Verified,VerificationTotal);
+   I18n.T("progressPart",Part,Layer)+"\n"+I18n.T("progressCounts",WorkDone,WorkTotal,Segments);
   public ApplyProgress Copy()=>(ApplyProgress)MemberwiseClone();
  }
  public sealed class ApplyProgressTracker : IDisposable {
@@ -42,10 +42,10 @@ namespace OtomatikLayer {
   public void BeginView(int index,string sheet,string view){state.ViewIndex=index;state.Sheet=sheet;state.View=view;state.Part="";state.Layer="";SetStage(ApplyStage.View);}
   public void BeginPart(string part,string layer){state.Part=part;state.Layer=layer;SetStage(ApplyStage.Reading);}
   public void BeginAssigning(){SetStage(ApplyStage.Assigning);}
-  public void Assigned(){state.Segments++;if(state.Segments%32==0)Publish(false);}
+  public void BeginBatch(string layer,int count){state.Layer=layer;state.Part=I18n.T("batchPart",count);SetStage(ApplyStage.Assigning);}
+  public void Assigned()=>Assigned(1);
+  public void Assigned(int count){if(count<0)throw new ArgumentOutOfRangeException(nameof(count));long before=state.Segments;state.Segments+=count;if(before/32!=state.Segments/32)Publish(false);}
   public void CompletePart(){state.WorkDone++;Publish(true);}
-  public void BeginVerification(int total){state.Part="";state.Layer="";state.VerificationTotal=total;state.Verified=0;SetStage(ApplyStage.Verifying);}
-  public void Verified(){state.Verified++;if(state.Verified%64==0||state.Verified==state.VerificationTotal)Publish(false);}
   void Publish(bool force){
    state.TimestampUtc=DateTime.UtcNow;
    if(writer!=null&&(force||watch.ElapsedMilliseconds-lastWrite>=1000)){
