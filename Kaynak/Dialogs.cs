@@ -32,20 +32,32 @@ namespace OtomatikLayer {
  public sealed class AssemblyWindow : Form {
   public HashSet<string> Chosen {get;}
   readonly TreeView tree;
+  readonly ThumbnailCache thumbnails=new ThumbnailCache();
+  readonly PictureBox preview;
+  readonly Label previewPlaceholder,previewName;
   bool syncing;
   public AssemblyWindow(ProjectModel model) {
    Chosen=new HashSet<string>(model.Atomic,StringComparer.OrdinalIgnoreCase);Text=I18n.T("assemblies");Font=SystemFonts.MessageBoxFont;AutoScaleDimensions=new SizeF(7,15);AutoScaleMode=AutoScaleMode.Font;ClientSize=new Size(810,570);MinimumSize=new Size(660,470);StartPosition=FormStartPosition.CenterParent;ShowInTaskbar=false;
-   var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Padding=new Padding(12)};root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(root);
-   var note=new Label{Text=I18n.T("assemblyHelp"),AutoSize=true,Margin=new Padding(3,3,3,12)};root.Controls.Add(note,0,0);root.Layout+=(s,e)=>note.MaximumSize=new Size(Math.Max(200,root.ClientSize.Width-30),0);
-   tree=new TreeView{Dock=DockStyle.Fill,CheckBoxes=true,HideSelection=false,ShowNodeToolTips=true};root.Controls.Add(tree,0,1);
+   var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Padding=new Padding(12)};root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(root);
+   var header=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=2,RowCount=1};header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));root.Controls.Add(header,0,0);
+   var note=new Label{Text=I18n.T("assemblyHelp"),AutoSize=true,Margin=new Padding(3,3,12,12)};header.Controls.Add(note,0,0);
+   var pictureColumn=new FlowLayoutPanel{AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,FlowDirection=FlowDirection.TopDown,WrapContents=false,Margin=new Padding(8,0,0,8),Anchor=AnchorStyles.Top|AnchorStyles.Right};header.Controls.Add(pictureColumn,1,0);
+   var previewFrame=new Panel{Name="assemblyPreviewFrame",Size=new Size(112,112),BorderStyle=BorderStyle.FixedSingle,BackColor=SystemColors.Window,Margin=new Padding(0,0,0,4)};previewFrame.SizeChanged+=(s,e)=>{if(previewFrame.Height!=previewFrame.Width)previewFrame.Height=previewFrame.Width;};
+   preview=new PictureBox{Name="assemblyPreview",Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,Visible=false};previewPlaceholder=new Label{Name="assemblyPreviewPlaceholder",Text=I18n.T("select"),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Padding=new Padding(4)};previewFrame.Controls.Add(preview);previewFrame.Controls.Add(previewPlaceholder);previewPlaceholder.BringToFront();pictureColumn.Controls.Add(previewFrame);
+   previewName=new Label{Name="assemblyPreviewName",AutoSize=false,AutoEllipsis=false,Size=new Size(142,Font.Height*2+6),UseMnemonic=false,Margin=Padding.Empty};pictureColumn.Controls.Add(previewName);
+   header.Layout+=(s,e)=>note.MaximumSize=new Size(Math.Max(150,header.ClientSize.Width-pictureColumn.Width-25),0);
+   tree=new TreeView{Name="assemblyTree",Dock=DockStyle.Fill,CheckBoxes=true,HideSelection=false,ShowNodeToolTips=false};root.Controls.Add(tree,0,1);
    foreach(var source in model.Roots.GroupBy(n=>n.SourceId)){string file=System.IO.Path.GetFileName(source.Key.Split('\u001f')[0]);var node=tree.Nodes.Add(file);foreach(var n in source)AddAssembly(n,node);node.Expand();}
-   tree.BeforeCheck+=(s,e)=>{if(e.Node.Tag==null)e.Cancel=true;};
+   tree.AfterSelect+=(s,e)=>ShowPreview(e.Node);
+   tree.BeforeCheck+=(s,e)=>{if(e.Node.Tag==null)e.Cancel=true;else if(!syncing)tree.SelectedNode=e.Node;};
    tree.AfterCheck+=(s,e)=>{if(syncing)return;var part=e.Node.Tag as PartNode;if(part==null)return;syncing=true;try{if(e.Node.Checked)Chosen.Add(part.FamilyKey);else Chosen.Remove(part.FamilyKey);foreach(TreeNode node in tree.Nodes)Sync(node,part.FamilyKey,e.Node.Checked);}finally{syncing=false;}};
-   var footer=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft,WrapContents=true,Padding=new Padding(0,8,0,0)};
+   var footer=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft,WrapContents=false,Padding=new Padding(0,8,0,0)};
    var ok=Btn("ok",DialogResult.OK);var cancel=Btn("cancel",DialogResult.Cancel);var clear=Btn("clearChecks",DialogResult.None);clear.Click+=(s,e)=>{Chosen.Clear();syncing=true;try{foreach(TreeNode n in tree.Nodes)Clear(n);}finally{syncing=false;}};footer.Controls.Add(ok);footer.Controls.Add(cancel);footer.Controls.Add(clear);root.Controls.Add(footer,0,2);AcceptButton=ok;CancelButton=cancel;
   }
   static Button Btn(string key,DialogResult result)=>new Button{Text=I18n.T(key),DialogResult=result,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=new Padding(18,6,18,6),UseVisualStyleBackColor=true,Margin=new Padding(3)};
-  void AddAssembly(PartNode n,TreeNode parent){if(!n.IsAssembly)return;var node=parent.Nodes.Add(n.Name);node.Tag=n;node.Checked=Chosen.Contains(n.FamilyKey);node.ToolTipText=I18n.T("assemblyTooltip",n.FamilyName,n.Leaves().Count(),n.Description);foreach(var c in n.Children)AddAssembly(c,node);}
+  void ShowPreview(TreeNode node){var part=node?.Tag as PartNode;preview.Image=part==null?null:thumbnails.Get(part);preview.Visible=preview.Image!=null;previewName.Text=part?.Name??"";previewPlaceholder.Text=I18n.T(part==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;if(preview.Image==null)previewPlaceholder.BringToFront();else preview.BringToFront();}
+  void AddAssembly(PartNode n,TreeNode parent){if(!n.IsAssembly)return;var node=parent.Nodes.Add(n.Name);node.Tag=n;node.Checked=Chosen.Contains(n.FamilyKey);foreach(var c in n.Children)AddAssembly(c,node);}
+  protected override void Dispose(bool disposing){if(disposing){if(preview!=null)preview.Image=null;thumbnails.Dispose();}base.Dispose(disposing);}
   static void Sync(TreeNode node,string family,bool value){if(node.Tag is PartNode n&&n.FamilyKey==family)node.Checked=value;foreach(TreeNode c in node.Nodes)Sync(c,family,value);}
   static void Clear(TreeNode n){n.Checked=false;foreach(TreeNode c in n.Nodes)Clear(c);}
  }

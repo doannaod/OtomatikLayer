@@ -18,6 +18,7 @@ namespace OtomatikLayer {
   readonly Dictionary<Control,string> captions=new Dictionary<Control,string>();
   readonly Dictionary<Control,bool> enabledBeforeApply=new Dictionary<Control,bool>();
   readonly List<Control> interactive=new List<Control>();
+  readonly HashSet<string> checkedFamilies=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   public ScanData Data {get;private set;}
   public LayerPlan Plan {get;}=new LayerPlan();
   DataGridView grid;
@@ -63,14 +64,19 @@ namespace OtomatikLayer {
    groups=new ListBox{Name="groups",Dock=DockStyle.Fill,IntegralHeight=false,BorderStyle=BorderStyle.FixedSingle};groups.SelectedIndexChanged+=(s,e)=>{if(!updating&&!busy)RefreshList();};left.Controls.Add(groups,0,1);body.Controls.Add(left,0,0);
    var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2};right.RowStyles.Add(new RowStyle(SizeType.AutoSize));right.RowStyles.Add(new RowStyle(SizeType.Percent,100));
    right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-   var find=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,AutoSize=true,Margin=new Padding(0,0,0,6)};find.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));find.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+   var find=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,RowCount=1,AutoSize=true,Margin=new Padding(0,0,0,6)};find.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));find.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));find.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
    find.Controls.Add(LabelFor("search"),0,0);search=new TextBox{Name="search",Dock=DockStyle.Fill,Margin=new Padding(8,3,0,3)};search.TextChanged+=(s,e)=>{if(!updating&&!busy)RefreshList();};find.Controls.Add(search,1,0);right.Controls.Add(find,0,0);
-   grid=new DataGridView{Name="grid",Dock=DockStyle.Fill,ReadOnly=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,AllowUserToResizeRows=false,RowHeadersVisible=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,AutoGenerateColumns=false,BackgroundColor=SystemColors.Window,BorderStyle=BorderStyle.FixedSingle,AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.AutoSize};
+   find.Controls.Add(Btn("clearChecks",ClearSelections),2,0);
+   grid=new DataGridView{Name="grid",Dock=DockStyle.Fill,ReadOnly=false,ShowCellToolTips=false,AllowUserToAddRows=false,AllowUserToDeleteRows=false,AllowUserToResizeRows=false,RowHeadersVisible=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=false,AutoGenerateColumns=false,BackgroundColor=SystemColors.Window,BorderStyle=BorderStyle.FixedSingle,AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.AutoSize};
    grid.Columns.Add("Family","");grid.Columns[0].AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;grid.Columns[0].MinimumWidth=170;
    grid.Columns.Add("Kind","");grid.Columns[1].AutoSizeMode=DataGridViewAutoSizeColumnMode.AllCells;
    grid.Columns.Add("Count","");grid.Columns[2].AutoSizeMode=DataGridViewAutoSizeColumnMode.AllCells;
    grid.Columns.Add("Layer","");grid.Columns[3].Width=155;
-   foreach(DataGridViewColumn col in grid.Columns)col.SortMode=DataGridViewColumnSortMode.NotSortable;
+   foreach(DataGridViewColumn col in grid.Columns){col.SortMode=DataGridViewColumnSortMode.NotSortable;col.ReadOnly=true;}
+   grid.Columns.Insert(0,new DataGridViewCheckBoxColumn{Name="Pick",HeaderText="",Width=34,MinimumWidth=28,Resizable=DataGridViewTriState.False,ReadOnly=false});
+   grid.CurrentCellDirtyStateChanged+=(s,e)=>{if(!updating&&!busy&&grid.CurrentCell?.OwningColumn.Name=="Pick"&&grid.IsCurrentCellDirty)grid.CommitEdit(DataGridViewDataErrorContexts.Commit);};
+   grid.CellValueChanged+=(s,e)=>{if(updating||busy||e.RowIndex<0||grid.Columns[e.ColumnIndex].Name!="Pick")return;var row=grid.Rows[e.RowIndex];if(!(row.Tag is FamilyGroup g))return;if(row.Cells["Pick"].Value is bool value&&value)checkedFamilies.Add(g.Key);else checkedFamilies.Remove(g.Key);SelectionChanged(false);};
+   grid.CellClick+=(s,e)=>{if(!busy&&e.RowIndex>=0){grid.CurrentCell=grid.Rows[e.RowIndex].Cells[e.ColumnIndex<0?1:e.ColumnIndex];grid.Rows[e.RowIndex].Selected=true;SelectionChanged(false);}};
    grid.SelectionChanged+=(s,e)=>SelectionChanged();right.Controls.Add(grid,0,1);body.Controls.Add(right,1,0);root.Controls.Add(body,0,2);interactive.Add(body);
 
    var editor=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,AutoSize=true,Padding=new Padding(0,5,0,5)};
@@ -91,7 +97,7 @@ namespace OtomatikLayer {
    var previewFrame=new Panel{Name="previewFrame",Size=new Size(128,128),BorderStyle=BorderStyle.FixedSingle,BackColor=SystemColors.Window,Margin=Padding.Empty};
    previewFrame.SizeChanged+=(s,e)=>{if(previewFrame.Height!=previewFrame.Width)previewFrame.Height=previewFrame.Width;};
    preview=new PictureBox{Name="preview",Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=SystemColors.Window};previewPlaceholder=new Label{Name="previewPlaceholder",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Padding=new Padding(5),BackColor=SystemColors.Window};previewFrame.Controls.Add(preview);previewFrame.Controls.Add(previewPlaceholder);previewColumn.Controls.Add(previewFrame);
-   var sample=LabelFor("example");sample.MaximumSize=new Size(155,0);sample.Margin=new Padding(0,5,0,0);previewColumn.Controls.Add(sample);editor.Controls.Add(previewColumn,1,0);root.Controls.Add(editor,0,3);interactive.Add(editor);
+   editor.Controls.Add(previewColumn,1,0);root.Controls.Add(editor,0,3);interactive.Add(editor);
 
    var footer=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=4,RowCount=2};footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<3;i++)footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
    status=new Label{Name="status",AutoSize=true,UseMnemonic=false,Margin=new Padding(3,3,3,10)};footer.Controls.Add(status,0,0);footer.SetColumnSpan(status,4);footer.Layout+=(s,e)=>status.MaximumSize=new Size(Math.Max(200,footer.ClientSize.Width-8),0);
@@ -110,7 +116,7 @@ namespace OtomatikLayer {
    try {
     Text=I18n.T("brand")+" v"+typeof(LayerWindow).Assembly.GetName().Version.ToString(3)+" · Inventor 2027";
     foreach(var pair in captions)pair.Key.Text=I18n.T(pair.Value);
-    grid.Columns[0].HeaderText=I18n.T("family");grid.Columns[1].HeaderText=I18n.T("scope");grid.Columns[2].HeaderText=I18n.T("count");grid.Columns[3].HeaderText=I18n.T("target");
+    grid.Columns["Family"].HeaderText=I18n.T("family");grid.Columns["Kind"].HeaderText=I18n.T("scope");grid.Columns["Count"].HeaderText=I18n.T("count");grid.Columns["Layer"].HeaderText=I18n.T("target");
     colors.Items.Clear();for(int i=0;i<Palette.Colors.Length;i++)colors.Items.Add(I18n.T("color"+i));colors.SelectedIndex=color;
     colors.ItemHeight=Font.Height+10;int max=Enumerable.Range(0,10).Max(i=>TextRenderer.MeasureText(I18n.T("color"+i),Font).Width);colors.Width=Math.Max(165,max+72);colors.DropDownWidth=colors.Width;colors.DropDownHeight=colors.ItemHeight*10+4;
     scope.Items.Clear();scope.Items.AddRange(new object[]{I18n.T("allSheets"),I18n.T("activeSheet")});scope.SelectedIndex=scopeIndex;scope.Width=Math.Max(155,TextRenderer.MeasureText(I18n.T("activeSheet"),Font).Width+38);lines.SelectedIndex=line;
@@ -149,7 +155,7 @@ namespace OtomatikLayer {
   void Scan(object sender,EventArgs e) {
    if(busy||scanning)return;scanning=true;UseWaitCursor=true;SetStatus("scanning");status.Refresh();
    try {
-    var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;Plan.Reset();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=true;SetStatus("scanned");
+    var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=true;SetStatus("scanned");
     if(Data.Notes.Count>0){string report=LocalStore.Log(string.Join(Environment.NewLine,Data.Notes));Dialogs.Show(this,I18n.T("scanNotes"),string.Join("\n",Data.Notes.Take(8))+"\n\n"+I18n.T("report")+": "+report);}
     if(!Data.BoundariesReviewed){UseWaitCursor=false;ChooseAssemblies(this,EventArgs.Empty);}
    }catch(Exception ex){Error(ex);}finally{UseWaitCursor=false;scanning=false;}
@@ -158,7 +164,7 @@ namespace OtomatikLayer {
    if(busy||Data==null)return;using(var dialog=new AssemblyWindow(Data.Model)) {
     if(dialog.ShowDialog(this)!=DialogResult.OK)return;Data.Model.Atomic.Clear();Data.Model.Atomic.UnionWith(dialog.Chosen);Data.Model.Rebuild();Data.BoundariesReviewed=true;Plan.Prune(Data.Model.Groups.Values);
     try{LocalStore.SaveAtomic(document,Data.Model.Atomic);}catch(Exception ex){Dialogs.Show(this,I18n.T("brand"),I18n.T("savePreferencesFailed",ex.Message),true);}
-    UpdateGroups();RefreshList();SetStatus("boundariesUpdated");
+    checkedFamilies.RemoveWhere(k=>!Data.Model.Groups.ContainsKey(k));UpdateGroups();RefreshList();SetStatus("boundariesUpdated");
    }
   }
   void UpdateGroups() {
@@ -176,26 +182,31 @@ namespace OtomatikLayer {
      foreach(var g in Data.Model.Groups.Values.OrderBy(x=>Plan.Target(x.Key)==""?"\uffff":Plan.Target(x.Key),StringComparer.CurrentCultureIgnoreCase).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase)) {
       string name=Plan.Target(g.Key);if(filter=="none"&&name!="")continue;if(filter.StartsWith("layer:",StringComparison.Ordinal)&&!filter.Substring(6).Equals(name,StringComparison.OrdinalIgnoreCase))continue;
       if(query!=""&&!g.Name.Contains(query,StringComparison.CurrentCultureIgnoreCase)&&!g.Members.Any(n=>n.Name.Contains(query,StringComparison.CurrentCultureIgnoreCase)||n.Description.Contains(query,StringComparison.CurrentCultureIgnoreCase)))continue;
-      int i=grid.Rows.Add(g.Name,I18n.T(g.WholeAssembly?"whole":"part"),g.Count,name==""?I18n.T("notAssigned"):name);grid.Rows[i].Tag=g;grid.Rows[i].Cells[0].ToolTipText=string.Join("\n",g.Members.Select(n=>n.Name+(n.Description==""?"":" · "+n.Description)).Distinct().Take(8));
+      int i=grid.Rows.Add(checkedFamilies.Contains(g.Key),g.Name,I18n.T(g.WholeAssembly?"whole":"part"),g.Count,name==""?I18n.T("notAssigned"):name);grid.Rows[i].Tag=g;
      }
      summary.Text="  "+I18n.T("summary",Data.Model.Groups.Count,Data.Model.Groups.Values.Sum(x=>x.Count),Plan.Assignments.Count);
     }else summary.Text="  "+I18n.T("firstScan");
-    grid.ClearSelection();foreach(DataGridViewRow row in grid.Rows)if(((FamilyGroup)row.Tag).Key==previous){row.Selected=true;grid.CurrentCell=row.Cells[0];break;}
+    grid.ClearSelection();foreach(DataGridViewRow row in grid.Rows)if(((FamilyGroup)row.Tag).Key==previous){row.Selected=true;grid.CurrentCell=row.Cells["Family"];break;}
    }finally{updating=false;}SelectionChanged();
   }
-  void SelectionChanged() {
-   if(updating||busy)return;var g=Selected;target.Text="";selectedName.Text=g==null?I18n.T("select"):I18n.T("selection",g.Name,g.Count)+(g.WholeAssembly?" · "+I18n.T("includesChildren"):"");
-   if(g!=null){target.Text=Plan.Target(g.Key);LoadStyle();}
-   preview.Image=g==null?null:thumbnails.Get(g.Members[0]);previewPlaceholder.Text=I18n.T(g==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;
+  void SelectionChanged(bool loadTarget=true) {
+   if(updating||busy)return;var g=Selected;if(loadTarget){target.Text="";if(g!=null){target.Text=Plan.Target(g.Key);LoadStyle();}}
+   selectedName.Text=g==null?I18n.T("select"):I18n.T("selection",g.Name,g.Count)+(g.WholeAssembly?" · "+I18n.T("includesChildren"):"");
+   var picked=Picked();if(picked.Length>0){int visible=grid.Rows.Cast<DataGridViewRow>().Count(r=>r.Tag is FamilyGroup family&&checkedFamilies.Contains(family.Key));selectedName.Text+="\n"+I18n.T("checkedSummary",picked.Length,picked.Sum(f=>f.Count))+(picked.Length>visible?I18n.T("hiddenChecks",picked.Length-visible):"");}
+   preview.Image=g==null?null:thumbnails.Get(g.Members[0]);preview.Visible=preview.Image!=null;previewPlaceholder.Text=I18n.T(g==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;
+   if(preview.Image==null)previewPlaceholder.BringToFront();else preview.BringToFront();
   }
+  FamilyGroup[] Picked()=>Data==null?Array.Empty<FamilyGroup>():Data.Model.Groups.Values.Where(g=>checkedFamilies.Contains(g.Key)).ToArray();
+  FamilyGroup[] Targets(){var picked=Picked();return picked.Length>0?picked:Selected==null?Array.Empty<FamilyGroup>():new[]{Selected};}
+  void ClearSelections(object sender,EventArgs e){if(busy||scanning)return;checkedFamilies.Clear();updating=true;try{foreach(DataGridViewRow row in grid.Rows)row.Cells["Pick"].Value=false;}finally{updating=false;}SelectionChanged(false);SetStatus("checksCleared");}
   void LoadStyle(){if(Plan.Styles.TryGetValue(target.Text.Trim(),out var s)){colors.SelectedIndex=s.ColorIndex;lines.SelectedItem=s.Line;}}
   void Assign(object sender,EventArgs e) {
-   if(busy||scanning)return;try{if(Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);SetStatus(Data.BoundariesReviewed?"reselect":"reviewFirst");return;}var g=Selected;if(g==null)throw new InvalidOperationException(I18n.T("chooseFirst"));Plan.Assign(g.Key,target.Text,colors.SelectedIndex,lines.Text);UpdateGroups();RefreshList();SetStatus("planned",g.Name);}catch(Exception ex){Error(ex);}
+   if(busy||scanning)return;try{if(Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);SetStatus(Data.BoundariesReviewed?"reselect":"reviewFirst");return;}grid.EndEdit();var selected=Targets();if(selected.Length==0)throw new InvalidOperationException(I18n.T("chooseFirst"));string name=target.Text;int color=colors.SelectedIndex;string line=lines.Text;Names.CheckLayer(name.Trim());foreach(var g in selected)Plan.Assign(g.Key,name,color,line);checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("batchPlanned",selected.Length);}catch(Exception ex){Error(ex);}
   }
-  void Remove(object sender,EventArgs e){if(busy||scanning)return;var g=Selected;if(g==null)return;Plan.Assignments.Remove(g.Key);UpdateGroups();RefreshList();SetStatus("removed");}
-  void AutoAssign(object sender,EventArgs e){if(busy||scanning||Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);if(!Data.BoundariesReviewed)return;}int count=Plan.AutoAssign(Data.Model.Groups.Values);UpdateGroups();RefreshList();SetStatus("autoDone",count);}
-  void ResetPlan(object sender,EventArgs e){if(busy||scanning)return;Plan.Reset();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();SetStatus("resetDone");}
-  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;Data=null;Plan.Reset();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=false;SetStatus("scopeChanged");}
+  void Remove(object sender,EventArgs e){if(busy||scanning)return;grid.EndEdit();var selected=Targets();if(selected.Length==0)return;foreach(var g in selected)Plan.Assignments.Remove(g.Key);checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("batchRemoved",selected.Length);}
+  void AutoAssign(object sender,EventArgs e){if(busy||scanning||Data==null)return;if(!Data.BoundariesReviewed){ChooseAssemblies(this,EventArgs.Empty);if(!Data.BoundariesReviewed)return;}int count=Plan.AutoAssign(Data.Model.Groups.Values);checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("autoDone",count);}
+  void ResetPlan(object sender,EventArgs e){if(busy||scanning)return;Plan.Reset();checkedFamilies.Clear();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();RefreshList();SetStatus("resetDone");}
+  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;Data=null;Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();assemblies.Enabled=auto.Enabled=apply.Enabled=false;SetStatus("scopeChanged");}
   void Reveal(object sender,EventArgs e) {
    if(busy||scanning)return;var g=Selected;if(g==null)return;var occurrence=g.Members[0].Occurrence;if(occurrence==null){SetStatus("noBrowserNode");return;}
    foreach(Inv.BrowserPane pane in document.BrowserPanes){try{pane.GetBrowserNodeFromObject(occurrence).EnsureVisible();SetStatus("browserFound");return;}catch{}}
