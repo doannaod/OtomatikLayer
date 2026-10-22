@@ -128,7 +128,7 @@ namespace OtomatikLayer {
     throw new InvalidOperationException("Aktif çizim değişmiş. Yeniden tarayın.");
    if(!drawing.IsModifiable)throw new InvalidOperationException("Çizim şu anda değiştirilemiyor. Salt okunur durumunu veya açık düzenleme işlemini kontrol edin.");
    var result=new ApplyResult();var log=new StringBuilder();
-   log.AppendLine("Otomatik Layer 1.0 · "+DateTime.Now.ToString("O"));log.AppendLine(drawing.FullFileName);
+   log.AppendLine("Otomatik Layer "+typeof(InventorEngine).Assembly.GetName().Version.ToString(3)+" · "+DateTime.Now.ToString("O"));log.AppendLine(drawing.FullFileName);
    foreach(string note in data.Notes)log.AppendLine("NOT: "+note);
    var selected=new Dictionary<string,Tuple<PartNode,string>>(StringComparer.OrdinalIgnoreCase);
    foreach(var p in plan.Assignments) {
@@ -194,7 +194,8 @@ namespace OtomatikLayer {
    Names.CheckLayer(spec.Name);Inv.Layer layer=null;
    foreach(Inv.Layer existing in drawing.StylesManager.Layers)if(existing.Name.Equals(spec.Name,StringComparison.OrdinalIgnoreCase)){layer=existing;break;}
    if(layer==null)layer=(Inv.Layer)drawing.StylesManager.Layers[1].Copy(spec.Name);
-   layer.Visible=true;layer.Plot=true;layer.AutomaticColor=false;
+   // AutomaticColor accepts only True. Setting Color selects explicit color itself.
+   layer.Visible=true;layer.Plot=true;
    var c=Palette.Colors[spec.ColorIndex];layer.Color=app.TransientObjects.CreateColor(c.R,c.G,c.B);
    var line=Inv.LineTypeEnum.kContinuousLineType;
    switch(spec.Line){case "Dashed":line=Inv.LineTypeEnum.kDashedLineType;break;case "Hidden":line=Inv.LineTypeEnum.kDashedHiddenLineType;break;case "Chain":line=Inv.LineTypeEnum.kChainLineType;break;case "Dotted":line=Inv.LineTypeEnum.kDottedLineType;break;}

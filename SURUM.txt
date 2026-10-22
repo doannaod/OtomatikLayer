@@ -1,4 +1,4 @@
-Otomatik Layer 1.0.0
+Otomatik Layer 1.0.1
 Inventor 2027 / Windows x64 / .NET 10
 22 Ekim 2026
 
@@ -7,5 +7,9 @@ Kurulum: Inventor kapaliyken Kur.cmd
 Kilavuz: KULLANIM.md
 Kaynak: Kaynak\
 
-Inventor'a canli yukleme ve AutoCAD DWG aktarimi bu paket hazirlanirken calistirilmadi.
+1.0.0 surumunun canli Inventor yuklemesi ve taramasi gercek Inventor oturumunda dogrulandi.
+1.0.1 atama duzeltmesi ve AutoCAD DWG aktarimi henuz canli dogrulanmadi.
 Mantik kontrolleri ve API'ye karsi derleme ayrintilari Dogrulama.txt dosyasindadir.
+
+1.0.1: Uygula sirasinda hata veren AutomaticColor=False kaldirildi.
+Renk dogrudan Color ozelligi ile atanir. Atama hatasinda ayni pencere ve layer plani korunur.

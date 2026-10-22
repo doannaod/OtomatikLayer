@@ -1,4 +1,6 @@
-# Otomatik Layer 1.0 — Inventor 2027
+# Otomatik Layer 1.0.1 — Inventor 2027
+
+**1.0.1 güncellemesi:** Canlı Uygula raporunda hatanın `Layer.AutomaticColor=False` satırında, çizgi atamaları başlamadan oluştuğu görüldü. Satır kaldırıldı; renk doğrudan Color özelliğine yazılır. Autodesk [AutomaticColor belgesi](https://help.autodesk.com/cloudhelp/2027/ENU/Inventor-API/files/Layer_AutomaticColor.htm), bu özelliğe yalnız True verilebildiğini ve Color atamasının otomatik olarak False yaptığını açıklar. Atama hatasından sonra pencere aynı layer planıyla yeniden açılır; ikinci bir hata raporu üretilmez. Güncellemek için Inventor kapalıyken bu paketin Kur.cmd dosyasını çalıştırın. Başlıkta v1.0.1 görünmelidir.
 
 Amaç: IDW/DWG çizim görünüşlerindeki parça ailelerini Inventor'da layer'lara ayırmak; AutoCAD'e geçince tek tek kalem ayırma işini azaltmak.
 

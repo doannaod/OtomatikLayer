@@ -7,8 +7,8 @@ using Inv=Inventor;
 
 [assembly: AssemblyTitle("Otomatik Layer")]
 [assembly: AssemblyDescription("Inventor 2027 aile ve tek kalem montaj layer ataması")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0",FrameworkDisplayName=".NET 10.0")]
 [assembly: ComVisible(false)]
 
@@ -52,9 +52,17 @@ namespace OtomatikLayer {
    running=true;
    try {
     using(var window=new LayerWindow(app,drawing)) {
-     if(window.ShowDialog(new InventorOwner(new IntPtr(app.MainFrameHWND)))!=DialogResult.OK)return;
-     var result=new InventorEngine(app,drawing).Apply(window.Data,window.Plan);
-     MessageBox.Show(new InventorOwner(new IntPtr(app.MainFrameHWND)),"ATAMA TAMAMLANDI\n"+result.Members+" parça / ekipman yerleşimi\n"+result.Segments+" çizgi segmenti doğrulandı."+(result.Unseen>0?"\n"+result.Unseen+" alt parçanın görünüşlerde çizgisi yok.":"")+"\n\nÇizimi kaydedip normal DWG dışa aktarma işleminizle devam edebilirsiniz.\n\nRapor: "+result.Report,"Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Information);
+     var owner=new InventorOwner(new IntPtr(app.MainFrameHWND));
+     while(window.ShowDialog(owner)==DialogResult.OK) {
+      try {
+       var result=new InventorEngine(app,drawing).Apply(window.Data,window.Plan);
+       MessageBox.Show(owner,"ATAMA TAMAMLANDI\n"+result.Members+" parça / ekipman yerleşimi\n"+result.Segments+" çizgi segmenti doğrulandı."+(result.Unseen>0?"\n"+result.Unseen+" alt parçanın görünüşlerde çizgisi yok.":"")+"\n\nÇizimi kaydedip normal DWG dışa aktarma işleminizle devam edebilirsiniz.\n\nRapor: "+result.Report,"Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Information);
+       break;
+      }catch(Exception ex){
+       MessageBox.Show(owner,ex.Message+"\n\nLayer planınız korundu; pencere yeniden açılacak.","Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Error);
+       window.DialogResult=DialogResult.None;
+      }
+     }
     }
    }catch(Exception ex){string report="";try{report=LocalStore.Log(ex.ToString());}catch{}MessageBox.Show(ex.Message+(report==""?"":"\n\nRapor: "+report),"Otomatik Layer",MessageBoxButtons.OK,MessageBoxIcon.Error);}
    finally{running=false;}

@@ -21,7 +21,7 @@ namespace OtomatikLayer {
   bool updating;
   public LayerWindow(Inv.Application application,Inv.DrawingDocument drawing) {
    app=application;document=drawing;engine=new InventorEngine(app,document);
-   Text="Otomatik Layer · Inventor 2027";
+   Text="Otomatik Layer v"+typeof(LayerWindow).Assembly.GetName().Version.ToString(3)+" · Inventor 2027";
    Font=SystemFonts.MessageBoxFont;AutoScaleMode=AutoScaleMode.Font;
    ClientSize=new Size(1050,690);MinimumSize=new Size(980,680);
    StartPosition=FormStartPosition.CenterParent;ShowInTaskbar=false;
