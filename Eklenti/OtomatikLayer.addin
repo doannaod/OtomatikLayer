@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Addin Type="Standard">
+  <ClassId>{F4354DD5-18C3-4DD8-AD54-476E5A48972E}</ClassId>
+  <ClientId>{F4354DD5-18C3-4DD8-AD54-476E5A48972E}</ClientId>
+  <DisplayName>Otomatik Layer</DisplayName>
+  <Description>Parça ailelerini ölçüden bağımsız gruplar; işaretlenen montajları tek kalem olarak layer'a atar. Inventor 2027.</Description>
+  <Assembly>OtomatikLayer.dll</Assembly>
+  <OSType>Win64</OSType>
+  <LoadAutomatically>1</LoadAutomatically>
+  <UserUnloadable>1</UserUnloadable>
+  <Hidden>0</Hidden>
+  <LoadBehavior>0</LoadBehavior>
+  <UserInterfaceVersion>1</UserInterfaceVersion>
+  <DataVersion>1</DataVersion>
+</Addin>

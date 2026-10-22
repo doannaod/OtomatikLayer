@@ -1,0 +1,11 @@
+Otomatik Layer 1.0.0
+Inventor 2027 / Windows x64 / .NET 10
+22 Ekim 2026
+
+Eklenti: Eklenti\OtomatikLayer.dll + OtomatikLayer.addin
+Kurulum: Inventor kapaliyken Kur.cmd
+Kilavuz: KULLANIM.md
+Kaynak: Kaynak\
+
+Inventor'a canli yukleme ve AutoCAD DWG aktarimi bu paket hazirlanirken calistirilmadi.
+Mantik kontrolleri ve API'ye karsi derleme ayrintilari Dogrulama.txt dosyasindadir.
