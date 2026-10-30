@@ -1,18 +1,14 @@
-﻿Otomatik Layer 1.6.2 — Inventor 2027 / Windows x64 / .NET 10
+﻿Otomatik Layer 1.6.3 — Inventor 2027 / Windows x64 / .NET 10
 30 Ekim 2026
 
-AutoCAD'e Gönder layer atamasından bağımsız; Evet/Hayır onaylı.
-DWG Oluştur / Aç / İptal ayrı. Oluştur pencereyi kapatmaz veya DWG'yi görünür açmaz.
-İki açıklama satırı; eşit düğmeler.
-Uygula yalnız bekleyen atama/değişiklikte açık; aynı plan tekrar çalıştırılmaz.
-Pencere konumu/boyutu ve sütun düzeni saklanır; monitör/DPI uyarlanır.
-İlk kullanım English; kullanıcı Türkçe seçebilir, kayıtlı tercih korunur.
-BOM arama ve Hedef Layer sol kenar/genişlik hizası.
-Manuel BOM okuma bir kez; tekrar okuma onaylı. Reset/reopen/kapsam değişimi yeniden açar.
-Alt seviyeler belirgin girintili; geniş 300x225 önizleme, çerçeveli başlık.
-Kapsam / Uygula / Bitir / İptal eşit genişlikte.
-15 standart Inventor çizgi tipi; kullanıcı LIN dosyaları da korunur.
-LAS/LIN düğmelerinde 500 ms gecikmeli TR/EN açıklama.
-Çizime özel layer listesi ve onaylı reset korunur.
+DWG penceresi: kaydırılabilir üst alan, ayrı ilerleme/süre ve altta ayrılmış eşit düğmeler.
+DWG Oluştur / Aç / İptal kesilmeden görünür; font/DPI/dar ekran uyarlanır.
+Hareketli veya sayılabilir aşama ilerlemesi, tamamlanan/toplam ve gerçek süre.
+AutoCAD uzun işleri bağımsız STA iş parçacığında; arayüz saati çalışır.
+Inventor API çağrıları kendi arayüz iş parçacığında tutulur.
+İşlemde alanlar/düğmeler/çarpı kilitli; ilerleme alanı okunabilir.
+Başarı/hata sonunda saat durur; Aç yalnız oluşan dosyalar için açılır.
+Diğer 1.6.2 davranışları korunur.
 
-Derleme ve dahili kontroller başarılı. Canlı native DWG aktarımı doğrulanmadı.
+941 dahili kontrol ve önceki 428 alan/manifest kontrolü başarılı.
+Gerçek Inventor/AutoCAD dosyasında bu sürümün sonucu henüz canlı doğrulanmadı.

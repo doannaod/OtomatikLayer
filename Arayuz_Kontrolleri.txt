@@ -1,4 +1,4 @@
-v1.6.2: 902 dahili kontrol başarılı. Native AttributeSets, Inventor çizgi ataması ve AutoCAD işlemleri kontrollü karşılıklarla temsil edilmiştir. Gerçek DWG sonucu değildir. Oluşturma/açma, iptal/hata, bekleyen/uygulanmış plan, okuma kilidi/uyarısı/kapsam, dil, pencere/kolon düzeni, DPI/monitör, hizalar, geniş önizleme, ağaç girintisi, 15 çizgi tipi ve tooltip gecikmeleri kontrol edildi.
+v1.6.3: 941 dahili kontrol başarılı. 10 font/dil senaryosunda footer sınırları; canlı STA beklemede arayüz zamanlayıcısı, süre, sayılabilir ilerleme, hata aktarımı ve eski davranışlar kontrol edildi. Native Inventor/AutoCAD çağrıları bu testte temsil edilmiştir; gerçek DWG sonucu değildir.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 BOM rows and geometric occurrence counts remain separate.
 BOM quantities keep their units and grouped instance count; 7000 mm is not 7000 occurrences.
@@ -410,12 +410,12 @@ Control remains in window:
 Button fits: Seç…
 Control remains in window: 
 Control remains in window: exportVersion
-Button fits: İptal
-Control remains in window: exportCancel
-Button fits: Aç
-Control remains in window: exportOpen
 Button fits: DWG Oluştur
 Control remains in window: exportCreate
+Button fits: Aç
+Control remains in window: exportOpen
+Button fits: İptal
+Control remains in window: exportCancel
 Button fits: RGB 18, 52, 86
 Control remains in window: 
 Control remains in window: 
@@ -440,12 +440,12 @@ Control remains in window:
 Button fits: Browse…
 Control remains in window: 
 Control remains in window: exportVersion
-Button fits: Cancel
-Control remains in window: exportCancel
-Button fits: Open
-Control remains in window: exportOpen
 Button fits: Create DWG
 Control remains in window: exportCreate
+Button fits: Open
+Control remains in window: exportOpen
+Button fits: Cancel
+Control remains in window: exportCancel
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 Two drawings import the same LAS but editing B cannot change A's stored library or assignment.
@@ -651,6 +651,45 @@ LIN import has a localized tooltip delayed by 500 ms: tr
 LAS import has a localized tooltip delayed by 500 ms: tr
 LIN import has a localized tooltip delayed by 500 ms: en
 LAS import has a localized tooltip delayed by 500 ms: en
+Export footer stays completely inside the client area at minimum size: tr font 0,8
+All export buttons have equal widths and fit their captions: tr 0,8
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: tr font 1
+All export buttons have equal widths and fit their captions: tr 1
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: tr font 1,25
+All export buttons have equal widths and fit their captions: tr 1,25
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: tr font 1,5
+All export buttons have equal widths and fit their captions: tr 1,5
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: tr font 2
+All export buttons have equal widths and fit their captions: tr 2
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: en font 0,8
+All export buttons have equal widths and fit their captions: en 0,8
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: en font 1
+All export buttons have equal widths and fit their captions: en 1
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: en font 1,25
+All export buttons have equal widths and fit their captions: en 1,25
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: en font 1,5
+All export buttons have equal widths and fit their captions: en 1,5
+Upper export fields can scroll without covering the reserved footer.
+Export footer stays completely inside the client area at minimum size: en font 2
+All export buttons have equal widths and fit their captions: en 2
+Upper export fields can scroll without covering the reserved footer.
+AutoCAD worker runs in another STA thread and UI timers/notifications keep running on the UI thread.
+A reporting error waits for worker completion and is propagated without abandoning the worker.
+Export starts with zero elapsed time and zero progress.
+Export uses marquee when totals are unknown, counted progress for known work, a live elapsed clock and locked actions.
+Successful export finishes the bar and enables Open.
+Export clock stops when creation ends.
+Scale origin stays zero.
+Scale origin stays zero.
+Counted scaling reports exact visited layout-object totals and excludes block definitions.
 First use defaults to English when there is no saved preference.
 An explicit Turkish preference survives reload.
 An explicit English preference survives reload.

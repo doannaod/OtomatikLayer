@@ -1,10 +1,10 @@
-﻿# Otomatik Layer 1.6.2 — Inventor 2027
+﻿# Otomatik Layer 1.6.3 — Inventor 2027
 
 ## Kurulum
 
 1. Çiziminizi normal şekilde kaydedip Inventor'u kapatın.
 2. ZIP dosyasının tamamını bir klasöre çıkarın; Kur.cmd çalıştırın. Yönetici olarak açmanız gerekmez.
-3. Inventor 2027'de teknik resminizi açıp Otomatik Layer → Layer Ata komutunu kullanın. Başlık v1.6.2 olmalıdır.
+3. Inventor 2027'de teknik resminizi açıp Otomatik Layer → Layer Ata komutunu kullanın. Başlık v1.6.3 olmalıdır.
 4. Sekme görünmüyorsa Tools → Add-Ins altında Otomatik Layer'ın Loaded ve Load Automatically durumunu kontrol edin.
 
 Kurulum eski eklenti dosyalarını yedekler. Çiziminizin kayıtlı layer planını ve çizime ait layer listesini silmez. Kaldırma için Inventor kapalıyken Kaldir.cmd kullanılır.
@@ -77,13 +77,13 @@ Gönder penceresinde çıktı dosyası, DWG biçimi (2018/2013/2010/2007/2004) v
 
 Ölçek 1, Inventor'un normal DWG çevirici çıktısını değiştirmez. 0,001 çıktı geometrisini 1000 kat küçültür; 1000 ise 1000 kat büyütür. Antet dahil layout geometrisi ve blok yerleşimleri sıfır noktası çevresinde ölçeklenir. Blok tanımları ayrıca ölçeklenmez; çift ölçekleme yapılmaz. Paper-space viewport nesneleri ölçekleme dışında tutulur. Layer çizgi kalınlıkları ölçek katsayısıyla çarpılmaz. Birim dönüştürme yapılmaz; yalnız geometrik katsayı uygulanır. Ölçülendirmeler native AutoCAD ScaleEntity davranışıyla taşınır.
 
-Inventor DWG çeviricisinden alınan dosya ayrı bir AutoCAD oturumunda açılır. ACI renk numaraları ve seçili RGB/kalınlıklar bu çıktıda korunacak şekilde yazılır. Mevcut AutoCAD oturumunuzdaki kullanıcı çizimlerine işlem yapılmaz. Sonuç seçilen DWG biçiminde kaydedilir. DWG Oluştur sırasında son işlem AutoCAD otomasyonuyla arka planda yapılır; kullanıcıya ait oturum kullanılmaz. Görüntülemek için ayrı Aç düğmesine basılır. Kurulu, lisansı kullanılabilir ve COM kaydı çalışan AutoCAD gerekir.
+Inventor DWG çeviricisinden alınan dosya ayrı bir AutoCAD oturumunda açılır. ACI renk numaraları ve seçili RGB/kalınlıklar bu çıktıda korunacak şekilde yazılır. Mevcut AutoCAD oturumunuzdaki kullanıcı çizimlerine işlem yapılmaz. Sonuç seçilen DWG biçiminde kaydedilir. DWG Oluştur sırasında son işlem bağımsız bir STA iş parçacığındaki AutoCAD otomasyonuyla arka planda yapılır; kullanıcıya ait oturum kullanılmaz. Inventor API çağrıları Inventor arayüz iş parçacığında tutulur. Görüntülemek için ayrı Aç düğmesine basılır. Kurulu, lisansı kullanılabilir ve COM kaydı çalışan AutoCAD gerekir.
 
 Birden fazla sayfa nedeniyle birden fazla DWG oluşursa hepsi işlenir; hedef adının yanına _01, _02 vb. eklenir. Bu isimler zaten varsa başka bir çıktı adı seçmeniz istenir. Bir sayfa işlemi hata verirse kalan sayfalar başarılı gibi gösterilmez. Ara dosyaların yeri hata raporunda bulunur. Kaynak çizimin üzerine yazılması engellenir.
 
 ## Kontrol durumu
 
-Inventor 2027 API'sine karşı .NET 10 x64 derleme başarılı. 428 mevcut alan/manifest kontrolü ve 902 dahili arayüz/özellik kontrolü geçti. Gerçek LAS dosyası üzerinde okuma ve LIN eşleştirmesi yapıldı. TR/EN, büyük yazı, minimum pencere, kayıt geri yükleme, çizime ait layer listesi, iki çizimin bağımsızlığı, onaylı sıfırlama, kayıt hatasında koruma, eski çizim planıyla uyumluluk, export düğmesi kilidi ve ölçekleme mantığı kontrol edildi.
+Inventor 2027 API'sine karşı .NET 10 x64 derleme başarılı. 428 mevcut alan/manifest kontrolü ve 941 dahili arayüz/özellik kontrolü geçti. Gerçek LAS dosyası üzerinde okuma ve LIN eşleştirmesi yapıldı. TR/EN, büyük yazı, minimum pencere, kayıt geri yükleme, çizime ait layer listesi, iki çizimin bağımsızlığı, onaylı sıfırlama, kayıt hatasında koruma, eski çizim planıyla uyumluluk, export düğmesi kilidi ve ölçekleme mantığı kontrol edildi.
 
 Native Inventor atama, yeni lineweight/custom LIN yazımı ve Inventor → AutoCAD DWG son işlemi bu sürümde gerçek çizim üzerinde henüz canlı doğrulanmadı. Ölçekleme testleri AutoCAD benzeri kontrollü nesnelerle yapıldı; gerçek DWG sonucu veya native performans ölçümü değildir. Paket ekranlarının ana BOM verileri örnektir; layer kütüphanesi ekranı verilen LAS'tan okunan isimleri içerir.
 
@@ -108,3 +108,18 @@ Pencere boyutu, yeri, büyütülmüş/normal durumu ve BOM sütun genişlik/sır
 Önceki sürümler uygulanmış/uygulanmamış bilgisini kaydetmiyordu. Eski kayıtta bu bilgi yoksa mevcut plan otomatik yeniden çalıştırılmaz. Henüz uygulanmamış eski bir planı yazdırmak için aileyi seçip hedef layer ile tekrar Layer'a Ekle kullanın; Uygula açılır.
 
 Bu sürümdeki ek kontroller; yeniden uygulama engeli, bekleyen planın geri gelmesi, bağımsız Oluştur/Aç/İptal, iptal/kayıt/oluşturma hataları, dil varsayılanı, pencere ve sütun düzeni, monitör/DPI uyarlaması, okuma kilidi/uyarısı/kapsamı, girinti, geniş önizleme, eşit alanlar, 15 API çizgi tipi ve 500 ms açıklamaları kapsar. Native Inventor/AutoCAD işlemlerinin canlı sonucu bu oturumda doğrulanmadı.
+
+
+## 1.6.3 — DWG penceresi ve ilerleme
+
+DWG penceresi baştan düzenlendi. Alanlar üstte kaydırılabilir bir bölümde, ilerleme ve süre ayrı bir bölümde, üç eşit düğme ise altta kendilerine ayrılmış satırdadır. Yazı/DPI büyüdüğünde veya ekran daraldığında alanların kayması düğmeleri pencere dışına itmez. Pencere yeniden boyutlandırılabilir; ilk açılışta ekranın çalışma alanına sığdırılır. İki açıklama satırı korunur.
+
+DWG Oluştur başlatılınca işlem aşaması, ilerleme çubuğu ve Süre / Elapsed görünür. Zaman gerçek Stopwatch süresidir; dakika:saniye, bir saati aşınca saat:dakika:saniye gösterilir. Başarı/hata sonunda saat durur. Aç işlemi de kendi süresini sayar. Hata mesajını okumak için beklenen süre işlem süresine eklenmez.
+
+Inventor çevirisi, AutoCAD başlatma, çizim açma, Regen/SaveAs ve kapanış gibi toplamı ölçülemeyen aşamalarda hareketli çubuk kullanılır. Ölçekleme sırasında layout nesne sayısı, layer yazımında işlenen layer sayısı ve çıktı dosyası aşamasında dosya sayısı bilindiği için o aşamanın tamamlanan/toplam değeri gösterilir. Bu çubuk tüm işin tahmini yüzdesi değildir; yanındaki aşama ve sayaç geçerli iş bölümünü belirtir. Başarılı oluşturma sonunda çubuk tamamlanır ve Aç etkinleşir. Hata durumunda başarılmış gibi yüzde 100 gösterilmez.
+
+AutoCAD nesneleri yalnız onları oluşturan ayrı STA iş parçacığında kullanılır. İş parçacığı bildirimleri kuyruğa alınarak arayüz iş parçacığında gösterilir. AutoCAD'in uzun açma/ölçekleme/kaydetme çağrıları sürerken arayüz mesajları işlenir; pencere ve saat çalışmaya devam eder. Inventor çeviricisi ayrı iş parçacığına taşınmadı: tek bir uzun Inventor SaveCopyAs çağrısında mesaj akışı Inventor'un kendi davranışına bağlıdır; dönüşte gösterilen süre yine gerçek toplam süredir. Bu aşamada uydurma yüzde gösterilmez.
+
+İşlem sırasında giriş alanları ve Oluştur/Aç/İptal kilitlenir; ilerleme alanı okunabilir kalır. Çarpıdan kapatma da işlem bitene kadar engellenir. Aynı belgeyi tekrar başlatma veya devam eden COM çağrısını güvenli olmayan bir noktada kesme yapılmaz.
+
+TR/EN ve 0,8 / 1 / 1,25 / 1,5 / 2 yazı büyüklüğü senaryolarında alt düğmelerin tam sınırları, eşitlikleri, üst kaydırma alanı ve minimum pencere düzeni kontrol edildi. Gerçek bekleyen STA iş parçacığıyla arayüz zamanlayıcısının çalışması, bildirimin arayüz iş parçacığına dönmesi, kayıtlı sayım ve hata aktarımı kontrol edildi. Yerel Inventor/AutoCAD çağrılarının bu sürümde gerçek dosya sonucu henüz canlı doğrulanmadı. Görsellerdeki işlem çıktısı kontrollü test verisidir.
