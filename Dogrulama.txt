@@ -1,4 +1,4 @@
-﻿Otomatik Layer 1.5.1 — Dahili dogrulama
+﻿Otomatik Layer 1.5.2 — Dahili dogrulama
 .NET: .NET 10.0.11
 Kontrol sayisi: 428
 Sonuc: BASARILI
@@ -423,11 +423,11 @@ Bir layeri paylasan ailelerin ozellikleri ortaktir.
 Tek kalem siniri kaldirilinca gorunmeyen aile atamasi temizlenir.
 Sinir degisiminde disaridaki flans atamasi korunur.
 Sifirla butun isim gecmisini ve atamalari unutur.
-Isim kurali: ISO 4200 76.1x2.9 - 150:12
 Isim kurali: ASME B16.9 Reducing Tee DN100 x DN80
+Isim kurali: ISO 4200 76.1x2.9 - 150:12
 Isim kurali: Flans iPart-11:32
-Isim kurali: ISO 5251 Concentric reducers DN250 x DN150 4
 Isim kurali: vpe_3448-02_dn100_
+Isim kurali: ISO 5251 Concentric reducers DN250 x DN150 4
 Isim kurali: ISO 5251 Reducing Tee DN150 x DN80 4,5:8
 Gecersiz AutoCAD layer karakterleri reddedilir.
 Manifest ClassId ile derlenmis sinif GUID ayni.

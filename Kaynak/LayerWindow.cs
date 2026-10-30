@@ -29,7 +29,8 @@ namespace OtomatikLayer {
   TextBox search;
   Label status,fileName,summary,selectedName,elapsed,previewPlaceholder;
   Button apply,auto,cancel,settings,finish;
-  bool completed;
+  bool completed,storeLoaded,storeReadFailed;
+  DrawingPlanSnapshot savedView;
   PictureBox preview;
   TableLayoutPanel progressPanel;
   Label progressDetails,progressAge,progressLog;
@@ -94,7 +95,7 @@ namespace OtomatikLayer {
    fields.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));for(int i=0;i<5;i++)fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
    selectedName=new Label{Name="selectedName",AutoSize=true,UseMnemonic=false,Margin=new Padding(3,2,3,9)};fields.Controls.Add(selectedName,0,0);fields.SetColumnSpan(selectedName,2);
    fields.Layout+=(s,e)=>selectedName.MaximumSize=new Size(Math.Max(150,fields.ClientSize.Width-6),0);
-   fields.Controls.Add(LabelFor("target"),0,1);target=new ComboBox{Name="target",Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDown,AutoCompleteMode=AutoCompleteMode.SuggestAppend,AutoCompleteSource=AutoCompleteSource.ListItems,Margin=new Padding(9,3,3,5)};
+   fields.Controls.Add(LabelFor("target"),0,1);target=new ComboBox{Name="target",Width=450,Anchor=AnchorStyles.Left,DropDownStyle=ComboBoxStyle.DropDown,AutoCompleteMode=AutoCompleteMode.SuggestAppend,AutoCompleteSource=AutoCompleteSource.ListItems,Margin=new Padding(9,3,3,5)};
    target.SelectionChangeCommitted+=(s,e)=>LoadStyle();target.TextChanged+=(s,e)=>{if(!updating&&!busy)LoadStyle();};fields.Controls.Add(target,1,1);
    fields.Controls.Add(LabelFor("properties"),0,2);var style=Flow();style.WrapContents=false;style.Margin=new Padding(6,0,0,0);
    colors=new ComboBox{Name="colors",Width=170,DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,IntegralHeight=false,MaxDropDownItems=10};colors.DrawItem+=DrawColor;
@@ -120,7 +121,7 @@ namespace OtomatikLayer {
    scope=new ComboBox{Name="scope",Width=155,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(4,5,8,3)};scope.SelectedIndexChanged+=ScopeChanged;footer.Controls.Add(scope,1,2);
    apply=Btn("apply",ApplyPlan);apply.Enabled=false;footer.Controls.Add(apply,2,2);finish=Btn("finish",(s,e)=>{if(!busy&&completed){DialogResult=DialogResult.OK;Close();}});finish.Enabled=false;footer.Controls.Add(finish,3,2);cancel=Btn("cancel",(s,e)=>{if(!busy){DialogResult=DialogResult.Cancel;Close();}});footer.Controls.Add(cancel,4,2);CancelButton=cancel;root.Controls.Add(footer,0,4);
    interactive.Add(scope);interactive.Add(apply);interactive.Add(finish);interactive.Add(cancel);
-   clock.Tick+=(s,e)=>UpdateElapsed();FormClosing+=(s,e)=>{if(busy||scanning){e.Cancel=true;DialogResult=DialogResult.None;}};
+   clock.Tick+=(s,e)=>UpdateElapsed();FormClosing+=(s,e)=>{if(busy||scanning){e.Cancel=true;DialogResult=DialogResult.None;return;}try{SavePlan();}catch(Exception ex){e.Cancel=true;DialogResult=DialogResult.None;Error(ex);}};
    I18n.LanguageChanged+=ApplyLanguage;ApplyLanguage();
   }
   static FlowLayoutPanel Flow()=>new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=true,Margin=Padding.Empty};
@@ -160,7 +161,7 @@ namespace OtomatikLayer {
   }
   void ApplyPlan(object sender,EventArgs e) {
    if(busy||scanning)return;if(Data==null||Plan.Assignments.Count==0){SetStatus("noAssignments");return;}
-   ClearProgress();SetBusy(true);watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();
+   try{SavePlan();}catch(Exception ex){Error(ex);return;}ClearProgress();SetBusy(true);watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();
    try {
     PumpProgress();var execution=planning.Execution(Data);var result=engine.Apply(execution,planning.ExecutionPlan(execution),ReceiveProgress);completed=true;watch.Stop();clock.Stop();UpdateElapsed();SetStatus("done");
     string message=I18n.T("result",result.Members,result.Segments)+(result.Unseen>0?"\n"+I18n.T("unseen",result.Unseen):"")+"\n\n"+I18n.T("saveDrawing")+"\n\n"+elapsed.Text+"\n\n"+I18n.T("report")+": "+result.Report;
@@ -185,7 +186,7 @@ namespace OtomatikLayer {
   void ExpandAll(bool expanded){if(busy||scanning||Data?.Bom==null)return;foreach(var e in Data.Bom.All)e.Expanded=e.IsRoot||expanded;RefreshList();}
   void Scan(object sender,EventArgs e){
    if(busy||scanning)return;scanning=true;UseWaitCursor=true;SetStatus("scanning");status.Refresh();
-   try{var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;ClearProgress();Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();DefaultFilter();RefreshList();auto.Enabled=apply.Enabled=true;SetStatus("bomReady");
+   try{var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;ClearProgress();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();RestoreTree();UpdateGroups();DefaultFilter();RefreshList();auto.Enabled=apply.Enabled=true;RestoreDraft();SavePlan();SetStatus("bomReady");
     if(Data.Notes.Count>0){string report=LocalStore.Log(string.Join(Environment.NewLine,Data.Notes));Dialogs.Show(this,I18n.T("scanNotes"),string.Join("\n",Data.Notes.Take(8))+"\n\n"+I18n.T("report")+": "+report);}
    }catch(Exception ex){Error(ex);}finally{UseWaitCursor=false;scanning=false;}
   }
@@ -221,18 +222,32 @@ namespace OtomatikLayer {
   BomEntry[] Targets(){var picked=Picked();return picked.Length>0?picked:Selected?.Assignable==true?new[]{Selected}:Array.Empty<BomEntry>();}
   void ClearSelections(object sender,EventArgs e){if(busy||scanning)return;checkedFamilies.Clear();updating=true;try{foreach(DataGridViewRow row in grid.Rows)row.Cells["Pick"].Value=false;}finally{updating=false;}SelectionChanged(false);SetStatus("checksCleared");}
   void LoadStyle(){if(Plan.Styles.TryGetValue(target.Text.Trim(),out var s)){colors.SelectedIndex=s.ColorIndex;lines.SelectedItem=s.Line;}}
-  void Assign(object sender,EventArgs e){if(busy||scanning||Data?.Bom==null)return;try{grid.EndEdit();int count=planning.Assign(Targets(),target.Text,colors.SelectedIndex,lines.Text);checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("batchPlanned",count);}catch(Exception ex){Error(ex);}}
-  void Remove(object sender,EventArgs e){if(busy||scanning||Data?.Bom==null)return;try{grid.EndEdit();int count=planning.Remove(Targets());checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("batchRemoved",count);}catch(Exception ex){Error(ex);}}
-  void AutoAssign(object sender,EventArgs e){if(busy||scanning||Data?.Bom==null)return;int count=planning.AutoAssign(Data,Data.Bom,Picked());checkedFamilies.Clear();UpdateGroups();RefreshList();SetStatus("autoDone",count);}
-  void ResetPlan(object sender,EventArgs e){if(busy||scanning)return;ClearProgress();Plan.Reset();checkedFamilies.Clear();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();DefaultFilter();RefreshList();SetStatus("resetDone");}
-  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;Data=null;ClearProgress();Plan.Reset();checkedFamilies.Clear();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();auto.Enabled=apply.Enabled=false;SetStatus("scopeChanged");}
+  void Assign(object sender,EventArgs e){if(busy||scanning||Data?.Bom==null)return;try{grid.EndEdit();int count=planning.Assign(Targets(),target.Text,colors.SelectedIndex,lines.Text);checkedFamilies.Clear();UpdateGroups();RefreshList();SavePlan();SetStatus("batchPlanned",count);}catch(Exception ex){Error(ex);}}
+  void Remove(object sender,EventArgs e){if(busy||scanning||Data?.Bom==null)return;try{grid.EndEdit();int count=planning.Remove(Targets());checkedFamilies.Clear();UpdateGroups();RefreshList();SavePlan();SetStatus("batchRemoved",count);}catch(Exception ex){Error(ex);}}
+  void AutoAssign(object sender,EventArgs e){if(busy||scanning||Data?.Bom==null)return;int count=planning.AutoAssign(Data,Data.Bom,Picked());checkedFamilies.Clear();UpdateGroups();RefreshList();try{SavePlan();}catch(Exception ex){Error(ex);}SetStatus("autoDone",count);}
+  void ResetPlan(object sender,EventArgs e){if(busy||scanning)return;ClearProgress();storeReadFailed=false;savedView=null;Plan.Reset();checkedFamilies.Clear();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();DefaultFilter();RefreshList();try{SavePlan();}catch(Exception ex){Error(ex);}SetStatus("resetDone");}
+  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;savedView=Snapshot();Data=null;ClearProgress();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();auto.Enabled=apply.Enabled=false;try{SavePlan();}catch(Exception ex){Error(ex);}SetStatus("scopeChanged");}
   void Reveal(object sender,EventArgs e){if(busy||scanning)return;var entry=Selected;if(entry==null)return;var occurrence=entry.Members.FirstOrDefault()?.Occurrence;if(occurrence==null){SetStatus("noBrowserNode");return;}foreach(Inv.BrowserPane pane in document.BrowserPanes){try{pane.GetBrowserNodeFromObject(occurrence).EnsureVisible();SetStatus("browserFound");return;}catch{}}SetStatus("browserMissing",entry.PartNumber);}
 
+  DrawingPlanSnapshot Snapshot(){
+   return new DrawingPlanSnapshot{Assignments=new Dictionary<string,string>(Plan.Assignments),Styles=Plan.Styles.Values.Select(s=>new SavedLayer{Name=s.Name,Color=s.ColorIndex,Line=s.Line}).ToList(),Checked=checkedFamilies.ToList(),Expanded=Data?.Bom==null?savedView?.Expanded??new List<string>():Data.Bom.All.Where(e=>e.Expanded).Select(e=>e.Id).ToList(),HasTree=Data?.Bom!=null||savedView?.HasTree==true,Scope=Math.Max(0,scope.SelectedIndex),Draft=target.Text,Color=Math.Max(0,colors.SelectedIndex),Line=lines.Text};
+  }
+  void SavePlan(){if(!storeLoaded||storeReadFailed)return;var snapshot=Snapshot();DrawingPlanStore.Save(app,document,snapshot);savedView=snapshot;}
+  void LoadPlan(){if(storeLoaded)return;storeLoaded=true;try{
+   savedView=DrawingPlanStore.Load(document);if(savedView==null)return;
+   foreach(var s in savedView.Styles)Plan.Styles[s.Name]=new LayerSpec{Name=s.Name,ColorIndex=s.Color,Line=s.Line};
+   foreach(var p in savedView.Assignments)Plan.Assignments[p.Key]=p.Value;
+   foreach(var id in savedView.Checked)checkedFamilies.Add(id);
+   updating=true;try{scope.SelectedIndex=savedView.Scope;}finally{updating=false;}
+   UpdateGroups();RestoreDraft();
+  }catch(Exception ex){storeReadFailed=true;Error(new InvalidOperationException(I18n.S("Çizimdeki layer planı okunamadı. Kayıt değiştirilmedi. Sıfırla ile temizleyebilirsiniz.\n","Could not read the drawing layer plan. The stored data was not changed. Reset can clear it.\n"),ex));}}
+  void RestoreTree(){if(savedView?.HasTree!=true||Data?.Bom==null)return;var expanded=new HashSet<string>(savedView.Expanded,StringComparer.OrdinalIgnoreCase);foreach(var entry in Data.Bom.All)entry.Expanded=entry.IsRoot||expanded.Contains(entry.Id);}
+  void RestoreDraft(){if(savedView==null)return;updating=true;try{target.Text=savedView.Draft;colors.SelectedIndex=savedView.Color;lines.SelectedItem=savedView.Line;}finally{updating=false;}}
   void Settings(object sender,EventArgs e){if(busy||scanning)return;using(var dialog=new SettingsWindow()){if(dialog.ShowDialog(this)!=DialogResult.OK)return;try{I18n.SetLanguage(dialog.SelectedLanguage);}catch(Exception ex){Dialogs.Show(this,I18n.T("settings"),I18n.T("settingsSaveFailed",ex.Message),true);}}}
   void Error(Exception ex){string text=ex.Message;try{text+="\n\n"+I18n.T("report")+": "+LocalStore.Log(ex.ToString());}catch{}Dialogs.Show(this,I18n.T("brand"),text,true);}
   static Bitmap GearIcon(){var image=new Bitmap(24,24);using(var g=Graphics.FromImage(image)){g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;var pts=new PointF[32];for(int i=0;i<pts.Length;i++){double a=i*Math.PI/16;float r=(i%4==0||i%4==3)?10:8;pts[i]=new PointF(12+(float)Math.Cos(a)*r,12+(float)Math.Sin(a)*r);}using(var b=new SolidBrush(SystemColors.ControlText))g.FillPolygon(b,pts);using(var b=new SolidBrush(SystemColors.Control))g.FillEllipse(b,8,8,8,8);}return image;}
   protected override void OnFontChanged(EventArgs e){base.OnFontChanged(e);if(colors!=null&&scope!=null&&apply!=null)ApplyLanguage();}
-  protected override void OnShown(EventArgs e){base.OnShown(e);if(app==null)return;var area=Screen.FromHandle(new IntPtr(app.MainFrameHWND)).WorkingArea;MinimumSize=new Size(Math.Min(MinimumSize.Width,area.Width-12),Math.Min(MinimumSize.Height,area.Height-12));Size=new Size(Math.Min(Width,area.Width-12),Math.Min(Height,area.Height-12));Location=new Point(Math.Max(area.Left,Math.Min(Left,area.Right-Width)),Math.Max(area.Top,Math.Min(Top,area.Bottom-Height)));}
+  protected override void OnShown(EventArgs e){base.OnShown(e);LoadPlan();if(savedView?.HasTree==true&&!storeReadFailed)Scan(this,EventArgs.Empty);if(app==null)return;var area=Screen.FromHandle(new IntPtr(app.MainFrameHWND)).WorkingArea;MinimumSize=new Size(Math.Min(MinimumSize.Width,area.Width-12),Math.Min(MinimumSize.Height,area.Height-12));Size=new Size(Math.Min(Width,area.Width-12),Math.Min(Height,area.Height-12));Location=new Point(Math.Max(area.Left,Math.Min(Left,area.Right-Width)),Math.Max(area.Top,Math.Min(Top,area.Bottom-Height)));}
   protected override void Dispose(bool disposing){if(disposing){I18n.LanguageChanged-=ApplyLanguage;clock.Dispose();tips.Dispose();if(preview!=null)preview.Image=null;thumbnails.Dispose();gear?.Dispose();}base.Dispose(disposing);}
   sealed class FilterItem {public string Id,Caption;public FilterItem(string id,string caption){Id=id;Caption=caption;}public override string ToString()=>Caption;}
  }

@@ -1,9 +1,11 @@
-Otomatik Layer 1.5.1 — Inventor 2027
+﻿Otomatik Layer 1.5.2 — Inventor 2027
 30 Ekim 2026
 
-BETONARME layer hazırlığında görülen durdurucu özellik karşılaştırması kaldırıldı.
-Kütüphane kaynağındaki layer, yazmadan önce yerel stile dönüştürülür.
-Renk ve çizgi tipi setter çağrıları korunur; gerçek API hataları geri alma ile sonuçlanır.
-Çizgi atama motoru ve BOM arayüzü 1.5.0 ile aynıdır.
-Çizim otomatik kaydedilmez. Bitir yalnız eklenti penceresini kapatır.
-Bu yamanın gerçek modelde çalışması henüz doğrulanmadı.
+Çizimin AttributeSets verisinde kalıcı layer planı.
+Pencere kapat/aç işleminde atamalar, isimler, renk/çizgi tipi ve seçimler geri gelir.
+Yeniden BOM okuma ve kapsam değişikliği planı silmez.
+Sıfırla kalıcı planı ve isim geçmişini de temizler.
+Hedef Layer kutusu 450 tasarım pikseline kısaltıldı.
+Çizim otomatik diske kaydedilmez; normal Kaydet işlemi gereklidir.
+1.5.1 layer düzeltmesi ve çizgi atama motoru korunmuştur.
+Dahili kontroller başarılı; gerçek Inventor dosyasında kalıcı kayıt henüz canlı doğrulanmadı.

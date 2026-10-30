@@ -1,4 +1,4 @@
-﻿# Otomatik Layer 1.5.1 — Inventor 2027
+﻿# Otomatik Layer 1.5.2 — Inventor 2027
 
 ## Bu sürüm
 
@@ -15,7 +15,7 @@ Bu, Inventor'un BOM penceresine düğme ekleyen veya onu doğrudan gömen bir ek
 1. Çiziminizi kaydedip Inventor'u kapatın. Çalışan atama işlemini kurulum için kesmeyin.
 2. ZIP'in tamamını klasöre çıkarın ve **Kur.cmd** çalıştırın. Yönetici olarak açmanız gerekmez.
 3. Inventor 2027'de IDW/DWG teknik resmi açın.
-4. **Otomatik Layer → Layer Ata** düğmesini kullanın. Pencere başlığında **v1.5.1** görünmelidir.
+4. **Otomatik Layer → Layer Ata** düğmesini kullanın. Pencere başlığında **v1.5.2** görünmelidir.
 
 İngilizce seçiliyse sekme Automatic Layer, komut Assign Layers olarak görünür. Sekme yoksa Tools → Add-Ins altında Otomatik Layer için Loaded ve Load Automatically durumunu kontrol edin.
 
@@ -60,7 +60,7 @@ Bir üst montajı yeni atamak, onun altındaki önceki aile kurallarından önce
 - **Seçilenleri Temizle** kutuları boşaltır; layer planını kaldırmaz.
 - **Atamayı Kaldır** seçili satırların aile/montaj kurallarını plandan kaldırır. Daha önce çizime yazılmış layer'ları geri taşımaz.
 - **Sıfırla**, layer planını, isim geçmişini ve seçim kutularını temizler; Atanmayanlar görünümüne döner. Çizimdeki layer'ları değiştirmez.
-- Yeniden BOM okuma veya sayfa kapsamı değişikliği planı temizler. Başlangıçta mevcut çizim layer'ları veya eski isimler yüklenmez. Eski sürümün Tek Kalem Montajlar tercihleri dosyada korunur ama bu yeni planı otomatik doldurmaz.
+- Yeniden BOM okuma veya sayfa kapsamı değişikliği planı temizlemez. Plan yalnız Sıfırla ile tümüyle temizlenir; Atamayı Kaldır yalnız seçilen aileyi kaldırır. Yeni bir çizimde plan boş başlar; bu eklentiyle saklanmış plan varsa yeniden yüklenir.
 
 ## Miktarlar ve resimler
 
@@ -72,7 +72,7 @@ Sanal veya aktif çizim kaynağında karşılığı bulunmayan BOM satırları T
 
 ## Korunan işlevler ve sınırlar
 
-Türkçe/English seçimi dişli düğmesindedir. Dosya ve BOM verileri çevrilmez; uygulama yazıları çevrilir. Dil tercihi saklanır; layer atama planı ve isim geçmişi pencere kapanınca hatırlanmaz.
+Türkçe/English seçimi dişli düğmesindedir. Dosya ve BOM verileri çevrilmez; uygulama yazıları çevrilir. Dil tercihi saklanır. Layer atama planı ve isim geçmişi açık çizimin kendi AttributeSets kaydında saklanır ve pencere yeniden açıldığında yüklenir.
 
 Renkler, çizgi tipi, ortak layer özellikleri, Ağaçta Bul, ilerleme dosyası, süre, hata halinde transaction geri alma ve Bitir davranışı korunmuştur. İşlem sırasında bütün düğmeler kilitlenir. Tek bir uzun Inventor API çağrısında pencere yenilemesi gecikebilir; son ulaşılan aşama ilerleme kaydında bulunur.
 
@@ -87,6 +87,18 @@ Renkler, çizgi tipi, ortak layer özellikleri, Ağaçta Bul, ilerleme dosyası,
 %LOCALAPPDATA%\OtomatikLayer\Ayarlar.json
 ```
 
-Bu paket Inventor 2027 API'sine karşı derlendi. BOM satırı/yerleşim eşleştirmesi, aile/üst montaj önceliği, filtreler, miktar metinleri, büyük liste, çoklu seçim, dil ve işlem durumları dahili kontrollerden geçti. Kontrollü 5.094 satırlık veri kullanıldı; bu gerçek Inventor performans ölçümü değildir. **1.5.1'ın gerçek modelde BOM okuma ve atama işlemi henüz canlı doğrulanmadı.** Paket ekranları Örnek Veriler olarak işaretlenmiş kontrollü arayüz görüntüleridir.
+Bu paket Inventor 2027 API'sine karşı derlendi. BOM satırı/yerleşim eşleştirmesi, aile/üst montaj önceliği, filtreler, miktar metinleri, büyük liste, çoklu seçim, dil ve işlem durumları dahili kontrollerden geçti. Kontrollü 5.094 satırlık veri kullanıldı; bu gerçek Inventor performans ölçümü değildir. **1.5.2'ın gerçek modelde BOM okuma ve atama işlemi henüz canlı doğrulanmadı.** Paket ekranları Örnek Veriler olarak işaretlenmiş kontrollü arayüz görüntüleridir.
 
 Kaynak kodu Kaynak klasöründedir. Inventor'un kendi BOM penceresine gömme veya model özelliklerini düzenleme yapılmamıştır.
+
+## 1.5.2 — Çizime bağlı kalıcı plan
+
+Layer atamaları, renk/çizgi tipi ayarları, layer isim listesi, seçim kutuları, açılmış montaj dalları, son hedef kutusu ve sayfa kapsamı çizimin içinde tutulur. Pencere kapanırken son durum yazılır; atama, kaldırma, otomatik atama ve Sıfırla sonrasında da kayıt güncellenir. Çizime atamayı uygulamamış olsanız bile hazırladığınız plan korunur. Pencere tekrar açıldığında kayıtlı plan ve BOM otomatik yüklenir.
+
+**Çizim dosyasını normal şekilde kaydedin.** Bu kayıt çizimi değiştirilmiş duruma getirir; eklenti dosyayı kendiliğinden diske kaydetmez. Çizimi kaydetmeden kapatıp değişiklikleri atarsanız plan da diske kaydedilmez. Başka çizimlere bu çizimin planı taşınmaz; Farklı Kaydet ile oluşturulan kopya kayıtlı planı da içerir.
+
+Sıfırla kayıtlı planı ve isim geçmişini de boşaltır. Seçilenleri Temizle yalnız kutucukları temizler; layer atamalarını silmez. Eski 1.5.1 pencerelerinde kaybolmuş bellekteki planlar bu güncellemeyle geriye dönük kurtarılamaz.
+
+Hedef Layer giriş kutusu kompakt genişliktedir; açılır liste oku girişin hemen yanındadır.
+
+Dahili arayüz testinde kapat/aç, otomatik BOM yükleme, renk/çizgi tipi, isim geçmişi, taslak metin, kutucuklar, tekrar tarama, kapsam değişimi ve Sıfırla sonrası yeniden açma kontrol edildi. Bu kontrollerde çizim AttributeSets çağrıları kontrollü saklama ile temsil edilmiştir. Yerel Inventor API imzalarına karşı derlenmiştir; gerçek çizimi kaydedip yeniden açmada henüz canlı doğrulanmadı.

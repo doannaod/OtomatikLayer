@@ -1,5 +1,5 @@
-1.5.0 -> 1.5.1
-Yalnız GetLayer içinde: kLibraryStyleLocation durumunda ConvertToLocal kullanılır.
-Renk/çizgi tipi geri-okuma karşılaştırması ve buna bağlı InvalidOperationException kaldırıldı.
-InventorEngine.Apply ve BOM planlama davranışı değişmedi.
-Önceki kontrol raporları 1.5.0 tabanına aittir. Bu yamanın derleme kontrolü ayrıca yapılmıştır.
+﻿1.5.1 -> 1.5.2
+Yeni DrawingPlanStore.cs: doğrulanan JSON veri modeli; çizime ait AttributeSet içinde transaction ile saklama. Dosya Save çağrısı yoktur.
+LayerWindow.cs: saklama/yükleme, yeniden taramada plan koruma, kalıcı Sıfırla ve dar Hedef Layer kutusu.
+InventorEngine.cs, BomReader.cs, BomModel.cs, LayerBatchQueue.cs değişmedi.
+558 dahili arayüz/plan kontrolü; saklama için native çağrı kontrollü depo ile temsil edildi. Canlı dosya sonucu değildir.

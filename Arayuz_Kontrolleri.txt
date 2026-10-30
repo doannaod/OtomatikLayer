@@ -1,7 +1,4 @@
-﻿Otomatik Layer 1.5.0 — Dahili kontroller
-Sonuç: BAŞARILI
-Yerleşim bağlama ve plan kodu gerçek; native Inventor okuma/yazma çağrıları bu kontrollerde gerçek modelde yürütülmedi. Küçük resimler kontrollü görsellerdir. Canlı performans veya gerçek model sonucu değildir.
-
+Otomatik Layer 1.5.2 — 558 dahili kontrol başarılı. Native saklama/atama bu kontrollerde temsil edilmiştir; gerçek model sonucu değildir.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 BOM rows and geometric occurrence counts remain separate.
 BOM quantities keep their units and grouped instance count; 7000 mm is not 7000 occurrences.
@@ -294,6 +291,22 @@ Control remains in window: finish
 Button fits: İptal
 Control remains in window: cancel
 One native parent BOM row spanning two assembly instances maps its child row to both local occurrence paths.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Closing stores the plan without applying or saving the drawing file.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reopening automatically reads BOM and restores the same drawing assignment.
+Color and line type survive JSON roundtrip and reopen.
+Layer name history and unfinished target text survive reopen.
+Target dropdown is compact with its arrow next to the input.
+Checkbox selection survives close and reopen.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reading BOM again does not reset the plan.
+Scope change does not delete plan assignments.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reset clears persisted assignments and layer history immediately.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reopening after Reset stays empty.
+Unsupported stored plan version is rejected rather than silently cleared.
 TR resource brand
 EN resource brand
 TR resource scan
