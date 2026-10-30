@@ -1,21 +1,29 @@
-﻿# Otomatik Layer 1.6.4 — Inventor 2027
+﻿# Otomatik Layer 1.7.0 — Inventor 2027
 
-## Güncelleme
+## Kurulum ve güncelleme
 
-1. Devam eden aktarım varsa bitmesini veya hata sonucunun gelmesini bekleyin.
-2. Çiziminizi normal şekilde kaydedin ve Inventor'u kapatın.
-3. ZIP'in tamamını çıkarın; Kur.cmd çalıştırın. Yönetici olarak açmak gerekmez.
-4. Inventor 2027'de çizimi açın; Automatic Layer → Assign Layers veya Otomatik Layer → Layer Ata komutunu kullanın. Başlık v1.6.4 olmalıdır.
+1. Devam eden bir layer ataması veya DWG aktarımı varsa bitmesini bekleyin.
+2. Çiziminizi kaydedin ve Inventor'u kapatın.
+3. ZIP'in tamamını bir klasöre çıkarın ve Kur.cmd dosyasını çalıştırın. Yönetici yetkisi gerekmez.
+4. Inventor 2027'yi açın, bir IDW/DWG çizimi açın ve Otomatik Layer → Layer Ata komutunu kullanın. Pencere başlığında v1.7.0 yazmalıdır.
 
-Yeni kullanıcıda varsayılan dil English'tir. Daha önce kaydedilmiş Türkçe/English tercihi korunur. Dişli düğmesinden değiştirilebilir.
+Kur.cmd, eklentinin başka eklenti klasörlerinde kalmış eski kopyalarını bulur ve yedek klasörüne taşır (%LOCALAPPDATA%\OtomatikLayer\Yedekler). Aynı eklentinin iki kopyası Inventor açılışında çakışmaya yol açabilir.
 
-## 1.6.4 düzeltmesi: AutoCAD programı gerekli değil
+Yeni kullanıcıda varsayılan dil English'tir; daha önce seçilmiş Türkçe/English tercihi korunur. Dişli düğmesinden değiştirilebilir.
 
-DWG oluşturma yalnız Inventor 2027'nin yerleşik DWG TranslatorAddIn.SaveCopyAs çağrısını kullanır. AutoCAD.Application oluşturma, AutoCAD kurulum/çalışma kontrolü, Blocks okuma, nesne ölçekleme, AutoCAD SaveAs veya ObjectDBX/RealDWG API üzerinden son işlem yapılmaz. Kullanıcının bilgisayarında AutoCAD yüklü olması gerekmez.
+## 1.7.0'da düzeltilenler (özet)
 
-Önceki iki hatada (RPC_E_CALL_REJECTED ve Could not get dispatch ID for Blocks) hata veren AutoCAD otomasyon yolu tamamen kaldırılmıştır. İlk hatadan kalan Drawing.dwg dosyasının geçerli bir Inventor DWG çıktısı olduğu kontrol edildi; başarısız olan bölüm bundan sonraki otomasyondu.
+- **Inventor'un donması / kararsızlık:** Inventor'un ana iş parçacığında çalışan `Application.DoEvents` döngüleri ve DWG aktarımındaki ek iş parçacıkları kaldırıldı. Uzun işlemler sırasında Inventor'a başka komut girmesi (yeniden giriş) artık mümkün değil.
+- **Thumbnail'ler:** Resim artık önce doğrudan parça/montaj dosyasının içinden okunur (Inventor 2027 resmi dosyada PNG olarak saklar). Inventor'un kendi resim yolları yedek olarak denenir. Okunamayan resimler %LOCALAPPDATA%\OtomatikLayer\Raporlar\Thumbnail_*.txt dosyasına nedeniyle yazılır.
+- **Grafik kaynağı (GDI) sızıntısı:** Eski sürüm her resim okumasında bir Windows grafik nesnesi bırakıyordu. Büyük listelerde Inventor'un sınırına (10.000) yaklaşıp ekranın kararmasına/çökmeye yol açabilirdi. Artık sızıntı yok.
+- **Çok sayfalı çizimlerde çökme:** Inventor, aktif olmayan sayfaların görünüşlerini geç hesaplar; eski sürüm bu görünüşleri okurken "Unspecified error" ile tüm işlemi geri alıyordu. Artık her sayfa okunmadan önce etkinleştirilir; yine okunamayan görünüş/parça atlanır ve sonuç penceresinde bildirilir.
+- **Hız:** Gereksiz çizgi ayarı yazımı kaldırıldı. Aynı çizime ikinci kez Uygula çok hızlandı: 4.221 çizgide 280 sn yerine 10 sn, 47.699 çizgide 68 sn. İlerleme günlüğü her parçada değil saniyede en fazla bir kez diske yazılır.
+- **Inventor açılışı:** Eklentinin açılış kodu tamamen korumalıdır; bir adım başarısız olsa bile Inventor açılışı etkilenmez, hata Raporlar klasörüne yazılır.
+- **DWG çizgi tipleri:** DWG ayarları artık Inventor'un kendi DWG aktarma yapılandırmasından başlar; yalnız sürüm, tüm sayfalar, model alanı ve geometri ölçeği zorlanır. Böylece layer çizgi tipleri (kesikli, eksen vb.) DWG'ye taşınır; 1.6.4'te hepsi düz (Continuous) çıkıyordu. Şirketinize özel DWG aktarma ayarları da korunur.
+- **DWG ara dosyaları:** Başarılı aktarımdan sonra geçici klasör silinir.
+- **Unit QTY:** "Each" (Adet) birimli satırlarda boş kalan Unit QTY sütunu doldurulur.
 
-Serbest ölçek alanı kaldırıldı. Çizimin DWG geometrisi Inventor'un normal çevirici ayarlarıyla dışa aktarılır; sonradan 0,001/1000 vb. katsayı uygulanmaz. Dosya sürümü seçimi devam eder: 2018 / 2013 / 2010 / 2007 / 2004. Seçim doğrudan Inventor dışa aktarma INI ayarına yazılır; başka programla dönüştürme yapılmaz.
+Ayrıntılı ölçümler TEST_RAPORU.md dosyasındadır.
 
 ## DWG oluşturma ve açma
 
@@ -29,9 +37,9 @@ DWG penceresinde yalnız dosya/kayıt yeri ve DWG sürümü seçilir. Üç ayrı
 
 Oluşturma sırasında AutoCAD açılmaz. Aç düğmesi isteğe bağlıdır ve dışa aktarmanın başarılı olması için bir görüntüleyici kurulu olması gerekmez. DWG sürümünü değiştirmek veya yolu düzenlemek önceki Aç sonucunu geçersiz kılar.
 
-İnventor API çağrıları kendi özgün arayüz iş parçacığında yapılır. DWG penceresi ayrı bir STA arayüzünde açık kalır; uzun, eşzamanlı bir Inventor çeviri çağrısı sürerken penceredeki saat işlemeye devam eder. Bildirimler arayüzler arasında kuyrukla taşınır. İşlem sırasında alanlar ve Oluştur/Aç/İptal kilitlidir; çarpıdan kapatma engellenir.
+Inventor API çağrıları yalnız Inventor'un kendi arayüz iş parçacığında yapılır. DWG penceresi de aynı iş parçacığında, normal bir pencere olarak açılır; ek iş parçacığı veya iç içe mesaj döngüsü yoktur. Inventor çeviri yaparken (tek ve uzun bir çağrı) pencere birkaç saniye yanıt vermiyor görünebilir; bu normaldir, işlem bitince süre ve sonuç gösterilir. İşlem sırasında alanlar ve Oluştur/Aç/İptal kilitlidir; çarpıdan kapatma engellenir.
 
-Toplam çeviri yüzdesi Inventor tarafından verilmediğinden çeviri boyunca hareketli çubuk kullanılır. Üretilen dosyaları kontrol/kaydetme aşamasında gerçek dosya adedi gösterilir. Süre Stopwatch ile ölçülür; iş veya hata sonunda durur. Uydurma nesne sayısı veya yüzde gösterilmez.
+Toplam çeviri yüzdesi Inventor tarafından verilmediğinden çeviri boyunca hareketli çubuk kullanılır. Üretilen dosyaları kontrol/kaydetme aşamasında gerçek dosya adedi gösterilir. Süre iş veya hata sonunda gösterilir. Uydurma nesne sayısı veya yüzde gösterilmez.
 
 Kaynak çizimin üzerine yazmak engellenir. Önce geçici DWG çıktıları alınır, dosya başlıklarındaki DWG sürümleri kontrol edilir, sonra hedef konuma kopyalanır. Birden fazla çıktı oluşursa adlara _01, _02 vb. eklenir; bu isimler varsa farklı hedef adı istenir. Birden çok dosya için bütün kontroller yayınlamadan önce yapılır; dosya sistemi yayınlama hatasında kısmen yazılmış çıktılar olabilir ve hata raporlanır. Kaynak IDW/DWG'nin geometrisi veya kaydı değiştirilmez.
 
@@ -67,8 +75,8 @@ Tüm Sayfalar bütün sayfa görünüşlerini, Aktif Sayfa yalnız okuma anında
 
 Alt seviyeler daha belirgin girintilidir. Büyük önizleme kayıtlı thumbnail'i büyütür; model yeniden çizilmez. Arama/Hedef Layer hizaları ve eşit alt alanlar korunur. Pencere boyutu/yeri, büyütülmüş durumu ve sütun düzeni kullanıcıya ait WindowView.json içinde saklanır; ekran/DPI değişince görünür alana sığdırılır. Bu görünüm kaydı layer listelerinden ayrıdır.
 
-## Kontrol durumu
+## Bilinen sınırlar
 
-Inventor 2027 API'sine karşı .NET 10 x64 derleme başarılıdır. Önceki 428 alan/manifest kontrolü ve 939 dahili arayüz/özellik kontrolü geçti. Gerçek ara DWG'nin geçerli native 2018 başlığı okundu. Sürüm seçiminin INI'ye yazılması, yanlış/bozuk başlık reddi, ölçek/AutoCAD kontrol kodunun kaldırılması ve tam modal dışa aktarma yolundaki thread/saat davranışı kontrol edildi.
-
-Son kontrolde uzun çeviri çağrısı kontrollü bir karşılıkla temsil edildi; gerçek Inventor SaveCopyAs bu yeni sürümden henüz canlı çağrılmadı. İlgisiz uygulama/çizimlere işlem yapılmadı. Bu sürümde AutoCAD otomasyon çağrısı yoktur; çıktı oluşturmak için AutoCAD programına veya ObjectDBX'e ihtiyaç duyulmaz.
+- Inventor dosya yolları 260 karakteri aşmamalıdır (Inventor'un kendi sınırı).
+- Daha önce layer'ı değiştirilmiş çizgilerde Inventor çizgi özelliklerini çok yavaş verir. Bu durumda program, çizgi bazında renk/çizgi tipi ayarı kontrolünü 3 saniyelik bir süreyle sınırlar ve sonuç penceresinde not düşer; layer ataması her durumda tamamlanır.
+- Uzun bir layer ataması veya DWG çevirisi sırasında Inventor penceresi "yanıt vermiyor" görünebilir. Bekleyin; işlem kendi kendine biter.

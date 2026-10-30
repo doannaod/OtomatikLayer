@@ -1,8 +1,0 @@
-﻿1.6.3 -> 1.6.4
-AutoCAD süreç otomasyonu tamamen kaldırıldı. Her iki raporlu hata kaynağı olan Application/Blocks/ScaleEntity/SaveAs yolu yoktur.
-DwgExporter yalnız Inventor TranslatorAddIn.SaveCopyAs, başlık kontrolü ve dosya yayınlama yapar.
-Aç, UseShellExecute ile isteğe bağlı Windows dosya ilişkilendirmesini kullanır.
-Ölçek alanı/ParseScale/ScaleDrawing kaldırıldı; DWG sürümü INI'de doğrudan seçilir.
-ExportStaWorker.InvokeOn ile native Inventor çağrıları özgün arayüze gönderilir; dialog kendi STA mesaj döngüsünü korur.
-InventorEngine.cs/BomModel.cs/DrawingPlanStore.cs ve layer motoru değişmedi.
-Kontrollerde AutoCAD kurulumu/çalışması sorgulanmadı; native çağrı ve çıktı senaryoları kontrollü olarak temsil edildi.

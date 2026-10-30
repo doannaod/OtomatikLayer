@@ -40,12 +40,12 @@ namespace OtomatikLayer {
   public void SetStage(ApplyStage stage){state.Stage=stage;Publish(true);}
   public void BeginLayer(string layer){state.Layer=layer;SetStage(ApplyStage.Layers);}
   public void BeginView(int index,string sheet,string view){state.ViewIndex=index;state.Sheet=sheet;state.View=view;state.Part="";state.Layer="";SetStage(ApplyStage.View);}
-  public void BeginPart(string part,string layer){state.Part=part;state.Layer=layer;SetStage(ApplyStage.Reading);}
-  public void BeginAssigning(){SetStage(ApplyStage.Assigning);}
-  public void BeginBatch(string layer,int count){state.Layer=layer;state.Part=I18n.T("batchPart",count);SetStage(ApplyStage.Assigning);}
+  public void BeginPart(string part,string layer){state.Part=part;state.Layer=layer;state.Stage=ApplyStage.Reading;Publish(false);}
+  public void BeginAssigning(){state.Stage=ApplyStage.Assigning;Publish(false);}
+  public void BeginBatch(string layer,int count){state.Layer=layer;state.Part=I18n.T("batchPart",count);state.Stage=ApplyStage.Assigning;Publish(false);}
   public void Assigned()=>Assigned(1);
   public void Assigned(int count){if(count<0)throw new ArgumentOutOfRangeException(nameof(count));long before=state.Segments;state.Segments+=count;if(before/32!=state.Segments/32)Publish(false);}
-  public void CompletePart(){state.WorkDone++;Publish(true);}
+  public void CompletePart(){state.WorkDone++;Publish(false);}
   void Publish(bool force){
    state.TimestampUtc=DateTime.UtcNow;
    if(writer!=null&&(force||watch.ElapsedMilliseconds-lastWrite>=1000)){

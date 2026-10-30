@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -49,7 +49,7 @@ namespace OtomatikLayer {
   object[] statusArgs=Array.Empty<object>();
 
   public LayerWindow(Inv.Application application,Inv.DrawingDocument drawing) {
-   app=application;document=drawing;engine=new InventorEngine(app,document);
+   app=application;document=drawing;engine=new InventorEngine(app,document);BomImages.UseApplication(app);
    Font=SystemFonts.MessageBoxFont;AutoScaleDimensions=new SizeF(7,15);AutoScaleMode=AutoScaleMode.Font;
    ClientSize=new Size(1460,820);MinimumSize=new Size(1050,700);
    StartPosition=FormStartPosition.CenterParent;ShowInTaskbar=false;
@@ -91,7 +91,7 @@ namespace OtomatikLayer {
    grid.Columns.Insert(0,new DataGridViewCheckBoxColumn{Name="Pick",HeaderText="",Width=34,MinimumWidth=28,Resizable=DataGridViewTriState.False,ReadOnly=false});
    grid.CurrentCellDirtyStateChanged+=(s,e)=>{if(!updating&&!busy&&grid.CurrentCell?.OwningColumn.Name=="Pick"&&grid.IsCurrentCellDirty)grid.CommitEdit(DataGridViewDataErrorContexts.Commit);};
    grid.CellValueChanged+=(s,e)=>{if(updating||busy||e.RowIndex<0||e.ColumnIndex<0||grid.Columns[e.ColumnIndex].Name!="Pick")return;var row=grid.Rows[e.RowIndex];if(!(row.Tag is BomEntry entry)||!entry.Assignable)return;if(row.Cells["Pick"].Value is bool value&&value)checkedFamilies.Add(entry.Id);else checkedFamilies.Remove(entry.Id);SelectionChanged(false);};
-   grid.CellMouseClick+=(s,e)=>{if(busy||e.Button!=MouseButtons.Left||e.Clicks!=1||e.RowIndex<0||e.ColumnIndex<0||grid.Columns[e.ColumnIndex].Name!="PartNumber")return;var entry=(BomEntry)grid.Rows[e.RowIndex].Tag;if(e.X>=TreeOffset(entry)+3&&e.X<=TreeOffset(entry)+TreeGlyphSize+14)Toggle(entry);};grid.CellMouseDoubleClick+=(s,e)=>{if(!busy&&e.RowIndex>=0&&e.ColumnIndex>=0&&grid.Columns[e.ColumnIndex].Name=="PartNumber"){var entry=(BomEntry)grid.Rows[e.RowIndex].Tag;if(e.X>TreeOffset(entry)+TreeGlyphSize+14)Toggle(entry);}};grid.CellClick+=GridClick;grid.CellPainting+=PaintTree;grid.CellFormatting+=(s,e)=>{if(e.RowIndex>=0&&e.ColumnIndex>=0&&grid.Columns[e.ColumnIndex].Name=="Thumbnail"&&grid.Rows[e.RowIndex].Tag is BomEntry entry){e.Value=thumbnails.Get(entry);e.FormattingApplied=true;}};
+   grid.CellMouseClick+=(s,e)=>{if(busy||e.Button!=MouseButtons.Left||e.Clicks!=1||e.RowIndex<0||e.ColumnIndex<0||grid.Columns[e.ColumnIndex].Name!="PartNumber")return;var entry=(BomEntry)grid.Rows[e.RowIndex].Tag;if(e.X>=TreeOffset(entry)+3&&e.X<=TreeOffset(entry)+TreeGlyphSize+14)Toggle(entry);};grid.CellMouseDoubleClick+=(s,e)=>{if(!busy&&e.RowIndex>=0&&e.ColumnIndex>=0&&grid.Columns[e.ColumnIndex].Name=="PartNumber"){var entry=(BomEntry)grid.Rows[e.RowIndex].Tag;if(e.X>TreeOffset(entry)+TreeGlyphSize+14)Toggle(entry);}};grid.CellClick+=GridClick;grid.CellPainting+=PaintTree;grid.CellFormatting+=(s,e)=>{if(e.RowIndex>=0&&e.ColumnIndex>=0&&grid.Columns[e.ColumnIndex].Name=="Thumbnail"&&grid.Rows[e.RowIndex].Tag is BomEntry entry){try{e.Value=thumbnails.Get(entry);}catch{e.Value=null;}e.FormattingApplied=true;}};grid.DataError+=(s,e)=>{e.ThrowException=false;};
    grid.KeyDown+=(s,e)=>{if(busy||Selected==null)return;if(e.KeyCode==Keys.Right&&Selected.Children.Count>0){Selected.Expanded=true;RefreshList();e.Handled=true;}if(e.KeyCode==Keys.Left&&Selected.Children.Count>0){Selected.Expanded=false;RefreshList();e.Handled=true;}};
    grid.SelectionChanged+=(s,e)=>SelectionChanged();right.Controls.Add(grid,0,0);body.Controls.Add(right,1,0);root.Controls.Add(body,0,3);interactive.Add(body);
 
@@ -147,7 +147,7 @@ namespace OtomatikLayer {
   }
   void SetStatus(string key,params object[] args){statusKey=key;statusArgs=args;status.Text=I18n.T(key,args);}
   void UpdateElapsed(){elapsed.Text=I18n.T("elapsed",(long)watch.Elapsed.TotalMinutes,watch.Elapsed.Seconds);if(lastProgress!=null){long age=Math.Max(0,(watch.ElapsedMilliseconds-lastProgressAt)/1000);progressAge.Text=I18n.T("progressAge",age)+(busy&&age>=20?" "+I18n.T("progressWaiting"):"");}}
-  public void ReceiveProgress(ApplyProgress value){bool changed=lastProgress==null||lastProgress.Stage!=value.Stage||lastProgress.Part!=value.Part||lastProgress.ViewIndex!=value.ViewIndex||value.Terminal;lastProgress=value.Copy();lastProgressAt=watch.ElapsedMilliseconds;if(changed||watch.ElapsedMilliseconds-lastProgressPaint>=100){lastProgressPaint=watch.ElapsedMilliseconds;RenderProgress();}if(changed&&(value.Stage==ApplyStage.Committing||value.Stage==ApplyStage.Redrawing||value.Stage==ApplyStage.RollingBack||value.Terminal))lastPump=watch.ElapsedMilliseconds-60;PumpProgress();}
+  public void ReceiveProgress(ApplyProgress value){bool working(ApplyStage s)=>s==ApplyStage.Reading||s==ApplyStage.Assigning;bool changed=lastProgress==null||value.Terminal||lastProgress.ViewIndex!=value.ViewIndex||lastProgress.Stage!=value.Stage&&!(working(lastProgress.Stage)&&working(value.Stage));lastProgress=value.Copy();lastProgressAt=watch.ElapsedMilliseconds;if(changed||watch.ElapsedMilliseconds-lastProgressPaint>=250){lastProgressPaint=watch.ElapsedMilliseconds;RenderProgress();}if(changed&&(value.Stage==ApplyStage.Committing||value.Stage==ApplyStage.Redrawing||value.Stage==ApplyStage.RollingBack||value.Terminal))lastPump=watch.ElapsedMilliseconds-60;PumpProgress();}
   void RenderProgress(){var p=lastProgress;progressPanel.Visible=true;progressDetails.Text=p.Describe();status.Text=p.StageText;progressLog.Text=p.JournalError!=""?I18n.T("progressLogError",p.JournalError):p.JournalPath==""?"":I18n.T("progressLog",p.JournalPath);
    bool assigning=p.Stage==ApplyStage.Assigning||p.Stage==ApplyStage.Reading;long done=p.WorkDone,total=p.WorkTotal;
    if(p.Terminal){progressBar.Style=ProgressBarStyle.Continuous;progressBar.Value=p.Stage==ApplyStage.Completed?1000:(int)Math.Clamp(total==0?0:done*1000/total,0,1000);}
@@ -157,8 +157,8 @@ namespace OtomatikLayer {
   void ClearProgress(){lastProgress=null;lastProgressPaint=-1000;progressPanel.Visible=false;completed=false;finish.Enabled=false;export.Enabled=true;}
   public bool IsApplying=>busy;
   public void PumpProgress() {
-   if(!busy||pumping)return;UpdateElapsed();long now=watch.ElapsedMilliseconds;if(now-lastPump<60)return;lastPump=now;
-   pumping=true;try{Application.DoEvents();}finally{pumping=false;}
+   if(!busy||pumping)return;UpdateElapsed();long now=watch.ElapsedMilliseconds;if(now-lastPump<150)return;lastPump=now;
+   pumping=true;try{progressPanel.Update();status.Update();elapsed.Update();}finally{pumping=false;}
   }
   void SetBusy(bool value) {
    if(value){busy=true;enabledBeforeApply.Clear();foreach(var c in interactive){enabledBeforeApply[c]=c.Enabled;c.Enabled=false;}UseWaitCursor=true;}
@@ -166,13 +166,13 @@ namespace OtomatikLayer {
   }
   void ApplyPlan(object sender,EventArgs e) {
    if(busy||scanning)return;UpdateApplyState();if(!apply.Enabled){SetStatus("noAssignments");return;}
-   try{SavePlan();}catch(Exception ex){Error(ex);return;}ClearProgress();SetBusy(true);watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();
+   try{SavePlan();}catch(Exception ex){Error(ex);return;}ClearProgress();SetBusy(true);thumbnails.Suspended=true;watch.Restart();lastPump=-100;clock.Start();SetStatus("working");UpdateElapsed();Refresh();
    try {
     PumpProgress();var execution=planning.Execution(Data);var result=engine.Apply(execution,planning.ExecutionPlan(execution),ReceiveProgress);completed=true;explicitApplyRequest=false;appliedSignature=PlanSignature();watch.Stop();clock.Stop();UpdateElapsed();SetStatus("done");string saveWarning="";try{SavePlan();}catch(Exception saveError){saveWarning="\n\n"+I18n.S("Atama tamamlandı fakat uygulandı bilgisi saklanamadı: ","Assignment completed but its completion state could not be stored: ")+saveError.Message;}
-    string message=I18n.T("result",result.Members,result.Segments)+(result.Unseen>0?"\n"+I18n.T("unseen",result.Unseen):"")+"\n\n"+I18n.T("saveDrawing")+"\n\n"+elapsed.Text+"\n\n"+I18n.T("report")+": "+result.Report+saveWarning;
+    string message=I18n.T("result",result.Members,result.Segments)+(result.Unseen>0?"\n"+I18n.T("unseen",result.Unseen):"")+(result.SkippedViews.Count>0?"\n\n"+I18n.S("Okunamadığı için atlanan görünüşler: ","Views skipped because they could not be read: ")+string.Join(", ",result.SkippedViews.Take(6))+(result.SkippedViews.Count>6?" …":""):"")+(result.FailedReads>0?"\n"+I18n.S("Çizgileri okunamayan parça/görünüş sayısı: ","Part/view combinations whose curves could not be read: ")+result.FailedReads:"")+(result.OverrideCheckStopped?"\n"+I18n.S("Not: Çizim daha önce işlendiği için çizgi renk ayarı kontrolü hız nedeniyle kısaltıldı.","Note: The drawing was processed before, so the curve override check was shortened for speed."):"")+"\n\n"+I18n.T("saveDrawing")+"\n\n"+elapsed.Text+"\n\n"+I18n.T("report")+": "+result.Report+saveWarning;
     Dialogs.Show(this,I18n.T("brand"),message);
    }catch(Exception ex){completed=false;watch.Stop();clock.Stop();UpdateElapsed();SetStatus("failed");Dialogs.Show(this,I18n.T("brand"),ex.Message+"\n\n"+I18n.T("planKept"),true);}
-   finally{watch.Stop();clock.Stop();UpdateElapsed();SetBusy(false);finish.Enabled=completed;export.Enabled=true;}
+   finally{thumbnails.Suspended=false;watch.Stop();clock.Stop();UpdateElapsed();SetBusy(false);finish.Enabled=completed;export.Enabled=true;}
   }
   void DrawColor(object sender,DrawItemEventArgs e) {
    e.DrawBackground();if(e.Index<0)return;int h=Math.Max(8,Math.Min(20,e.Bounds.Height-8)),y=e.Bounds.Top+(e.Bounds.Height-h)/2;
@@ -197,7 +197,7 @@ namespace OtomatikLayer {
   void ReadBom(object sender,EventArgs e){if(busy||scanning||bomReadLocked)return;if(bomReadCount>0&&!ConfirmBomRead())return;bool success=Scan(sender,e);bomReadCount++;if(success)bomReadLocked=true;try{SavePlan();}catch(Exception ex){Error(ex);}UpdateReadState();}
   bool Scan(object sender,EventArgs e){
    if(busy||scanning)return false;bool succeeded=false;scanning=true;UpdateReadState();UseWaitCursor=true;SetStatus("scanning");status.Refresh();
-   try{var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;viewStamp=string.Join("|",Data.Views.Select(v=>v.SourceId+"/"+v.Sheet?.Name+"/"+v.View?.Name).OrderBy(x=>x,StringComparer.Ordinal));if(legacyAppliedState){appliedSignature=PlanSignature();legacyAppliedState=false;}ClearProgress();preview.Image=null;thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();RestoreTree();UpdateGroups();DefaultFilter();RefreshList();auto.Enabled=true;RestoreDraft();SavePlan();succeeded=true;SetStatus("bomReady");
+   try{var fresh=engine.Scan(scope.SelectedIndex==0);Data=fresh;viewStamp=string.Join("|",Data.Views.Select(v=>v.SourceId+"/"+v.Sheet?.Name+"/"+v.View?.Name).OrderBy(x=>x,StringComparer.Ordinal));if(legacyAppliedState){appliedSignature=PlanSignature();legacyAppliedState=false;}ClearProgress();SetPreview(null);thumbnails.Clear();target.Items.Clear();target.Text="";search.Clear();watch.Reset();UpdateElapsed();RestoreTree();UpdateGroups();DefaultFilter();RefreshList();auto.Enabled=true;RestoreDraft();SavePlan();succeeded=true;SetStatus("bomReady");
     if(Data.Notes.Count>0){string report=LocalStore.Log(string.Join(Environment.NewLine,Data.Notes));Dialogs.Show(this,I18n.T("scanNotes"),string.Join("\n",Data.Notes.Take(8))+"\n\n"+I18n.T("report")+": "+report);}
    }catch(Exception ex){Error(ex);}finally{UseWaitCursor=false;scanning=false;UpdateApplyState();UpdateReadState();}return succeeded;
   }
@@ -227,8 +227,9 @@ namespace OtomatikLayer {
   void SelectionChanged(bool loadTarget=true){if(updating||busy)return;var entry=Selected;if(loadTarget){target.Text="";if(entry!=null){var state=planning.State(entry);target.Text=state.Uniform;LoadStyle();}}
    selectedName.Text=entry==null?I18n.T("select"):entry.PartNumber+(entry.Assignable?" · "+I18n.T("selection",entry.IsAssembly?I18n.T("bomAssembly"):I18n.T("part"),entry.Leaves.Count):" · "+I18n.T("bomNoGeometry"));
    var picked=Picked();if(picked.Length>0){int visible=grid.Rows.Cast<DataGridViewRow>().Count(r=>r.Tag is BomEntry e&&checkedFamilies.Contains(e.Id));selectedName.Text+="\n"+I18n.T("bomChecked",picked.Length,picked.Length>visible?I18n.T("bomHidden",picked.Length-visible):"");}
-   thumbnails.PinnedId=entry?.Id??"";preview.Image=entry==null?null:thumbnails.Get(entry);preview.Visible=preview.Image!=null;previewPlaceholder.Text=I18n.T(entry==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;if(preview.Image==null)previewPlaceholder.BringToFront();else preview.BringToFront();
+   thumbnails.PinnedId=entry?.Id??"";Bitmap shown=null;try{shown=entry==null?null:thumbnails.Preview(entry);}catch{shown=null;}SetPreview(shown);preview.Visible=preview.Image!=null;previewPlaceholder.Text=I18n.T(entry==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;if(preview.Image==null)previewPlaceholder.BringToFront();else preview.BringToFront();
   }
+  void SetPreview(Bitmap image){var old=preview.Image;preview.Image=image;if(old!=null&&!ReferenceEquals(old,image))old.Dispose();}
   BomEntry[] Picked()=>Data?.Bom==null?Array.Empty<BomEntry>():Data.Bom.All.Where(e=>checkedFamilies.Contains(e.Id)&&e.Assignable).ToArray();
   BomEntry[] Targets(){var picked=Picked();return picked.Length>0?picked:Selected?.Assignable==true?new[]{Selected}:Array.Empty<BomEntry>();}
   void ClearSelections(object sender,EventArgs e){if(busy||scanning)return;checkedFamilies.Clear();updating=true;try{foreach(DataGridViewRow row in grid.Rows)row.Cells["Pick"].Value=false;}finally{updating=false;}SelectionChanged(false);SetStatus("checksCleared");}
@@ -243,7 +244,7 @@ namespace OtomatikLayer {
    ClearProgress();explicitApplyRequest=false;bomReadLocked=false;storeReadFailed=false;savedView=empty;appliedSignature=empty.AppliedPlanSignature;Plan.Reset();libraryStyles.Clear();draftStyle=null;checkedFamilies.Clear();target.Items.Clear();target.Text="";colors.SelectedIndex=0;lines.Items.Clear();lines.Items.AddRange(Palette.Lines);lines.SelectedIndex=0;search.Clear();watch.Reset();UpdateElapsed();UpdateGroups();DefaultFilter();RefreshList();UpdateApplyState();UpdateReadState();SetStatus("resetDone");
   }catch(Exception ex){Error(ex);}}
 
-  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;savedView=Snapshot();Data=null;viewStamp="";bomReadLocked=false;ClearProgress();preview.Image=null;thumbnails.Clear();UpdateGroups();RefreshList();auto.Enabled=apply.Enabled=false;try{SavePlan();}catch(Exception ex){Error(ex);}UpdateReadState();SetStatus("scopeChanged");}
+  void ScopeChanged(object sender,EventArgs e){if(updating||busy||scanning||Data==null)return;savedView=Snapshot();Data=null;viewStamp="";bomReadLocked=false;ClearProgress();SetPreview(null);thumbnails.Clear();UpdateGroups();RefreshList();auto.Enabled=apply.Enabled=false;try{SavePlan();}catch(Exception ex){Error(ex);}UpdateReadState();SetStatus("scopeChanged");}
   void Reveal(object sender,EventArgs e){if(busy||scanning)return;var entry=Selected;if(entry==null)return;var occurrence=entry.Members.FirstOrDefault()?.Occurrence;if(occurrence==null){SetStatus("noBrowserNode");return;}foreach(Inv.BrowserPane pane in document.BrowserPanes){try{pane.GetBrowserNodeFromObject(occurrence).EnsureVisible();SetStatus("browserFound");return;}catch{}}SetStatus("browserMissing",entry.PartNumber);}
 
   DrawingPlanSnapshot Snapshot(){
@@ -281,14 +282,16 @@ namespace OtomatikLayer {
   void OpenLibrary(object sender,EventArgs e){if(busy||scanning)return;try{var current=libraryStyles.Values.Concat(Plan.Styles.Values.Where(s=>!libraryStyles.ContainsKey(s.Name)));using(var dialog=new LibraryWindow(current,SetDrawingLibrary)){if(dialog.ShowDialog(this)==DialogResult.OK&&dialog.SelectedLayer!=null){var s=dialog.SelectedLayer;target.Text=s.Name;LoadStyle();SavePlan();}}}catch(Exception ex){Error(ex);}}
 
   bool ConfirmExport()=>MessageBox.Show(this,I18n.S("Çizim AutoCAD'e aktarılacak. Emin misiniz?","The drawing will be exported to AutoCAD. Are you sure?"),I18n.T("export"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
-  void ExportDrawing(object sender,EventArgs e){if(busy||scanning||!ConfirmExport())return;string drawingName=document?.DisplayName??"Drawing";IntPtr ownerHandle=Handle;SetBusy(true);try{ExportStaWorker.Run<bool>(send=>{ExportWindow dialog=null;using(dialog=new ExportWindow(drawingName,(request,childStatus)=>ExportStaWorker.InvokeOn<IReadOnlyList<string>>(this,report=>{watch.Restart();clock.Start();try{return DwgExporter.Export(app,document,request,p=>{status.Text=p.Message;status.Refresh();report(p);});}finally{watch.Stop();clock.Stop();UpdateElapsed();}},p=>dialog.ReportProgress(p)))){dialog.ShowDialog(new ExportStaWorker.WindowOwner(ownerHandle));}return true;},null);}catch(Exception ex){Error(ex);}finally{SetBusy(false);}}
+  void ExportDrawing(object sender,EventArgs e){if(busy||scanning||!ConfirmExport())return;string drawingName=document?.DisplayName??"Drawing";SetBusy(true);thumbnails.Suspended=true;
+   // Single thread: the dialog is an ordinary modal window on Inventor's UI thread and the translator is called directly.
+   try{ExportWindow dialog=null;using(dialog=new ExportWindow(drawingName,(request,_)=>DwgExporter.Export(app,document,request,p=>{try{dialog.ReportProgress(p);}catch{}}))){dialog.ShowDialog(this);}}catch(Exception ex){Error(ex);}finally{thumbnails.Suspended=false;SetBusy(false);}}
 
   void Settings(object sender,EventArgs e){if(busy||scanning)return;using(var dialog=new SettingsWindow()){if(dialog.ShowDialog(this)!=DialogResult.OK)return;try{I18n.SetLanguage(dialog.SelectedLanguage);}catch(Exception ex){Dialogs.Show(this,I18n.T("settings"),I18n.T("settingsSaveFailed",ex.Message),true);}}}
   void Error(Exception ex){string text=ex.Message;try{text+="\n\n"+I18n.T("report")+": "+LocalStore.Log(ex.ToString());}catch{}Dialogs.Show(this,I18n.T("brand"),text,true);}
   static Bitmap GearIcon(){var image=new Bitmap(24,24);using(var g=Graphics.FromImage(image)){g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;var pts=new PointF[32];for(int i=0;i<pts.Length;i++){double a=i*Math.PI/16;float r=(i%4==0||i%4==3)?10:8;pts[i]=new PointF(12+(float)Math.Cos(a)*r,12+(float)Math.Sin(a)*r);}using(var b=new SolidBrush(SystemColors.ControlText))g.FillPolygon(b,pts);using(var b=new SolidBrush(SystemColors.Control))g.FillEllipse(b,8,8,8,8);}return image;}
   protected override void OnFontChanged(EventArgs e){base.OnFontChanged(e);if(colors!=null&&scope!=null&&apply!=null)ApplyLanguage();}
   protected override void OnShown(EventArgs e){base.OnShown(e);LoadPlan();if(savedView?.HasTree==true&&!storeReadFailed)Scan(this,EventArgs.Empty);if(app==null)return;var area=Screen.FromHandle(new IntPtr(app.MainFrameHWND)).WorkingArea;MinimumSize=new Size(Math.Min(MinimumSize.Width,area.Width-12),Math.Min(MinimumSize.Height,area.Height-12));Size=new Size(Math.Min(Width,area.Width-12),Math.Min(Height,area.Height-12));Location=new Point(Math.Max(area.Left,Math.Min(Left,area.Right-Width)),Math.Max(area.Top,Math.Min(Top,area.Bottom-Height)));try{var view=ViewPreferences.Load();if(view!=null)ViewPreferences.Restore(this,grid,view,Screen.FromHandle(new IntPtr(app.MainFrameHWND)));}catch(Exception ex){Error(ex);}}
-  protected override void Dispose(bool disposing){if(disposing){I18n.LanguageChanged-=ApplyLanguage;clock.Dispose();tips.Dispose();if(preview!=null)preview.Image=null;thumbnails.Dispose();gear?.Dispose();}base.Dispose(disposing);}
+  protected override void Dispose(bool disposing){if(disposing){I18n.LanguageChanged-=ApplyLanguage;clock.Dispose();tips.Dispose();if(preview!=null)SetPreview(null);thumbnails.Dispose();gear?.Dispose();}base.Dispose(disposing);}
   sealed class FilterItem {public string Id,Caption;public FilterItem(string id,string caption){Id=id;Caption=caption;}public override string ToString()=>Caption;}
  }
 }

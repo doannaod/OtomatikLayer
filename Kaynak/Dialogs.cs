@@ -55,9 +55,9 @@ namespace OtomatikLayer {
    var ok=Btn("ok",DialogResult.OK);var cancel=Btn("cancel",DialogResult.Cancel);var clear=Btn("clearChecks",DialogResult.None);clear.Click+=(s,e)=>{Chosen.Clear();syncing=true;try{foreach(TreeNode n in tree.Nodes)Clear(n);}finally{syncing=false;}};footer.Controls.Add(ok);footer.Controls.Add(cancel);footer.Controls.Add(clear);root.Controls.Add(footer,0,2);AcceptButton=ok;CancelButton=cancel;
   }
   static Button Btn(string key,DialogResult result)=>new Button{Text=I18n.T(key),DialogResult=result,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=new Padding(18,6,18,6),UseVisualStyleBackColor=true,Margin=new Padding(3)};
-  void ShowPreview(TreeNode node){var part=node?.Tag as PartNode;preview.Image=part==null?null:thumbnails.Get(part);preview.Visible=preview.Image!=null;previewName.Text=part?.Name??"";previewPlaceholder.Text=I18n.T(part==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;if(preview.Image==null)previewPlaceholder.BringToFront();else preview.BringToFront();}
+  void ShowPreview(TreeNode node){var part=node?.Tag as PartNode;var old=preview.Image;preview.Image=part==null?null:thumbnails.Get(part);old?.Dispose();preview.Visible=preview.Image!=null;previewName.Text=part?.Name??"";previewPlaceholder.Text=I18n.T(part==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;if(preview.Image==null)previewPlaceholder.BringToFront();else preview.BringToFront();}
   void AddAssembly(PartNode n,TreeNode parent){if(!n.IsAssembly)return;var node=parent.Nodes.Add(n.Name);node.Tag=n;node.Checked=Chosen.Contains(n.FamilyKey);foreach(var c in n.Children)AddAssembly(c,node);}
-  protected override void Dispose(bool disposing){if(disposing){if(preview!=null)preview.Image=null;thumbnails.Dispose();}base.Dispose(disposing);}
+  protected override void Dispose(bool disposing){if(disposing){if(preview!=null){var old=preview.Image;preview.Image=null;old?.Dispose();}thumbnails.Dispose();}base.Dispose(disposing);}
   static void Sync(TreeNode node,string family,bool value){if(node.Tag is PartNode n&&n.FamilyKey==family)node.Checked=value;foreach(TreeNode c in node.Nodes)Sync(c,family,value);}
   static void Clear(TreeNode n){n.Checked=false;foreach(TreeNode c in n.Nodes)Clear(c);}
  }

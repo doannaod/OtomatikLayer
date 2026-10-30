@@ -1,4 +1,0 @@
-Imported=106; Notes=3
-V-KORKULUK: KOR alınamadı; Continuous kullanılıyor.
-Defpoints: AutoCAD için 0 ve Defpoints yerine başka bir layer adı seçin.
-0: AutoCAD için 0 ve Defpoints yerine başka bir layer adı seçin.

@@ -1,22 +1,48 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Forms;
 
 namespace OtomatikLayer {
+ // Grid thumbnails are small and owned by this cache; the preview always receives its own copy,
+ // so a control never paints a bitmap that the cache has already disposed.
  public sealed class BomImages : IDisposable {
-  readonly Dictionary<string,Bitmap> cache=new Dictionary<string,Bitmap>(StringComparer.OrdinalIgnoreCase);
-  readonly LinkedList<string> order=new LinkedList<string>();
+  public const int GridWidth=96,GridHeight=72,PreviewWidth=300,PreviewHeight=225;
+  readonly Lru small=new Lru(600),large=new Lru(24);
+  readonly HashSet<string> missing=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   readonly Func<BomEntry,Image> reader;
   public string PinnedId="";
+  /// <summary>When true, no new thumbnail is read from Inventor (used while a transaction runs).</summary>
+  public bool Suspended;
   public BomImages(Func<BomEntry,Image> read=null){reader=read??Read;}
-  static Image Read(BomEntry entry){object picture=null;try{picture=entry.NativeRow?.Thumbnail;}catch{}if(picture==null&&entry.Document!=null)picture=entry.Document.Thumbnail;return picture==null?null:Bridge.Convert(picture);}
-  public Bitmap Get(BomEntry entry){if(cache.TryGetValue(entry.Id,out var found)){order.Remove(entry.Id);order.AddLast(entry.Id);return found;}Bitmap result=null;
-   try{using(var source=reader(entry)){if(source!=null){result=new Bitmap(300,225);using(var g=Graphics.FromImage(result)){g.Clear(Color.White);g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;float scale=Math.Min(300f/source.Width,225f/source.Height);float w=source.Width*scale,h=source.Height*scale;g.DrawImage(source,(300-w)/2,(225-h)/2,w,h);}}}}catch{result?.Dispose();result=null;}
-   cache[entry.Id]=result;order.AddLast(entry.Id);while(order.Count>192){string key=order.First.Value;order.RemoveFirst();if(key==PinnedId){order.AddLast(key);continue;}cache[key]?.Dispose();cache.Remove(key);}return result;
+  static Inventor.Application application;
+  public static void UseApplication(Inventor.Application app){application=app;}
+  static Image Read(BomEntry entry)=>Thumbnails.Read(entry.Document,entry.NativeRow,application);
+  Bitmap Large(BomEntry entry){
+   if(entry==null||string.IsNullOrEmpty(entry.Id))return null;
+   var found=large.Get(entry.Id);if(found!=null)return found;
+   if(Suspended||missing.Contains(entry.Id))return null;
+   Bitmap result=null;
+   try{using(var source=reader(entry)){if(source!=null)result=Thumbnails.Fit(source,PreviewWidth,PreviewHeight);}}catch{result?.Dispose();result=null;}
+   if(result==null){missing.Add(entry.Id);return null;}
+   large.Put(entry.Id,result);return result;
   }
-  public void Clear(){foreach(var value in cache.Values)value?.Dispose();cache.Clear();order.Clear();}
+  /// <summary>Small image for the grid. The returned bitmap belongs to the cache.</summary>
+  public Bitmap Get(BomEntry entry){
+   if(entry==null)return null;
+   var found=small.Get(entry.Id);if(found!=null)return found;
+   var big=Large(entry);if(big==null)return null;
+   var result=Thumbnails.Fit(big,GridWidth,GridHeight);small.Put(entry.Id,result);return result;
+  }
+  /// <summary>Preview copy; the caller owns and disposes it.</summary>
+  public Bitmap Preview(BomEntry entry){var big=Large(entry);return big==null?null:new Bitmap(big);}
+  public void Clear(){small.Clear();large.Clear();missing.Clear();}
   public void Dispose()=>Clear();
-  sealed class Bridge:AxHost {Bridge():base(""){}public static Image Convert(object picture)=>GetPictureFromIPictureDisp(picture);}
+  sealed class Lru {
+   readonly int capacity;readonly Dictionary<string,LinkedListNode<KeyValuePair<string,Bitmap>>> map=new Dictionary<string,LinkedListNode<KeyValuePair<string,Bitmap>>>(StringComparer.OrdinalIgnoreCase);readonly LinkedList<KeyValuePair<string,Bitmap>> order=new LinkedList<KeyValuePair<string,Bitmap>>();
+   public Lru(int size){capacity=size;}
+   public Bitmap Get(string key){if(!map.TryGetValue(key,out var node))return null;order.Remove(node);order.AddLast(node);return node.Value.Value;}
+   public void Put(string key,Bitmap value){if(map.TryGetValue(key,out var old)){order.Remove(old);old.Value.Value?.Dispose();}var node=order.AddLast(new KeyValuePair<string,Bitmap>(key,value));map[key]=node;while(order.Count>capacity){var first=order.First;order.RemoveFirst();map.Remove(first.Value.Key);first.Value.Value?.Dispose();}}
+   public void Clear(){foreach(var n in order)n.Value?.Dispose();order.Clear();map.Clear();}
+  }
  }
 }
