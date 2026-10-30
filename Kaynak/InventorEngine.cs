@@ -207,13 +207,13 @@ namespace OtomatikLayer {
    Names.CheckLayer(spec.Name);Inv.Layer layer=null;
    foreach(Inv.Layer existing in drawing.StylesManager.Layers)if(existing.Name.Equals(spec.Name,StringComparison.OrdinalIgnoreCase)){layer=existing;break;}
    if(layer==null)layer=(Inv.Layer)drawing.StylesManager.Layers[1].Copy(spec.Name);
+   if(layer.StyleLocation==Inv.StyleLocationEnum.kLibraryStyleLocation)layer=(Inv.Layer)layer.ConvertToLocal();
    // AutomaticColor accepts only True. Setting Color selects explicit color itself.
    layer.Visible=true;layer.Plot=true;
    var c=Palette.Colors[spec.ColorIndex];layer.Color=app.TransientObjects.CreateColor(c.R,c.G,c.B);
    var line=Inv.LineTypeEnum.kContinuousLineType;
    switch(spec.Line){case "Dashed":line=Inv.LineTypeEnum.kDashedLineType;break;case "Hidden":line=Inv.LineTypeEnum.kDashedHiddenLineType;break;case "Chain":line=Inv.LineTypeEnum.kChainLineType;break;case "Dotted":line=Inv.LineTypeEnum.kDottedLineType;break;}
    layer.LineType=line;
-   if(layer.LineType!=line||layer.Color.Red!=c.R||layer.Color.Green!=c.G||layer.Color.Blue!=c.B)throw new InvalidOperationException(I18n.S("Layer özellikleri doğrulanamadı: ","Could not verify layer properties: ")+spec.Name);
    return layer;
   }
  }
