@@ -1,1 +1,1 @@
-Managed fixture only; no native Inventor speed claim. Rows=5094; bind + plan ms=41
+Managed fixture only; no native Inventor speed claim. Rows=5094; bind + plan ms=36

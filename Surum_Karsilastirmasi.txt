@@ -1,6 +1,8 @@
-﻿1.6.2 -> 1.6.3
-DwgExport.cs: ayrılmış footer/scroll/progress yerleşimi, süre, aşama bildirimi, sayılabilir ilerleme; AutoCAD işi bağımsız STA'ya alındı. Open da arayüzü pompalayan STA işiyle açılır.
-ExportProgress.cs yeni: düz ilerleme verisi, kuyruk, arayüze bildirim ve tamamlanmış iş parçacığından hata aktarımı.
-LayerWindow yalnız dışa aktarma bildirimi bağlama noktasında değişti.
-InventorEngine.cs, BomModel.cs, LayerBatchQueue.cs, çizime özel saklama ve diğer özellikler değişmedi.
-941 dahili kontrolde 10 font/dil yerleşimi, canlı saat, thread/apartment, hesaplanabilir ilerleme ve hata akışı kontrol edildi. Native Inventor/AutoCAD çağrıları bu kontrolde gerçek dosyada çalıştırılmadı.
+﻿1.6.3 -> 1.6.4
+AutoCAD süreç otomasyonu tamamen kaldırıldı. Her iki raporlu hata kaynağı olan Application/Blocks/ScaleEntity/SaveAs yolu yoktur.
+DwgExporter yalnız Inventor TranslatorAddIn.SaveCopyAs, başlık kontrolü ve dosya yayınlama yapar.
+Aç, UseShellExecute ile isteğe bağlı Windows dosya ilişkilendirmesini kullanır.
+Ölçek alanı/ParseScale/ScaleDrawing kaldırıldı; DWG sürümü INI'de doğrudan seçilir.
+ExportStaWorker.InvokeOn ile native Inventor çağrıları özgün arayüze gönderilir; dialog kendi STA mesaj döngüsünü korur.
+InventorEngine.cs/BomModel.cs/DrawingPlanStore.cs ve layer motoru değişmedi.
+Kontrollerde AutoCAD kurulumu/çalışması sorgulanmadı; native çağrı ve çıktı senaryoları kontrollü olarak temsil edildi.

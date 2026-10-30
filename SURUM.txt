@@ -1,14 +1,14 @@
-﻿Otomatik Layer 1.6.3 — Inventor 2027 / Windows x64 / .NET 10
+﻿Otomatik Layer 1.6.4 — Inventor 2027 / Windows x64 / .NET 10
 30 Ekim 2026
 
-DWG penceresi: kaydırılabilir üst alan, ayrı ilerleme/süre ve altta ayrılmış eşit düğmeler.
-DWG Oluştur / Aç / İptal kesilmeden görünür; font/DPI/dar ekran uyarlanır.
-Hareketli veya sayılabilir aşama ilerlemesi, tamamlanan/toplam ve gerçek süre.
-AutoCAD uzun işleri bağımsız STA iş parçacığında; arayüz saati çalışır.
-Inventor API çağrıları kendi arayüz iş parçacığında tutulur.
-İşlemde alanlar/düğmeler/çarpı kilitli; ilerleme alanı okunabilir.
-Başarı/hata sonunda saat durur; Aç yalnız oluşan dosyalar için açılır.
-Diğer 1.6.2 davranışları korunur.
+DWG oluşturma yalnız Inventor'un kendi çeviricisiyle yapılır.
+AutoCAD.Application, Blocks, nesne ölçekleme ve AutoCAD SaveAs kaldırıldı.
+AutoCAD kurulu/açık olma koşulu yoktur; ObjectDBX kullanılmaz.
+Serbest ölçek alanı kaldırıldı.
+DWG sürümü doğrudan Inventor INI seçeneğine yazılır; dosya başlığı kontrol edilir.
+Aç yalnız Windows'taki ilişkili DWG görüntüleyicisini kullanır; oluşturma için şart değildir.
+Süre penceresi ayrı STA'da canlıdır; Inventor çağrısı özgün UI thread'indedir.
+Önceki layer atama/kayıt/kapsam/görünüm özellikleri korunur.
 
-941 dahili kontrol ve önceki 428 alan/manifest kontrolü başarılı.
-Gerçek Inventor/AutoCAD dosyasında bu sürümün sonucu henüz canlı doğrulanmadı.
+Derleme, 428 alan/manifest ve 939 dahili kontrol başarılı.
+Gerçek eski ara DWG başlığı kontrol edildi. Yeni native çevirici çağrısı canlı doğrulanmadı.

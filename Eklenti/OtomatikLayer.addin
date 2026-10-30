@@ -3,7 +3,7 @@
   <ClassId>{F4354DD5-18C3-4DD8-AD54-476E5A48972E}</ClassId>
   <ClientId>{F4354DD5-18C3-4DD8-AD54-476E5A48972E}</ClientId>
   <DisplayName>Otomatik Layer</DisplayName>
-  <Description>BOM ile layer atama, renk/kalınlık, LAS kütüphanesi ve AutoCAD DWG aktarımı. Inventor 2027.</Description>
+  <Description>BOM ile layer atama, çizime özel LAS listesi ve Inventor'un kendi DWG çeviricisiyle dışa aktarma. Inventor 2027.</Description>
   <Assembly>OtomatikLayer.dll</Assembly>
   <OSType>Win64</OSType>
   <LoadAutomatically>1</LoadAutomatically>

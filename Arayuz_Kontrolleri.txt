@@ -1,4 +1,4 @@
-v1.6.3: 941 dahili kontrol başarılı. 10 font/dil senaryosunda footer sınırları; canlı STA beklemede arayüz zamanlayıcısı, süre, sayılabilir ilerleme, hata aktarımı ve eski davranışlar kontrol edildi. Native Inventor/AutoCAD çağrıları bu testte temsil edilmiştir; gerçek DWG sonucu değildir.
+v1.6.4: 939 dahili kontrol başarılı. AutoCAD/ölçek yolunun kaldırılması, native sürüm INI ve başlık kontrolü, özgün UI thread üzerinde çeviri + ayrı modal pencerede canlı süre, hatalar ve önceki layer davranışları kontrol edildi. Yeni SaveCopyAs çağrısı gerçek Inventor dosyasında bu testte çalıştırılmadı.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 BOM rows and geometric occurrence counts remain separate.
 BOM quantities keep their units and grouped instance count; 7000 mm is not 7000 occurrences.
@@ -373,19 +373,11 @@ Missing KOR is reported, not silently guessed.
 Standard CENTER is sourced from the actual LIN file.
 Custom RGB and lineweight persist in the drawing plan.
 Drawing-local layer library saves and reloads exact custom RGB.
-Free scale accepts comma/dot input without any unit conversion.
-Invalid scale rejected: 0
-Invalid scale rejected: -1
-Invalid scale rejected: NaN
-Invalid scale rejected: Infinity
-Invalid scale rejected: text
-Invalid scale rejected: 1e999
-DWG version values use the AutoCAD save format enum.
-Scale origin stays zero.
-Scale origin stays zero.
-Scale origin stays zero.
-Whole-drawing scale covers layout geometry and block references once, without double-scaling block definitions.
-Factor one does not transform entities.
+Selected DWG format goes directly to the Inventor translator INI: 2004
+Selected DWG format goes directly to the Inventor translator INI: 2007
+Selected DWG format goes directly to the Inventor translator INI: 2010
+Selected DWG format goes directly to the Inventor translator INI: 2013
+Selected DWG format goes directly to the Inventor translator INI: 2018
 Button fits: RGB 18, 52, 86
 Control remains in window: 
 Control remains in window: 
@@ -466,12 +458,12 @@ Clearing progress does not disable Export.
 Export is locked while an operation is already running.
 Export becomes available again after the operation ends.
 Resetting layers does not disable Export.
-Export notes match the two specified lines exactly.
+Custom scale input is removed.
 Open starts disabled before creation.
 All export actions are locked during creation.
 Export window cannot close while DWG is being created.
 Create leaves the window open and does not open AutoCAD.
-Create uses the typed scale factor.
+Create retains the selected Inventor DWG format.
 Open receives only created output files.
 Open is separate from creation and keeps the export window open.
 Changing export settings invalidates the previous Open action.
@@ -687,9 +679,15 @@ Export starts with zero elapsed time and zero progress.
 Export uses marquee when totals are unknown, counted progress for known work, a live elapsed clock and locked actions.
 Successful export finishes the bar and enables Open.
 Export clock stops when creation ends.
-Scale origin stays zero.
-Scale origin stays zero.
-Counted scaling reports exact visited layout-object totals and excludes block definitions.
+Export no longer exposes custom scaling or geometry post-processing.
+Actual Inventor-produced DWG from the failed old export has a valid native 2018 header.
+Mismatched native DWG format is rejected rather than mislabeled.
+Non-DWG output cannot be published as a valid drawing.
+Native dispatch test enables Open only after creation returns.
+Inventor translation stays on its original UI thread while a separate export dialog clock keeps updating through the blocking native call.
+Full native-dialog routing enables Open after the owner-thread translation returns.
+Actual modal ExportDrawing route keeps the dialog clock alive while invoking CAD translation only on the original UI thread.
+After closing the native-only export dialog, the main window and drawing plan remain intact.
 First use defaults to English when there is no saved preference.
 An explicit Turkish preference survives reload.
 An explicit English preference survives reload.
