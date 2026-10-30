@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -12,11 +12,14 @@ namespace OtomatikLayer {
   public static event Action LanguageChanged;
   public static string S(string tr,string en)=>English?en:tr;
   static readonly Dictionary<string,string[]> Words=new Dictionary<string,string[]> {
+   {"library",new[]{"Layer Kütüphanesi","Layer Library"}},
+   {"styleEdit",new[]{"Layer Özellikleri…","Layer Properties…"}},
+   {"export",new[]{"AutoCAD'e Gönder","Send To AutoCAD"}},
    {"brand",new[]{"Otomatik Layer","Automatic Layer"}},
    {"scan",new[]{"BOM Listesini Oku","Read BOM"}},
    {"assemblies",new[]{"Tek Kalem Montajlar","Keep Assemblies Together"}},
    {"auto",new[]{"Otomatik Layer Atama","Assign Layers Automatically"}},
-   {"reset",new[]{"Sıfırla","Reset"}},
+   {"reset",new[]{"Layerları Sıfırla","Reset Layers"}},
    {"groupTitle",new[]{"Layer Grupları","Layer Groups"}},
    {"unassigned",new[]{"Atanmayanlar","Unassigned"}},
    {"all",new[]{"Tümü","All"}},
@@ -101,7 +104,7 @@ namespace OtomatikLayer {
    {"planned",new[]{"{0} Ailesi Plana Eklendi. Çizime Yazmak İçin Uygula.","{0} Was Added To The Plan. Click Apply To Update The Drawing."}},
    {"removed",new[]{"Ailenin Planı Kaldırıldı. Çizimde Daha Önce Uygulanmış Layer Değiştirilmedi.","Assignment Removed From The Plan. Previously Applied Drawing Layers Were Kept."}},
    {"autoDone",new[]{"{0} otomatik layer ataması planlandı. Seçili montajlar bütün tutuldu.","{0} automatic layer assignments planned. Checked assemblies were kept whole."}},
-   {"resetDone",new[]{"Layer planı, seçimler ve isim geçmişi temizlendi. Çizimdeki layer'lar değiştirilmedi.","Layer plan, selections and name history cleared. Existing drawing layers were not changed."}},
+   {"resetDone",new[]{"Bu çizimin layer listesi ve atama planı temizlendi. Diğer çizimler değiştirilmedi.","This drawing's layer list and assignment plan were cleared. Other drawings were not changed."}},
    {"noBrowserNode",new[]{"Bu Kalemin Alt Montaj Düğümü Yok.","This Item Has No Subassembly Browser Node."}},
    {"browserFound",new[]{"Ailenin İlk Yerleşimi Inventor Ağacında Görünür Hâle Getirildi.","The First Family Occurrence Was Made Visible In The Inventor Browser."}},
    {"browserMissing",new[]{"Inventor Ağaç Düğümü Bulunamadı. Kaynak: {0}","Inventor Browser Node Not Found. Source: {0}"}},

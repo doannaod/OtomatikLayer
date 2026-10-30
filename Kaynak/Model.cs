@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -51,8 +51,13 @@ namespace OtomatikLayer {
  public sealed class LayerSpec {
   public string Name="";
   public int ColorIndex;
-  public string Line="Continuous";
-  public LayerSpec Clone(){return new LayerSpec{Name=Name,ColorIndex=ColorIndex,Line=Line};}
+  public string Line="Continuous",LinFile="";
+  public int? Rgb,Aci;
+  public double? WeightMm;
+  public Color EffectiveColor=>Rgb.HasValue?Color.FromArgb(unchecked((int)0xff000000)|Rgb.Value):Palette.Colors[ColorIndex];
+  public LayerSpec Clone()=>new LayerSpec{Name=Name,ColorIndex=ColorIndex,Line=Line,LinFile=LinFile,Rgb=Rgb,Aci=Aci,WeightMm=WeightMm};
+  public void Validate(){Names.CheckLayer(Name);if(ColorIndex<0||ColorIndex>=Palette.Colors.Length||Rgb<0||Rgb>0xffffff||Aci<1||Aci>255||WeightMm<0||WeightMm>2.11||WeightMm.HasValue&&!double.IsFinite(WeightMm.Value))throw new InvalidOperationException(I18n.S("Geçersiz layer özelliği.","Invalid layer property."));if(string.IsNullOrWhiteSpace(Line)||!Palette.Lines.Contains(Line)&&string.IsNullOrWhiteSpace(LinFile))throw new InvalidOperationException(I18n.S("Özel çizgi tipi için LIN dosyası seçin.","Select a LIN file for this custom linetype."));}
+
  }
  public sealed class LayerPlan {
   public readonly Dictionary<string,string> Assignments=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
@@ -60,7 +65,7 @@ namespace OtomatikLayer {
   public void Assign(string family, string name,int color,string line) {
    name=(name??"").Trim(); Names.CheckLayer(name);
    if(color<0||color>=Palette.Colors.Length)throw new InvalidOperationException(I18n.S("Geçersiz renk seçimi.","Invalid color selection."));
-   if(!Palette.Lines.Contains(line))throw new InvalidOperationException(I18n.S("Geçersiz çizgi tipi.","Invalid line type."));
+   if(string.IsNullOrWhiteSpace(line))throw new InvalidOperationException(I18n.S("Geçersiz çizgi tipi.","Invalid line type."));
    if(Styles.TryGetValue(name,out var old)) name=old.Name;
    Styles[name]=new LayerSpec{Name=name,ColorIndex=color,Line=line};
    Assignments[family]=name;

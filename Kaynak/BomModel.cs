@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -58,6 +58,6 @@ namespace OtomatikLayer {
    void Cut(PartNode n){string key=Key(n),target=Rules.Target(key);if(target==""){foreach(var child in n.Children)Cut(child);return;}if(!seen.Add(n.Id))return;if(!result.Model.Groups.TryGetValue(key,out var group)){group=new FamilyGroup{Key=key,Name=n.Parent==null?n.Name:n.FamilyName,WholeAssembly=n.IsAssembly};result.Model.Groups[key]=group;}group.Members.Add(n);}
    foreach(var root in source.Model.Roots)Cut(root);return result;
   }
-  public LayerPlan ExecutionPlan(ScanData execution){var result=new LayerPlan();foreach(var key in execution.Model.Groups.Keys){string name=Rules.Target(key);var style=Rules.Styles[name];result.Assign(key,name,style.ColorIndex,style.Line);}return result;}
+  public LayerPlan ExecutionPlan(ScanData execution){var result=new LayerPlan();foreach(var key in execution.Model.Groups.Keys){string name=Rules.Target(key);var style=Rules.Styles[name];result.Assign(key,name,style.ColorIndex,style.Line);result.Styles[name]=style.Clone();}return result;}
  }
 }

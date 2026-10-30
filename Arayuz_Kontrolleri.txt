@@ -1,4 +1,4 @@
-Otomatik Layer 1.5.2 — 558 dahili kontrol başarılı. Native saklama/atama bu kontrollerde temsil edilmiştir; gerçek model sonucu değildir.
+v1.6.1: 691 dahili kontrol başarılı. İki ayrı çizim deposu; B değişikliği/sıfırlaması A kaydını değiştirmiyor. Onay/iptal/kayıt hatası/eski kayıt geçişi kontrol edildi. Native AttributeSets çağrısı kontrollü depo ile temsil edilmiştir; gerçek Inventor dosyası sonucu değildir.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 BOM rows and geometric occurrence counts remain separate.
 BOM quantities keep their units and grouped instance count; 7000 mm is not 7000 occurrences.
@@ -65,6 +65,7 @@ UI assembly assignment covers same-family equipment in another group.
 Hidden checked rows are counted when filtering.
 Language switching preserves BOM checks, draft text and assignment rules.
 Language switching translates UI without rewriting BOM values.
+BOM grid keeps usable height at minimum size and large font.
 Button fits: Read BOM
 Control remains in window: scan
 Button fits: Expand All
@@ -73,8 +74,12 @@ Button fits: Collapse All
 Control remains in window: collapseAll
 Button fits: Assign Layers Automatically
 Control remains in window: auto
-Button fits: Reset
+Button fits: Reset Layers
 Control remains in window: reset
+Button fits: Layer Library
+Control remains in window: library
+Button fits: Send To AutoCAD
+Control remains in window: export
 Control remains in window: settings
 Button fits: Clear Selections
 Control remains in window: clearChecks
@@ -82,6 +87,8 @@ Control remains in window: grid
 Control remains in window: target
 Control remains in window: colors
 Control remains in window: lines
+Button fits: Layer Properties…
+Control remains in window: styleEdit
 Button fits: Add To Layer
 Control remains in window: add
 Button fits: Remove Assignment
@@ -98,6 +105,7 @@ Control remains in window: cancel
 Clear Selections does not remove the layer plan.
 Repeated BOM thumbnail requests reuse the cached image.
 The selected preview remains valid while scrolling beyond the thumbnail cache capacity.
+BOM grid keeps usable height at minimum size and large font.
 Button fits: BOM Listesini Oku
 Control remains in window: scan
 Button fits: Tümünü Aç
@@ -106,8 +114,12 @@ Button fits: Tümünü Daralt
 Control remains in window: collapseAll
 Button fits: Otomatik Layer Atama
 Control remains in window: auto
-Button fits: Sıfırla
+Button fits: Layerları Sıfırla
 Control remains in window: reset
+Button fits: Layer Kütüphanesi
+Control remains in window: library
+Button fits: AutoCAD'e Gönder
+Control remains in window: export
 Control remains in window: settings
 Button fits: Seçilenleri Temizle
 Control remains in window: clearChecks
@@ -115,6 +127,8 @@ Control remains in window: grid
 Control remains in window: target
 Control remains in window: colors
 Control remains in window: lines
+Button fits: Layer Özellikleri…
+Control remains in window: styleEdit
 Button fits: Layer'a Ekle
 Control remains in window: add
 Button fits: Atamayı Kaldır
@@ -135,6 +149,8 @@ Apply disables reset
 Apply disables expandAll
 Apply disables collapseAll
 Apply disables settings
+Apply disables export
+Apply disables library
 Apply disables grid
 Apply disables groups
 Apply disables target
@@ -159,8 +175,12 @@ Button fits: Tümünü Daralt
 Control remains in window: collapseAll
 Button fits: Otomatik Layer Atama
 Control remains in window: auto
-Button fits: Sıfırla
+Button fits: Layerları Sıfırla
 Control remains in window: reset
+Button fits: Layer Kütüphanesi
+Control remains in window: library
+Button fits: AutoCAD'e Gönder
+Control remains in window: export
 Control remains in window: settings
 Button fits: Seçilenleri Temizle
 Control remains in window: clearChecks
@@ -168,6 +188,8 @@ Control remains in window: grid
 Control remains in window: target
 Control remains in window: colors
 Control remains in window: lines
+Button fits: Layer Özellikleri…
+Control remains in window: styleEdit
 Button fits: Layer'a Ekle
 Control remains in window: add
 Button fits: Atamayı Kaldır
@@ -184,6 +206,7 @@ Control remains in window: cancel
 Result notice stays modal while controls remain locked.
 BOM results do not claim removed segment verification.
 Success and failure keep the BOM window and its plan.
+Export activates only after successful Apply.
 Finish activates only after success.
 Controls restore after native result: scan
 Controls restore after native result: auto
@@ -198,6 +221,8 @@ Apply disables reset
 Apply disables expandAll
 Apply disables collapseAll
 Apply disables settings
+Apply disables export
+Apply disables library
 Apply disables grid
 Apply disables groups
 Apply disables target
@@ -222,8 +247,12 @@ Button fits: Collapse All
 Control remains in window: collapseAll
 Button fits: Assign Layers Automatically
 Control remains in window: auto
-Button fits: Reset
+Button fits: Reset Layers
 Control remains in window: reset
+Button fits: Layer Library
+Control remains in window: library
+Button fits: Send To AutoCAD
+Control remains in window: export
 Control remains in window: settings
 Button fits: Clear Selections
 Control remains in window: clearChecks
@@ -231,6 +260,8 @@ Control remains in window: grid
 Control remains in window: target
 Control remains in window: colors
 Control remains in window: lines
+Button fits: Layer Properties…
+Control remains in window: styleEdit
 Button fits: Add To Layer
 Control remains in window: add
 Button fits: Remove Assignment
@@ -247,6 +278,7 @@ Control remains in window: cancel
 Result notice stays modal while controls remain locked.
 BOM results do not claim removed segment verification.
 Success and failure keep the BOM window and its plan.
+Export activates only after successful Apply.
 Finish activates only after success.
 Controls restore after native result: scan
 Controls restore after native result: auto
@@ -255,11 +287,12 @@ Controls restore after native result: collapseAll
 Controls restore after native result: cancel
 Controls restore after native result: target
 Both success and failure emit one result notice.
-Reset clears names and rules and returns to Unassigned instead of leaving an empty assigned filter.
+Confirmed reset clears only this drawing rules and library and returns to Unassigned.
 Finish closes only the add-in window without requiring or saving a document.
 5,094 native-shaped sibling rows bind and auto-plan without missing geometry or dropped families.
 Large flat BOM keeps all rows available through normal grid scrolling.
 Thumbnails load only for visible rows, not all 5,094 items.
+BOM grid keeps usable height at minimum size and large font.
 Button fits: BOM Listesini Oku
 Control remains in window: scan
 Button fits: Tümünü Aç
@@ -268,8 +301,12 @@ Button fits: Tümünü Daralt
 Control remains in window: collapseAll
 Button fits: Otomatik Layer Atama
 Control remains in window: auto
-Button fits: Sıfırla
+Button fits: Layerları Sıfırla
 Control remains in window: reset
+Button fits: Layer Kütüphanesi
+Control remains in window: library
+Button fits: AutoCAD'e Gönder
+Control remains in window: export
 Control remains in window: settings
 Button fits: Seçilenleri Temizle
 Control remains in window: clearChecks
@@ -277,6 +314,8 @@ Control remains in window: grid
 Control remains in window: target
 Control remains in window: colors
 Control remains in window: lines
+Button fits: Layer Özellikleri…
+Control remains in window: styleEdit
 Button fits: Layer'a Ekle
 Control remains in window: add
 Button fits: Atamayı Kaldır
@@ -305,8 +344,102 @@ Scope change does not delete plan assignments.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 Reset clears persisted assignments and layer history immediately.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
-Reopening after Reset stays empty.
+Reopening after Reset keeps the drawing plan empty; the library is separate.
 Unsupported stored plan version is rejected rather than silently cleared.
+The supplied cp1254 LAS imports more than 100 real layer definitions.
+LAS preserves ACI 32 and explicit zero lineweight; plot style Black is not treated as layer color.
+Missing KOR is reported, not silently guessed.
+Standard CENTER is sourced from the actual LIN file.
+Custom RGB and lineweight persist in the drawing plan.
+Drawing-local layer library saves and reloads exact custom RGB.
+Free scale accepts comma/dot input without any unit conversion.
+Invalid scale rejected: 0
+Invalid scale rejected: -1
+Invalid scale rejected: NaN
+Invalid scale rejected: Infinity
+Invalid scale rejected: text
+Invalid scale rejected: 1e999
+DWG version values use the AutoCAD save format enum.
+Scale origin stays zero.
+Scale origin stays zero.
+Scale origin stays zero.
+Whole-drawing scale covers layout geometry and block references once, without double-scaling block definitions.
+Factor one does not transform entities.
+Button fits: RGB 18, 52, 86
+Control remains in window: 
+Control remains in window: 
+Button fits: LIN Seç…
+Control remains in window: 
+Control remains in window: 
+Button fits: İptal
+Control remains in window: 
+Button fits: Kaydet
+Control remains in window: 
+Button fits: Yeni Layer
+Control remains in window: 
+Button fits: Düzenle
+Control remains in window: 
+Button fits: LAS İçeri Al…
+Control remains in window: 
+Control remains in window: 
+Button fits: Kapat
+Control remains in window: 
+Button fits: Layer Seç
+Control remains in window: 
+Button fits: Seç…
+Control remains in window: 
+Control remains in window: 
+Button fits: İptal
+Control remains in window: 
+Button fits: DWG Oluştur ve Aç
+Control remains in window: 
+Button fits: RGB 18, 52, 86
+Control remains in window: 
+Control remains in window: 
+Button fits: Select LIN…
+Control remains in window: 
+Control remains in window: 
+Button fits: Cancel
+Control remains in window: 
+Button fits: Save
+Control remains in window: 
+Button fits: New Layer
+Control remains in window: 
+Button fits: Edit
+Control remains in window: 
+Button fits: Import LAS…
+Control remains in window: 
+Control remains in window: 
+Button fits: Close
+Control remains in window: 
+Button fits: Select Layer
+Control remains in window: 
+Button fits: Browse…
+Control remains in window: 
+Control remains in window: 
+Button fits: Cancel
+Control remains in window: 
+Button fits: Create And Open DWG
+Control remains in window: 
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Two drawings import the same LAS but editing B cannot change A's stored library or assignment.
+Reset asks confirmation; No preserves the complete drawing state.
+If reset cannot be stored, the existing library stays intact.
+Confirmed reset clears B's persisted library, styles, assignments and target list immediately.
+Resetting B leaves drawing A byte-for-byte unchanged.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reopening A keeps its own imported layer library and assignments after B was reset.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reopening reset drawing B stays empty without resurrecting shared layers.
+A new drawing starts empty even when a legacy machine-wide library file exists.
+Pre-1.6.1 drawing styles migrate locally without reading the machine-wide library.
+TR resource library
+EN resource library
+TR resource styleEdit
+EN resource styleEdit
+TR resource export
+EN resource export
 TR resource brand
 EN resource brand
 TR resource scan

@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Addin Type="Standard">
   <ClassId>{F4354DD5-18C3-4DD8-AD54-476E5A48972E}</ClassId>
   <ClientId>{F4354DD5-18C3-4DD8-AD54-476E5A48972E}</ClientId>
   <DisplayName>Otomatik Layer</DisplayName>
-  <Description>Gerçek BOM satırlarını küçük resimleriyle gösterir; parçaları ve bütün montajları çizim layer'larına atar. Inventor 2027.</Description>
+  <Description>BOM ile layer atama, renk/kalınlık, LAS kütüphanesi ve AutoCAD DWG aktarımı. Inventor 2027.</Description>
   <Assembly>OtomatikLayer.dll</Assembly>
   <OSType>Win64</OSType>
   <LoadAutomatically>1</LoadAutomatically>

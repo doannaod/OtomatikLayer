@@ -1,5 +1,8 @@
-﻿1.5.1 -> 1.5.2
-Yeni DrawingPlanStore.cs: doğrulanan JSON veri modeli; çizime ait AttributeSet içinde transaction ile saklama. Dosya Save çağrısı yoktur.
-LayerWindow.cs: saklama/yükleme, yeniden taramada plan koruma, kalıcı Sıfırla ve dar Hedef Layer kutusu.
-InventorEngine.cs, BomReader.cs, BomModel.cs, LayerBatchQueue.cs değişmedi.
-558 dahili arayüz/plan kontrolü; saklama için native çağrı kontrollü depo ile temsil edildi. Canlı dosya sonucu değildir.
+﻿1.6.0 -> 1.6.1
+DrawingPlanSnapshot: Library alanı eklendi; eski çizimler kendi Styles kayıtlarıyla yerel geçer.
+LayerLibrary.Load/Save global tanım okuma/yazma yolları kaldırıldı. LIN içerik önbelleği değişmedi.
+LibraryWindow yalnız verilen çizim listesinin kopyasıyla çalışır; değişiklikleri aktif çizime callback ile yazar.
+LayerWindow listeyi Snapshot ile çizime saklar. Reset önce Yes/No, varsayılan No sorar.
+Reset ve kütüphane değişiklikleri kayda yazılamazsa mevcut bellek durumu korunur.
+InventorEngine.cs, BomModel.cs, DwgExport.cs ve toplu atama motoru değişmedi.
+Kontroller native AttributeSets çağrısını temsil eden bağımsız iki depoyla yürütüldü; canlı dosya sonucu değildir.

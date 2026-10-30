@@ -1,104 +1,84 @@
-﻿# Otomatik Layer 1.5.2 — Inventor 2027
+﻿# Otomatik Layer 1.6.1 — Inventor 2027
 
-## Bu sürüm
+## Kurulum
 
-Ana ekran, kaynak montajın gerçek **Model Data BOM** satırlarını okuyan açılır bir tabloya dönüştürüldü. Ayrı **Tek Kalem Montajlar** seçme adımı yoktur. Montajı veya parçayı aynı tabloda seçersiniz.
+1. Çiziminizi normal şekilde kaydedip Inventor'u kapatın.
+2. ZIP dosyasının tamamını bir klasöre çıkarın; Kur.cmd çalıştırın. Yönetici olarak açmanız gerekmez.
+3. Inventor 2027'de teknik resminizi açıp Otomatik Layer → Layer Ata komutunu kullanın. Başlık v1.6.1 olmalıdır.
+4. Sekme görünmüyorsa Tools → Add-Ins altında Otomatik Layer'ın Loaded ve Load Automatically durumunu kontrol edin.
 
-Sütunlar: **☐, Part Number, Thumbnail, BOM Structure, Unit QTY, QTY, Stock Number, Description, REV, Hedef Layer**.
+Kurulum eski eklenti dosyalarını yedekler. Çiziminizin kayıtlı layer planını ve çizime ait layer listesini silmez. Kaldırma için Inventor kapalıyken Kaldir.cmd kullanılır.
 
-Tablo verileri Inventor BOMRows/ChildRows ve ilgili model özelliklerinden okunur. Küçük resimler BOMRow.Thumbnail üzerinden, bulunamazsa modelin kayıtlı Thumbnail değerinden alınır. Parça adları tabloya normalleştirilmeden yazılır. Satırları gruplarken kullanılan ad ailesi kuralı arka planda korunur.
+## BOM ve atamalar
 
-Bu, Inventor'un BOM penceresine düğme ekleyen veya onu doğrudan gömen bir eklenti değildir. Gerçek BOM verilerini kullanan kendi tablomuzdur. BOM hücreleri salt okunurdur; modelin Part Number, miktar, Stock Number, açıklama ve revizyon değerleri bu programdan değiştirilmez. Kaynak BOM'un Structured/Parts Only seçenekleri veya aktif model durumu değiştirilmez.
+BOM Listesini Oku ile Model Data BOM ağacı okunur. Sütunlar: seçim, Part Number, Thumbnail, BOM Structure, Unit QTY, QTY, Stock Number, Description, REV, Hedef Layer. Montajları +/− ile açıp kapatabilirsiniz.
 
-## Güncelleme
+Kutularla bir veya birden fazla satırı seçin. Hedef Layer adını yazın veya listeden seçin; Layer'a Ekle deyin. Bir aileye verilen hedef, farklı gruplardaki aynı aileye de uygulanır. Bir montajı bütün olarak atarsanız alt parçaları o montajın layer'ında kalır; dışarıdaki aynı isimli parça ailesine karışmaz. Üst montaj atamasını kaldırmadan iç parçalara ayrı atama yapılamaz.
 
-1. Çiziminizi kaydedip Inventor'u kapatın. Çalışan atama işlemini kurulum için kesmeyin.
-2. ZIP'in tamamını klasöre çıkarın ve **Kur.cmd** çalıştırın. Yönetici olarak açmanız gerekmez.
-3. Inventor 2027'de IDW/DWG teknik resmi açın.
-4. **Otomatik Layer → Layer Ata** düğmesini kullanın. Pencere başlığında **v1.5.2** görünmelidir.
+Otomatik atama kullanacaksanız bütün kalacak makineleri/montajları önce işaretleyin. Otomatik Layer Atama bunları bütün tutar; kalan parçaları ailelerine göre ayrı hedeflere alır. Satın alma durumu veya parça şekline göre makine tahmini yapılmaz.
 
-İngilizce seçiliyse sekme Automatic Layer, komut Assign Layers olarak görünür. Sekme yoksa Tools → Add-Ins altında Otomatik Layer için Loaded ve Load Automatically durumunu kontrol edin.
+Atanmayanlar / Atananlar / Tümü ve layer filtreleri vardır. Arama; Part Number, Stock Number, Description ve REV alanlarına bakar. Bir üst montaj kısmen atanmışsa Karma görünür. Üst satırlar filtrede bağlamı korumak için gösterilebilir. Miktarlar yerleşim sayısıyla karıştırılmaz; BOM'un birimli QTY/Unit QTY değerleri olduğu gibi gösterilir.
 
-Kurulum mevcut eklentiyi `%APPDATA%\Autodesk\Inventor 2027\Addins\OtomatikLayer` altında günceller. Önceki kurulum `%LOCALAPPDATA%\OtomatikLayer\Yedekler` altına taşınır; çizim dosyalarına dokunulmaz. Kaldırmak için Inventor kapalıyken Kaldir.cmd kullanılır.
+Uygula gerçek çizgi atamasını yapar. İşlemde kontroller kilitlenir; süre ve ilerleme görünür. Toplu atama motoru korunur; kaldırılmış olan çizgi geri-okuma/son-kontrol turu eklenmez. Gerçek API hatalarında transaction geri alınır. Başarıdan sonra Bitir yalnız eklenti penceresini kapatır. Çizimi kaydetmez.
 
-## Kullanım
+## Renk ve layer özellikleri
 
-1. **BOM Listesini Oku** deyin. IDW/DWG görünüşlerinin kaynak modelleri ve Model Data BOM satırları okunur. Aynı kaynak montajın birden fazla görünüşü varsa BOM listesi görünüş sayısıyla çoğaltılmaz.
-2. Montajın yanındaki **+/−** kutusuyla içini açıp kapatın. Tümünü Aç ve Tümünü Daralt düğmeleri de vardır. Üste ana montajı bütün olarak seçebilmeniz için bir kaynak montaj satırı eklenir; bu satırın QTY değeri bir kaynak montajı temsil eder.
-3. Soldaki kutularla istediğiniz montajları veya parçaları işaretleyin. Son tıklanan öğenin resmi sağ altta da gösterilir.
-4. Alttaki **Hedef Layer** alanına isim yazın veya bu oturumda oluşturduğunuz isimlerden seçin. Renk ve çizgi tipini seçip **Layer'a Ekle** deyin. Bu işlem henüz çizime yazmaz; planı hazırlar. Hiç kutu işaretli değilse yalnız seçili satıra uygulanır.
-5. **Uygula**, planı çizime yazar. Toplu atama motoru 1.4.0'daki gibi aynı görünüş ve layer için en fazla 256 segmentlik gruplar kullanır. Kaldırılan çizgi geri okuma ve son doğrulama turu yeniden eklenmedi.
-6. Sonuç bildirimini Tamam ile kapatın. Başarılı işlemde **Bitir** aktif olur; yalnız eklenti penceresini kapatır. Çizimi kaydetmez ve teknik resmi kapatmaz. Çizimi siz kaydedip normal DWG dışa aktarma yönteminizle devam edin.
+Hızlı renk listesindeki Özel Renk seçeneği Windows'un hazır renk penceresini açar. Layer Özellikleri düğmesinde de renk kutusuna basarak özel RGB renk seçebilirsiniz.
 
-Hedef Layer sütunu mevcut planı gösterir; yeni isim yazma ve çoklu atama alttaki Hedef Layer alanı ve Layer'a Ekle ile yapılır. Sütunlar elle genişletilebilir ve yeniden sıralanabilir. Dar pencerede bütün sütunlara yatay kaydırmayla ulaşılır.
+Layer Özellikleri; ad, renk, çizgi tipi ve kalınlık (mm) alanlarını açar. LIN Seç düğmesi bir .LIN dosyasındaki çizgi tipi tanımlarını listeye getirir. Seçilen dosya içerik adresli Lin önbelleğine kopyalanır. Kaynak dosyanın daha sonra silinmesi mevcut yerel kopyayı bozmaz. Metin/şekil içeren karmaşık LIN tanımlarının tüm uyarlamaları bu sürümde canlı doğrulanmadı; Inventor API bir tanımı kabul etmezse işlem hata verir ve geri alınır.
 
-## Montaj ve aile sahipliği
+Aynı hedef layer'ın özellikleri o layer'ı paylaşan bütün aileler için ortaktır. Bir atama veya özellik değişikliği, önceki başarılı atama durumunu geçersiz kılar: AutoCAD'e Gönder açılmadan önce yeniden Uygula gerekir.
 
-- Ana montaja layer verirseniz bütün alt yerleşimleri o layer'a gider.
-- Bir makine, pompa veya vana montajına layer verirseniz aynı ailedeki montajlar bütün tutulur; iç parçaları ayrı aile atamalarına karışmaz.
-- Bir flanşa layer vermek, farklı borulama gruplarındaki aynı ad ailesinden flanşları çap farklarından bağımsız birlikte atar. Tablo satırları ölçülerine göre ayrı görünmeye devam eder; hedefleri ortak olur.
-- Bir makinenin içindeki flanş, dışarıdaki flanş ailesinin layer'ından etkilenmez; atanmış üst montajın layer'ı önceliklidir.
-- Atanmış bir üst montajın içindeki parçayı ayrı atamak istiyorsanız önce üst montajın atamasını kaldırın. Program çakışmayı sessizce yok saymaz; hangi üst layer'ın geçerli olduğunu bildirir.
-- Aynı işlemde bir montajı ve altındaki parçaları işaretlerseniz montaj bütün olarak ele alınır; alt parçalar iki defa yazılmaz.
-- BOM Structure yalnız gösterilir. Purchased/Normal gibi yapı değerlerinden ekipman türü veya bütün tutulacak montaj tahmin edilmez.
+## Çizime ait layer listesi ve LAS
 
-## Otomatik atama
+Layer Kütüphanesi düğmesindeki liste yalnız açık çizime aittir. Yeni Layer, Düzenle ve LAS İçeri Al işlemleri sadece bu çizimin listesine yazılır. Yeni bir çizim hazır layer listesi olmadan başlar; LAS yükleyebilir veya elle layer oluşturabilirsiniz. Aynı LAS farklı çizimlere ayrı ayrı yüklenebilir.
 
-**Bütün kalmasını istediğiniz montajları önce kutularından işaretleyin**, sonra Otomatik Layer Atama deyin. İşaretli montajlara bütün olarak birer otomatik layer verilir. Kalan atanmamış parça aileleri Layer1, Layer2… ile tamamlanır. Arama ve filtre, otomatik atamanın kapsamını daraltmaz. İşaretli montajların dışında önceden atanmış aileler korunur.
+Elle oluşturulan layer'lar, LAS'tan alınan layer'lar, renkler, kalınlıklar ve çizgi tipleri çizimin kendi AttributeSets kaydındaki Library alanında saklanır. Pencere kapatılıp açıldığında bu çizimin listesi geri gelir. Başka çizimde aynı isimli layer'ın rengini değiştirmek veya listeyi sıfırlamak bu çizimi değiştirmez.
 
-Bir üst montajı yeni atamak, onun altındaki önceki aile kurallarından önceliklidir. Alt kurallar bellekte tutulur; üst atama kaldırılırsa yeniden geçerli olur. Montaj işaretlemeden otomatik atama yaparsanız montaj içleri de parça aileleri olarak ele alınır; program hangi montajın makine olduğunu isim veya satın alma durumundan tahmin etmez.
+1.6.0'daki ortak Layers.json dosyası artık okunmaz veya yazılmaz. Eski dosya silinmez. Önceki sürümlerde çizimin içine kaydedilmiş atamalar ve özellikler korunur; eski çizim kaydında ayrı Library alanı yoksa sadece o çizimin kayıtlı Styles listesi yerel listeye aktarılır. Sadece eski ortak listede bulunan ve çizime kaydedilmemiş layer'lar için LAS'ı bu çizimde bir kez daha içeri alın. Diğer çizimler otomatik doldurulmaz.
 
-## Filtreler ve sıfırlama
+LIN dosyalarının içerik adresli kopyaları bilgisayarda önbellekte tutulabilir; bu dosyalar değiştirilmez ve paylaşılan bir layer tanımı listesi oluşturmaz. Layerları Sıfırla, başka çizimlerin ihtiyaç duyduğu LIN önbellek dosyalarını silmez.
 
-- **Atanmayanlar:** henüz hedefi olmayan satırları gösterir. Atadığınız parçalar ve aynı ailedeki diğer satırlar buradan çıkar.
-- **Atananlar:** en az bir atanmış alt yerleşimi bulunan satırları gösterir.
-- **Tümü:** bütün BOM satırlarını, salt okunur sanal veya eşleşmeyen satırlar dahil gösterir.
-- Soldaki layer adları o layer'a ait satırları gösterir.
-- Hiyerarşiyi kaybetmemek için eşleşen satırların üst montajları bağlam olarak gösterilebilir. Bir montajın alt parçaları farklı layer'lardaysa veya kısmen atanmışsa Hedef Layer **Karma** görünür. Bu, tek bir montaj layer'ı atandığı anlamına gelmez.
-- Arama Part Number, Stock Number, Description ve REV alanlarında çalışır; sonuç yolu açılır.
-- Çoklu seçim kutuları filtre ve daraltma değişince korunur. Gizlenen seçili satır sayısı altta belirtilir. Toplu işlemden sonra kutular temizlenir.
-- **Seçilenleri Temizle** kutuları boşaltır; layer planını kaldırmaz.
-- **Atamayı Kaldır** seçili satırların aile/montaj kurallarını plandan kaldırır. Daha önce çizime yazılmış layer'ları geri taşımaz.
-- **Sıfırla**, layer planını, isim geçmişini ve seçim kutularını temizler; Atanmayanlar görünümüne döner. Çizimdeki layer'ları değiştirmez.
-- Yeniden BOM okuma veya sayfa kapsamı değişikliği planı temizlemez. Plan yalnız Sıfırla ile tümüyle temizlenir; Atamayı Kaldır yalnız seçilen aileyi kaldırır. Yeni bir çizimde plan boş başlar; bu eklentiyle saklanmış plan varsa yeniden yüklenir.
+LAS İçeri Al şu alanları kullanır:
 
-## Miktarlar ve resimler
+- Layer adı
+- ACI veya RGB renk
+- Açıkça tanımlı çizgi kalınlığı; LAS'taki default değeri Varsayılan olarak kalır
+- Aynı klasörde veya kurulu AutoCAD 2027 standart LIN dosyalarında bulunan çizgi tipi
 
-Unit QTY ve QTY değerleri BOM API'sinin verdiği metinlerdir. Borunun toplam uzunluğu adet gibi yorumlanmaz; örneğin 7000 mm bir miktar/uzunluktur. Bir BOM satırının temsil ettiği gerçek yerleşimler ayrıca çizim bağlantısı için tutulur. Üst montajın altında görünen miktarlar elle üst montaj adediyle çarpılmaz.
+Yüzdelik, plot style, görünürlük/dondurma/kilit ve CTB/STB ayarları alınmaz. ACET-LAYISO dosyası bir izolasyon durumu taşısa bile bu durum çiziminize uygulanmaz. Layer'lar normal görünür/çizdirilebilir hedefler olarak oluşturulur.
 
-Thumbnail sütunundaki resimler yalnız görünür satırlarda okunur ve sınırlı bellekte tutulur; bütün modeller birden açılmaz veya yeniden görüntülenmez. Kaynakta resim yoksa boş küçük resim ve sağ altta Önizleme Bulunamadı gösterilir. Modelde bulunmayan revizyon/açıklama gibi alanlar uydurulmaz.
+Bulunamayan çizgi tipinde Continuous kullanıldığı, layer adıyla birlikte bildirilir ve rapora yazılır. Sonradan Layer Özellikleri → LIN Seç ile doğru tanımı ekleyebilirsiniz. 0 ve Defpoints hedef olarak alınmaz. Aynı isim varsa Güncelle / Mevcutları Koru / İptal seçenekleri sunulur.
 
-Sanal veya aktif çizim kaynağında karşılığı bulunmayan BOM satırları Tümü görünümünde salt okunur kalır. Eşleşmeyen gerçek satır sayısı tarama notunda belirtilir. Bir yerleşim birden fazla BOM satırına belirsiz biçimde eşleşirse okuma durur. İlgili model durumları uyuşmuyorsa değiştirilmeden hata açıklanır.
+Gönderilen ACET-LAYISO.las üzerinde 108 kayıt okundu: 106 layer alınabiliyor. 0 ve Defpoints atlanıyor. V-KORKULUK satırındaki KOR çizgi tanımı verilen dosyada yok; Continuous karşılığı bildirilir. Standart CENTER, HIDDEN, PHANTOM ve ACAD_ISO07W100 tanımları kurulu acadiso.lin dosyasından bulunuyor.
 
-## Korunan işlevler ve sınırlar
+## Çizimin planının saklanması
 
-Türkçe/English seçimi dişli düğmesindedir. Dosya ve BOM verileri çevrilmez; uygulama yazıları çevrilir. Dil tercihi saklanır. Layer atama planı ve isim geçmişi açık çizimin kendi AttributeSets kaydında saklanır ve pencere yeniden açıldığında yüklenir.
+Çizime ait layer listesi, layer eşleştirmeleri, renk/kalınlık/çizgi tipi, kutular, açık dallar ve hedef metni çizimin AttributeSets kaydında tutulur. Pencere kapanırken ve plan işlemlerinden sonra güncellenir. Pencere yeniden açılınca BOM ve plan geri gelir. Yeniden BOM okuma veya sayfa kapsamı değişikliği eşleştirmeleri silmez.
 
-Renkler, çizgi tipi, ortak layer özellikleri, Ağaçta Bul, ilerleme dosyası, süre, hata halinde transaction geri alma ve Bitir davranışı korunmuştur. İşlem sırasında bütün düğmeler kilitlenir. Tek bir uzun Inventor API çağrısında pencere yenilemesi gecikebilir; son ulaşılan aşama ilerleme kaydında bulunur.
+Çizimi dosya olarak normal şekilde kaydetmelisiniz. Eklenti kendiliğinden Save yapmaz; değişiklikleri kaydetmeden çizimi kapatıp atarsanız plan da diske yazılmaz. LIN dosyaları çizime gömülmez; çizim başka bilgisayara taşınırsa ilgili LIN dosyalarının da bulunması gerekir. Eksik dosyada sessiz bir çizgi tipi değişikliği yapılmaz; hata bildirilir.
 
-Ölçüler, notlar, antet, taramalar ve elle çizilmiş eskizler parça ailelerine dahil edilmez. IPT/IAM kaynakları desteklenir; IPN desteklenmez. Birden çok farklı model durumu aynı kaynak için birlikte işlenmez. Çizim otomatik kaydedilmez. DWG çeviricisinin veya AutoCAD'in layer/plot ayarları değiştirilmez.
+**Layerları Sıfırla** önce onay sorar. Varsayılan seçim Hayır'dır. Evet derseniz yalnız açık çizimin layer listesi, atama kuralları, özellikleri, hedef isimleri ve kutuları temizlenir. Diğer açık/kapalı çizimlere, LAS kaynak dosyasına veya eski ortak liste dosyasına dokunulmaz. Kayıt başarısız olursa mevcut liste ve plan bellekte de silinmez. Sıfırlanan çizim yeniden açıldığında eski listesi geri gelmez; değişikliği dosyada korumak için çizimi normal şekilde kaydedin.
 
-**LAS kütüphane içe aktarma bu sürüme eklenmedi; örnek LAS dosyası henüz sağlanmadı.** Layer isimleri mevcut alt açılır listede oluşturulup yeniden seçilir. Inventor'un bütün BOM düzenleme komutları veya özel sütun ayarları klonlanmadı; onaylanan sekiz BOM alanı kullanılır.
+Bu işlem programın kayıtlı listesini ve planını temizler. Daha önce Uygula ile çizgi nesnelerine verilmiş gerçek layer'ları silmez veya nesneleri başka layer'a geri taşımaz. Onay mesajı bunu da açıklar.
 
-## Raporlar ve durum
+Seçilenleri Temizle yalnız seçim kutularını boşaltır. Atamayı Kaldır yalnız seçilen aile/montaj kuralını plandan kaldırır; geçmişte çizime yazılmış nesneleri eski layer'ına taşımaz.
 
-```text
-%LOCALAPPDATA%\OtomatikLayer\Raporlar\
-%LOCALAPPDATA%\OtomatikLayer\Ayarlar.json
-```
+## AutoCAD'e Gönder
 
-Bu paket Inventor 2027 API'sine karşı derlendi. BOM satırı/yerleşim eşleştirmesi, aile/üst montaj önceliği, filtreler, miktar metinleri, büyük liste, çoklu seçim, dil ve işlem durumları dahili kontrollerden geçti. Kontrollü 5.094 satırlık veri kullanıldı; bu gerçek Inventor performans ölçümü değildir. **1.5.2'ın gerçek modelde BOM okuma ve atama işlemi henüz canlı doğrulanmadı.** Paket ekranları Örnek Veriler olarak işaretlenmiş kontrollü arayüz görüntüleridir.
+Bu düğme yalnız başarılı Uygula işleminden sonra açılır. Gönder penceresinde çıktı dosyası, DWG biçimi (2018/2013/2010/2007/2004) ve serbest ölçek katsayısı seçilir. Birim seçimi, CTB/STB dosyası ve siyah-beyaz dönüşümü yoktur.
 
-Kaynak kodu Kaynak klasöründedir. Inventor'un kendi BOM penceresine gömme veya model özelliklerini düzenleme yapılmamıştır.
+Ölçek 1, Inventor'un normal DWG çevirici çıktısını değiştirmez. 0,001 çıktı geometrisini 1000 kat küçültür; 1000 ise 1000 kat büyütür. Antet dahil layout geometrisi ve blok yerleşimleri sıfır noktası çevresinde ölçeklenir. Blok tanımları ayrıca ölçeklenmez; çift ölçekleme yapılmaz. Paper-space viewport nesneleri ölçekleme dışında tutulur. Layer çizgi kalınlıkları ölçek katsayısıyla çarpılmaz. Birim dönüştürme yapılmaz; yalnız geometrik katsayı uygulanır. Ölçülendirmeler native AutoCAD ScaleEntity davranışıyla taşınır.
 
-## 1.5.2 — Çizime bağlı kalıcı plan
+Inventor DWG çeviricisinden alınan dosya ayrı bir AutoCAD oturumunda açılır. ACI renk numaraları ve seçili RGB/kalınlıklar bu çıktıda korunacak şekilde yazılır. Mevcut AutoCAD oturumunuzdaki kullanıcı çizimlerine işlem yapılmaz. Sonuç seçilen DWG biçiminde kaydedilir ve AutoCAD'de açık bırakılır. Kurulu, lisansı kullanılabilir ve COM kaydı çalışan AutoCAD gerekir.
 
-Layer atamaları, renk/çizgi tipi ayarları, layer isim listesi, seçim kutuları, açılmış montaj dalları, son hedef kutusu ve sayfa kapsamı çizimin içinde tutulur. Pencere kapanırken son durum yazılır; atama, kaldırma, otomatik atama ve Sıfırla sonrasında da kayıt güncellenir. Çizime atamayı uygulamamış olsanız bile hazırladığınız plan korunur. Pencere tekrar açıldığında kayıtlı plan ve BOM otomatik yüklenir.
+Birden fazla sayfa nedeniyle birden fazla DWG oluşursa hepsi işlenir; hedef adının yanına _01, _02 vb. eklenir. Bu isimler zaten varsa başka bir çıktı adı seçmeniz istenir. Bir sayfa işlemi hata verirse kalan sayfalar başarılı gibi gösterilmez. Ara dosyaların yeri hata raporunda bulunur. Kaynak çizimin üzerine yazılması engellenir.
 
-**Çizim dosyasını normal şekilde kaydedin.** Bu kayıt çizimi değiştirilmiş duruma getirir; eklenti dosyayı kendiliğinden diske kaydetmez. Çizimi kaydetmeden kapatıp değişiklikleri atarsanız plan da diske kaydedilmez. Başka çizimlere bu çizimin planı taşınmaz; Farklı Kaydet ile oluşturulan kopya kayıtlı planı da içerir.
+## Kontrol durumu
 
-Sıfırla kayıtlı planı ve isim geçmişini de boşaltır. Seçilenleri Temizle yalnız kutucukları temizler; layer atamalarını silmez. Eski 1.5.1 pencerelerinde kaybolmuş bellekteki planlar bu güncellemeyle geriye dönük kurtarılamaz.
+Inventor 2027 API'sine karşı .NET 10 x64 derleme başarılı. 428 mevcut alan/manifest kontrolü ve 691 dahili arayüz/özellik kontrolü geçti. Gerçek LAS dosyası üzerinde okuma ve LIN eşleştirmesi yapıldı. TR/EN, büyük yazı, minimum pencere, kayıt geri yükleme, çizime ait layer listesi, iki çizimin bağımsızlığı, onaylı sıfırlama, kayıt hatasında koruma, eski çizim planıyla uyumluluk, export düğmesi kilidi ve ölçekleme mantığı kontrol edildi.
 
-Hedef Layer giriş kutusu kompakt genişliktedir; açılır liste oku girişin hemen yanındadır.
+Native Inventor atama, yeni lineweight/custom LIN yazımı ve Inventor → AutoCAD DWG son işlemi bu sürümde gerçek çizim üzerinde henüz canlı doğrulanmadı. Ölçekleme testleri AutoCAD benzeri kontrollü nesnelerle yapıldı; gerçek DWG sonucu veya native performans ölçümü değildir. Paket ekranlarının ana BOM verileri örnektir; layer kütüphanesi ekranı verilen LAS'tan okunan isimleri içerir.
 
-Dahili arayüz testinde kapat/aç, otomatik BOM yükleme, renk/çizgi tipi, isim geçmişi, taslak metin, kutucuklar, tekrar tarama, kapsam değişimi ve Sıfırla sonrası yeniden açma kontrol edildi. Bu kontrollerde çizim AttributeSets çağrıları kontrollü saklama ile temsil edilmiştir. Yerel Inventor API imzalarına karşı derlenmiştir; gerçek çizimi kaydedip yeniden açmada henüz canlı doğrulanmadı.
+
+1.6.1 kontrolünde aynı LAS iki bağımsız çizim kaydına yüklendi. B'nin rengi değiştirilip B sıfırlandı; A'nın kayıt metni değişmedi. A tekrar açıldığında listesi ve atamaları korundu; B tekrar açıldığında boş kaldı. Hayır yanıtı, kayıt hatası, eski ortak dosyanın yeni çizime sızmaması ve eski çizime ait kayıtların yerel geçişi de kontrol edildi. Bu kontrollerde native AttributeSets çağrıları ayrı kontrollü depolarla temsil edildi; gerçek Inventor dosyası üzerinde canlı doğrulama iddiası değildir.

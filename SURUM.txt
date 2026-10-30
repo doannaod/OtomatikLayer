@@ -1,11 +1,16 @@
-﻿Otomatik Layer 1.5.2 — Inventor 2027
+﻿Otomatik Layer 1.6.1 — Inventor 2027 / Windows x64 / .NET 10
 30 Ekim 2026
 
-Çizimin AttributeSets verisinde kalıcı layer planı.
-Pencere kapat/aç işleminde atamalar, isimler, renk/çizgi tipi ve seçimler geri gelir.
-Yeniden BOM okuma ve kapsam değişikliği planı silmez.
-Sıfırla kalıcı planı ve isim geçmişini de temizler.
-Hedef Layer kutusu 450 tasarım pikseline kısaltıldı.
-Çizim otomatik diske kaydedilmez; normal Kaydet işlemi gereklidir.
-1.5.1 layer düzeltmesi ve çizgi atama motoru korunmuştur.
-Dahili kontroller başarılı; gerçek Inventor dosyasında kalıcı kayıt henüz canlı doğrulanmadı.
+Layer listesi ve özellikleri artık her çizimin kendi kaydında.
+LAS yükleme, elle ekleme/düzenleme veya sıfırlama diğer çizimleri etkilemez.
+Yeni çizim boş başlar. Eski ortak Layers.json otomatik yüklenmez/yazılmaz/silinmez.
+Çizime önceden kaydedilmiş atamalar korunur.
+Layerları Sıfırla onay ister; varsayılan Hayır.
+Onay yalnız açık çizimin listesini ve planını temizler.
+Önceden gerçek çizgilere uygulanmış layer'ları geri taşımaz.
+Kayıt hatası olursa mevcut liste korunur.
+Çizimi normal şekilde kaydetmek gerekir; otomatik dosya Save yapılmaz.
+
+691 dahili arayüz/alan kontrolü ve mevcut 428 kontrol başarılı.
+İki çizimin bağımsızlığı, sıfırlama/iptal/kayıt hatası ve eski kayıt geçişi kontrol edildi.
+Native Inventor/AutoCAD dışa aktarım bu sürümde canlı doğrulanmadı.

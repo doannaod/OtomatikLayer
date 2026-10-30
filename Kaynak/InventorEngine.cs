@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -204,16 +204,17 @@ namespace OtomatikLayer {
    return result;
   }
   Inv.Layer GetLayer(LayerSpec spec) {
-   Names.CheckLayer(spec.Name);Inv.Layer layer=null;
+   spec.Validate();Inv.Layer layer=null;
    foreach(Inv.Layer existing in drawing.StylesManager.Layers)if(existing.Name.Equals(spec.Name,StringComparison.OrdinalIgnoreCase)){layer=existing;break;}
    if(layer==null)layer=(Inv.Layer)drawing.StylesManager.Layers[1].Copy(spec.Name);
    if(layer.StyleLocation==Inv.StyleLocationEnum.kLibraryStyleLocation)layer=(Inv.Layer)layer.ConvertToLocal();
    // AutomaticColor accepts only True. Setting Color selects explicit color itself.
    layer.Visible=true;layer.Plot=true;
-   var c=Palette.Colors[spec.ColorIndex];layer.Color=app.TransientObjects.CreateColor(c.R,c.G,c.B);
+   var c=spec.EffectiveColor;layer.Color=app.TransientObjects.CreateColor(c.R,c.G,c.B);
    var line=Inv.LineTypeEnum.kContinuousLineType;
    switch(spec.Line){case "Dashed":line=Inv.LineTypeEnum.kDashedLineType;break;case "Hidden":line=Inv.LineTypeEnum.kDashedHiddenLineType;break;case "Chain":line=Inv.LineTypeEnum.kChainLineType;break;case "Dotted":line=Inv.LineTypeEnum.kDottedLineType;break;}
-   layer.LineType=line;
+   if(!string.IsNullOrEmpty(spec.LinFile)){if(!File.Exists(spec.LinFile))throw new FileNotFoundException(I18n.S("LIN dosyası bulunamadı.","LIN file not found."),spec.LinFile);layer.SetCustomLineType(spec.LinFile,spec.Line,true);}else layer.LineType=line;
+   if(spec.WeightMm.HasValue)layer.LineWeight=spec.WeightMm.Value/10.0;
    return layer;
   }
  }
