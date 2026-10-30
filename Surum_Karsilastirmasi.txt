@@ -1,8 +1,10 @@
-﻿1.6.0 -> 1.6.1
-DrawingPlanSnapshot: Library alanı eklendi; eski çizimler kendi Styles kayıtlarıyla yerel geçer.
-LayerLibrary.Load/Save global tanım okuma/yazma yolları kaldırıldı. LIN içerik önbelleği değişmedi.
-LibraryWindow yalnız verilen çizim listesinin kopyasıyla çalışır; değişiklikleri aktif çizime callback ile yazar.
-LayerWindow listeyi Snapshot ile çizime saklar. Reset önce Yes/No, varsayılan No sorar.
-Reset ve kütüphane değişiklikleri kayda yazılamazsa mevcut bellek durumu korunur.
-InventorEngine.cs, BomModel.cs, DwgExport.cs ve toplu atama motoru değişmedi.
-Kontroller native AttributeSets çağrısını temsil eden bağımsız iki depoyla yürütüldü; canlı dosya sonucu değildir.
+﻿1.6.1 -> 1.6.2
+LayerWindow: export onayı/erişimi, bekleyen atama imzası, okuma kilidi/uyarısı, kapsam doğrulaması, yeni düzen, büyütülmüş önizleme, ağaç girintisi, eşit footer alanları.
+DwgExport: oluşturma ve açma ayrı callback; arka planda son işlem, dosya listesinin dönüşü.
+ViewPreferences.cs: kullanıcıya ait pencere/kolon görünümünün atomik kaydı ve ekran/DPI uyarlaması.
+DrawingPlanSnapshot: AppliedPlanSignature, ExplicitApplyRequest ve BomReadCount geriye uyumlu ek alanlar.
+I18n: ilk kullanım İngilizce, mevcut dil tercihi korunur.
+Palette.NativeLines: 15 gerçek standart API çizgi tipi. GetLayer yalnız enum eşleştirmesini genişletir.
+LibraryWindows: LIN/LAS için 500 ms ToolTip; BomImages önizleme çözünürlüğü artırıldı.
+InventorEngine.Apply, BomModel ve LayerBatchQueue motorları değişmedi. Çizgi geri okuma/son kontrol eklenmedi.
+Kontroller native AttributeSets/AutoCAD karşılığı temsil edilerek yapıldı; gerçek Inventor/DWG sonucu değildir.

@@ -108,6 +108,9 @@ namespace OtomatikLayer {
  public static class Palette {
   public static readonly string[] Names={"Siyah","Beyaz","Kırmızı","Sarı","Yeşil","Camgöbeği","Mavi","Magenta","Turuncu","Gri"};
   public static readonly Color[] Colors={Color.Black,Color.White,Color.Red,Color.Yellow,Color.Lime,Color.Cyan,Color.Blue,Color.Magenta,Color.FromArgb(255,128,0),Color.Gray};
-  public static readonly string[] Lines={"Continuous","Dashed","Hidden","Chain","Dotted"};
+  public static readonly Dictionary<string,Inventor.LineTypeEnum> NativeLines=CreateLines();
+  public static readonly string[] Lines=NativeLines.Keys.ToArray();
+  static Dictionary<string,Inventor.LineTypeEnum> CreateLines(){var result=new Dictionary<string,Inventor.LineTypeEnum>(StringComparer.OrdinalIgnoreCase){{"Continuous",Inventor.LineTypeEnum.kContinuousLineType},{"Dashed",Inventor.LineTypeEnum.kDashedLineType},{"Hidden",Inventor.LineTypeEnum.kDashedHiddenLineType},{"Chain",Inventor.LineTypeEnum.kChainLineType},{"Dotted",Inventor.LineTypeEnum.kDottedLineType}};foreach(var value in Enum.GetValues<Inventor.LineTypeEnum>()){if(value==Inventor.LineTypeEnum.kDefaultLineType||value==Inventor.LineTypeEnum.kCustomLineType||result.Values.Contains(value))continue;string name=value.ToString();name=name.Substring(1,name.Length-1-"LineType".Length);name=Regex.Replace(name,"([a-z])([A-Z])","$1 $2");result.Add(name,value);}return result;}
+
  }
 }

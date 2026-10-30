@@ -1,16 +1,18 @@
-﻿Otomatik Layer 1.6.1 — Inventor 2027 / Windows x64 / .NET 10
+﻿Otomatik Layer 1.6.2 — Inventor 2027 / Windows x64 / .NET 10
 30 Ekim 2026
 
-Layer listesi ve özellikleri artık her çizimin kendi kaydında.
-LAS yükleme, elle ekleme/düzenleme veya sıfırlama diğer çizimleri etkilemez.
-Yeni çizim boş başlar. Eski ortak Layers.json otomatik yüklenmez/yazılmaz/silinmez.
-Çizime önceden kaydedilmiş atamalar korunur.
-Layerları Sıfırla onay ister; varsayılan Hayır.
-Onay yalnız açık çizimin listesini ve planını temizler.
-Önceden gerçek çizgilere uygulanmış layer'ları geri taşımaz.
-Kayıt hatası olursa mevcut liste korunur.
-Çizimi normal şekilde kaydetmek gerekir; otomatik dosya Save yapılmaz.
+AutoCAD'e Gönder layer atamasından bağımsız; Evet/Hayır onaylı.
+DWG Oluştur / Aç / İptal ayrı. Oluştur pencereyi kapatmaz veya DWG'yi görünür açmaz.
+İki açıklama satırı; eşit düğmeler.
+Uygula yalnız bekleyen atama/değişiklikte açık; aynı plan tekrar çalıştırılmaz.
+Pencere konumu/boyutu ve sütun düzeni saklanır; monitör/DPI uyarlanır.
+İlk kullanım English; kullanıcı Türkçe seçebilir, kayıtlı tercih korunur.
+BOM arama ve Hedef Layer sol kenar/genişlik hizası.
+Manuel BOM okuma bir kez; tekrar okuma onaylı. Reset/reopen/kapsam değişimi yeniden açar.
+Alt seviyeler belirgin girintili; geniş 300x225 önizleme, çerçeveli başlık.
+Kapsam / Uygula / Bitir / İptal eşit genişlikte.
+15 standart Inventor çizgi tipi; kullanıcı LIN dosyaları da korunur.
+LAS/LIN düğmelerinde 500 ms gecikmeli TR/EN açıklama.
+Çizime özel layer listesi ve onaylı reset korunur.
 
-691 dahili arayüz/alan kontrolü ve mevcut 428 kontrol başarılı.
-İki çizimin bağımsızlığı, sıfırlama/iptal/kayıt hatası ve eski kayıt geçişi kontrol edildi.
-Native Inventor/AutoCAD dışa aktarım bu sürümde canlı doğrulanmadı.
+Derleme ve dahili kontroller başarılı. Canlı native DWG aktarımı doğrulanmadı.

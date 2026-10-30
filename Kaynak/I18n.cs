@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace OtomatikLayer {
  public static class I18n {
-  public static string Language {get;private set;}="tr";
+  public static string Language {get;private set;}="en";
   public static bool English=>Language=="en";
   public static event Action LanguageChanged;
   public static string S(string tr,string en)=>English?en:tr;
@@ -108,7 +108,7 @@ namespace OtomatikLayer {
    {"noBrowserNode",new[]{"Bu Kalemin Alt Montaj Düğümü Yok.","This Item Has No Subassembly Browser Node."}},
    {"browserFound",new[]{"Ailenin İlk Yerleşimi Inventor Ağacında Görünür Hâle Getirildi.","The First Family Occurrence Was Made Visible In The Inventor Browser."}},
    {"browserMissing",new[]{"Inventor Ağaç Düğümü Bulunamadı. Kaynak: {0}","Inventor Browser Node Not Found. Source: {0}"}},
-   {"noAssignments",new[]{"Önce Elle Atayın veya Otomatik Layer Atama Düğmesini Kullanın.","Assign Layers Manually Or Use Assign Layers Automatically First."}},
+   {"noAssignments",new[]{"Uygulanacak yeni bir layer ataması yok.","There are no new layer assignments to apply."}},
    {"working",new[]{"Layer Ataması Yapılıyor. Lütfen Bekleyin…","Assigning Layers. Please Wait…"}},
    {"done",new[]{"Atama Tamamlandı.","Assignment Complete."}},
    {"failed",new[]{"Atama Tamamlanamadı. Layer Planınız Korundu.","Assignment Failed. Your Layer Plan Was Kept."}},
@@ -125,7 +125,7 @@ namespace OtomatikLayer {
    {"assemblyTooltip",new[]{"Aile: {0}\nAlt IPT: {1}\n{2}","Family: {0}\nChild IPT Files: {1}\n{2}"}},
    {"autoTip",new[]{"Seçili montajları bütün tutar; kalan atanmamış parça ailelerine Layer1, Layer2… verir.","Keeps checked assemblies whole, then assigns Layer1, Layer2… to remaining unassigned part families."}},
    {"assemblyTip",new[]{"Makine ve Vanaları Bir Kere İşaretleyin. İçindeki Bütün Parçalar Tek Layer'a Gider.","Mark Machines And Valves Once. All Their Child Parts Use One Layer."}},
-   {"scopeTip",new[]{"Kapsam Değişikliği Tarama ve Planı Temizler; Çizimdeki Layer'ları Silmez.","Changing Scope Clears The Scan And Plan; Existing Drawing Layers Are Kept."}},
+   {"scopeTip",new[]{"Kapsam değişince görünüş listesi yeniden okunur; layer planı korunur.","Changing scope requires rereading the views; the layer plan is preserved."}},
    {"selectDrawing",new[]{"Bir IDW veya DWG Teknik Resmi Açın.","Open An IDW Or DWG Drawing."}},
    {"ribbonButton",new[]{"Layer Ata","Assign Layers"}},
    {"ribbonPanel",new[]{"Layer İşlemleri","Layer Tools"}},
@@ -143,7 +143,8 @@ namespace OtomatikLayer {
    return args.Length==0?text:string.Format(English?CultureInfo.GetCultureInfo("en-US"):CultureInfo.GetCultureInfo("tr-TR"),text,args);
   }
   static string SettingsPath=>Path.Combine(LocalStore.Folder,"Ayarlar.json");
-  public static void Load(){Language="tr";try{if(File.Exists(SettingsPath)){var setting=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(SettingsPath));if(setting!=null&&setting.TryGetValue("language",out var lang)&&lang=="en")Language="en";}}catch{Language="tr";}}
+  public static void Load(){Language="en";try{if(File.Exists(SettingsPath)){var setting=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(SettingsPath));if(setting!=null&&setting.TryGetValue("language",out var lang)&&(lang=="en"||lang=="tr"))Language=lang;}}catch{Language="en";}}
+
   public static void SetLanguage(string language,bool persist=true) {
    if(language!="tr"&&language!="en")throw new ArgumentException("Invalid language.");
    if(persist){Directory.CreateDirectory(LocalStore.Folder);string temp=SettingsPath+".tmp";File.WriteAllText(temp,JsonSerializer.Serialize(new Dictionary<string,string>{{"language",language}}));File.Move(temp,SettingsPath,true);}

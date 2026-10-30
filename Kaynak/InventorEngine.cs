@@ -211,8 +211,7 @@ namespace OtomatikLayer {
    // AutomaticColor accepts only True. Setting Color selects explicit color itself.
    layer.Visible=true;layer.Plot=true;
    var c=spec.EffectiveColor;layer.Color=app.TransientObjects.CreateColor(c.R,c.G,c.B);
-   var line=Inv.LineTypeEnum.kContinuousLineType;
-   switch(spec.Line){case "Dashed":line=Inv.LineTypeEnum.kDashedLineType;break;case "Hidden":line=Inv.LineTypeEnum.kDashedHiddenLineType;break;case "Chain":line=Inv.LineTypeEnum.kChainLineType;break;case "Dotted":line=Inv.LineTypeEnum.kDottedLineType;break;}
+   var line=Palette.NativeLines.TryGetValue(spec.Line,out var standard)?standard:Inv.LineTypeEnum.kContinuousLineType;
    if(!string.IsNullOrEmpty(spec.LinFile)){if(!File.Exists(spec.LinFile))throw new FileNotFoundException(I18n.S("LIN dosyası bulunamadı.","LIN file not found."),spec.LinFile);layer.SetCustomLineType(spec.LinFile,spec.Line,true);}else layer.LineType=line;
    if(spec.WeightMm.HasValue)layer.LineWeight=spec.WeightMm.Value/10.0;
    return layer;

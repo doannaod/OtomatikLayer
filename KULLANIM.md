@@ -1,10 +1,10 @@
-﻿# Otomatik Layer 1.6.1 — Inventor 2027
+﻿# Otomatik Layer 1.6.2 — Inventor 2027
 
 ## Kurulum
 
 1. Çiziminizi normal şekilde kaydedip Inventor'u kapatın.
 2. ZIP dosyasının tamamını bir klasöre çıkarın; Kur.cmd çalıştırın. Yönetici olarak açmanız gerekmez.
-3. Inventor 2027'de teknik resminizi açıp Otomatik Layer → Layer Ata komutunu kullanın. Başlık v1.6.1 olmalıdır.
+3. Inventor 2027'de teknik resminizi açıp Otomatik Layer → Layer Ata komutunu kullanın. Başlık v1.6.2 olmalıdır.
 4. Sekme görünmüyorsa Tools → Add-Ins altında Otomatik Layer'ın Loaded ve Load Automatically durumunu kontrol edin.
 
 Kurulum eski eklenti dosyalarını yedekler. Çiziminizin kayıtlı layer planını ve çizime ait layer listesini silmez. Kaldırma için Inventor kapalıyken Kaldir.cmd kullanılır.
@@ -19,15 +19,15 @@ Otomatik atama kullanacaksanız bütün kalacak makineleri/montajları önce iş
 
 Atanmayanlar / Atananlar / Tümü ve layer filtreleri vardır. Arama; Part Number, Stock Number, Description ve REV alanlarına bakar. Bir üst montaj kısmen atanmışsa Karma görünür. Üst satırlar filtrede bağlamı korumak için gösterilebilir. Miktarlar yerleşim sayısıyla karıştırılmaz; BOM'un birimli QTY/Unit QTY değerleri olduğu gibi gösterilir.
 
-Uygula gerçek çizgi atamasını yapar. İşlemde kontroller kilitlenir; süre ve ilerleme görünür. Toplu atama motoru korunur; kaldırılmış olan çizgi geri-okuma/son-kontrol turu eklenmez. Gerçek API hatalarında transaction geri alınır. Başarıdan sonra Bitir yalnız eklenti penceresini kapatır. Çizimi kaydetmez.
+Uygula yalnız çizime yazılmayı bekleyen bir atama veya değişiklik varsa açılır. BOM okumak ya da yalnız bir satırı/kutuyu seçmek düğmeyi açmaz. Layer'a Ekle ile hazırlanan atama, seçim kutuları temizlense de uygulanabilir. Başarılı işlemden sonra düğme kapanır; aynı planı kendiliğinden tekrar çalıştırmaz. Henüz uygulanmamış plan kapatılıp açıldığında bekleyen durumunu korur. İstenirse bir aileyi seçip aynı hedefle tekrar Layer'a Ekle diyerek açıkça yeniden uygulama istenebilir. Uygula gerçek çizgi atamasını yapar. İşlemde kontroller kilitlenir; süre ve ilerleme görünür. Toplu atama motoru korunur; kaldırılmış olan çizgi geri-okuma/son-kontrol turu eklenmez. Gerçek API hatalarında transaction geri alınır. Başarıdan sonra Bitir yalnız eklenti penceresini kapatır. Çizimi kaydetmez.
 
 ## Renk ve layer özellikleri
 
 Hızlı renk listesindeki Özel Renk seçeneği Windows'un hazır renk penceresini açar. Layer Özellikleri düğmesinde de renk kutusuna basarak özel RGB renk seçebilirsiniz.
 
-Layer Özellikleri; ad, renk, çizgi tipi ve kalınlık (mm) alanlarını açar. LIN Seç düğmesi bir .LIN dosyasındaki çizgi tipi tanımlarını listeye getirir. Seçilen dosya içerik adresli Lin önbelleğine kopyalanır. Kaynak dosyanın daha sonra silinmesi mevcut yerel kopyayı bozmaz. Metin/şekil içeren karmaşık LIN tanımlarının tüm uyarlamaları bu sürümde canlı doğrulanmadı; Inventor API bir tanımı kabul etmezse işlem hata verir ve geri alınır.
+Layer Özellikleri; ad, renk, çizgi tipi ve kalınlık (mm) alanlarını açar. LIN Seç düğmesi bir .LIN dosyasındaki çizgi tipi tanımlarını listeye getirir. Seçilen dosya içerik adresli Lin önbelleğine kopyalanır. Kaynak dosyanın daha sonra silinmesi mevcut yerel kopyayı bozmaz. Liste, Inventor 2027 API'sindeki 15 kullanılabilir standart çizgi tipinin tamamını içerir. Default ve Custom yer tutucuları normal seçenek gibi sunulmaz; özel tip LIN ile seçilir. LAS İçeri Al ve LIN Seç üzerinde fare 500 ms bekleyince seçili dilde kısa açıklama gösterilir. Parça satırlarında isim ToolTip'i açılmaz. Metin/şekil içeren karmaşık LIN tanımlarının tüm uyarlamaları bu sürümde canlı doğrulanmadı; Inventor API bir tanımı kabul etmezse işlem hata verir ve geri alınır.
 
-Aynı hedef layer'ın özellikleri o layer'ı paylaşan bütün aileler için ortaktır. Bir atama veya özellik değişikliği, önceki başarılı atama durumunu geçersiz kılar: AutoCAD'e Gönder açılmadan önce yeniden Uygula gerekir.
+Aynı hedef layer'ın özellikleri o layer'ı paylaşan bütün aileler için ortaktır. Bir atama veya özellik değişikliği Uygula için bekleyen değişiklik oluşturur. AutoCAD'e Gönder bundan bağımsızdır; henüz uygulanmamış planı kendiliğinden çizime yazmaz.
 
 ## Çizime ait layer listesi ve LAS
 
@@ -66,19 +66,45 @@ Seçilenleri Temizle yalnız seçim kutularını boşaltır. Atamayı Kaldır ya
 
 ## AutoCAD'e Gönder
 
-Bu düğme yalnız başarılı Uygula işleminden sonra açılır. Gönder penceresinde çıktı dosyası, DWG biçimi (2018/2013/2010/2007/2004) ve serbest ölçek katsayısı seçilir. Birim seçimi, CTB/STB dosyası ve siyah-beyaz dönüşümü yoktur.
+AutoCAD'e Gönder ilk açılıştan itibaren kullanılabilir; BOM veya layer ataması zorunlu değildir. Bir işlem sürerken tekrar giriş engellenir. Tıklanınca önce Evet/Hayır sorulur; varsayılan Hayır'dır. Hayır hiçbir dışa aktarma işlemi başlatmaz. Evet, dosya/sürüm/ölçek penceresini açar. Henüz uygulanmamış layer planı otomatik uygulanmaz; çizimin mevcut hali dışa verilir.
+
+DWG Oluştur, Aç ve İptal ayrı ve eşit genişlikte düğmelerdir. DWG Oluştur dosyayı hazırlar ve pencereyi açık tutar. Aç başlangıçta kapalıdır; başarılı oluşturmadan sonra yalnız oluşturulan dosyaları AutoCAD'de açar. Ayarlar değişince önceki Aç durumu geçersizleşir. İptal pencereyi kapatır, önceden oluşturulmuş dosyayı silmez. İşlem sırasında düğmeler ve çarpıdan kapatma engellenir.
+
+Gönder penceresinde çıktı dosyası, DWG biçimi (2018/2013/2010/2007/2004) ve serbest ölçek katsayısı seçilir. Birim, CTB/STB dosyası veya siyah-beyaz dönüşümü yoktur. Alt açıklama yalnız şu iki satırdır:
+
+*0,001 tüm çizimi 1000 kat küçültür.
+*Çizgi kalınlıkları etkilenmez.
 
 Ölçek 1, Inventor'un normal DWG çevirici çıktısını değiştirmez. 0,001 çıktı geometrisini 1000 kat küçültür; 1000 ise 1000 kat büyütür. Antet dahil layout geometrisi ve blok yerleşimleri sıfır noktası çevresinde ölçeklenir. Blok tanımları ayrıca ölçeklenmez; çift ölçekleme yapılmaz. Paper-space viewport nesneleri ölçekleme dışında tutulur. Layer çizgi kalınlıkları ölçek katsayısıyla çarpılmaz. Birim dönüştürme yapılmaz; yalnız geometrik katsayı uygulanır. Ölçülendirmeler native AutoCAD ScaleEntity davranışıyla taşınır.
 
-Inventor DWG çeviricisinden alınan dosya ayrı bir AutoCAD oturumunda açılır. ACI renk numaraları ve seçili RGB/kalınlıklar bu çıktıda korunacak şekilde yazılır. Mevcut AutoCAD oturumunuzdaki kullanıcı çizimlerine işlem yapılmaz. Sonuç seçilen DWG biçiminde kaydedilir ve AutoCAD'de açık bırakılır. Kurulu, lisansı kullanılabilir ve COM kaydı çalışan AutoCAD gerekir.
+Inventor DWG çeviricisinden alınan dosya ayrı bir AutoCAD oturumunda açılır. ACI renk numaraları ve seçili RGB/kalınlıklar bu çıktıda korunacak şekilde yazılır. Mevcut AutoCAD oturumunuzdaki kullanıcı çizimlerine işlem yapılmaz. Sonuç seçilen DWG biçiminde kaydedilir. DWG Oluştur sırasında son işlem AutoCAD otomasyonuyla arka planda yapılır; kullanıcıya ait oturum kullanılmaz. Görüntülemek için ayrı Aç düğmesine basılır. Kurulu, lisansı kullanılabilir ve COM kaydı çalışan AutoCAD gerekir.
 
 Birden fazla sayfa nedeniyle birden fazla DWG oluşursa hepsi işlenir; hedef adının yanına _01, _02 vb. eklenir. Bu isimler zaten varsa başka bir çıktı adı seçmeniz istenir. Bir sayfa işlemi hata verirse kalan sayfalar başarılı gibi gösterilmez. Ara dosyaların yeri hata raporunda bulunur. Kaynak çizimin üzerine yazılması engellenir.
 
 ## Kontrol durumu
 
-Inventor 2027 API'sine karşı .NET 10 x64 derleme başarılı. 428 mevcut alan/manifest kontrolü ve 691 dahili arayüz/özellik kontrolü geçti. Gerçek LAS dosyası üzerinde okuma ve LIN eşleştirmesi yapıldı. TR/EN, büyük yazı, minimum pencere, kayıt geri yükleme, çizime ait layer listesi, iki çizimin bağımsızlığı, onaylı sıfırlama, kayıt hatasında koruma, eski çizim planıyla uyumluluk, export düğmesi kilidi ve ölçekleme mantığı kontrol edildi.
+Inventor 2027 API'sine karşı .NET 10 x64 derleme başarılı. 428 mevcut alan/manifest kontrolü ve 902 dahili arayüz/özellik kontrolü geçti. Gerçek LAS dosyası üzerinde okuma ve LIN eşleştirmesi yapıldı. TR/EN, büyük yazı, minimum pencere, kayıt geri yükleme, çizime ait layer listesi, iki çizimin bağımsızlığı, onaylı sıfırlama, kayıt hatasında koruma, eski çizim planıyla uyumluluk, export düğmesi kilidi ve ölçekleme mantığı kontrol edildi.
 
 Native Inventor atama, yeni lineweight/custom LIN yazımı ve Inventor → AutoCAD DWG son işlemi bu sürümde gerçek çizim üzerinde henüz canlı doğrulanmadı. Ölçekleme testleri AutoCAD benzeri kontrollü nesnelerle yapıldı; gerçek DWG sonucu veya native performans ölçümü değildir. Paket ekranlarının ana BOM verileri örnektir; layer kütüphanesi ekranı verilen LAS'tan okunan isimleri içerir.
 
 
 1.6.1 kontrolünde aynı LAS iki bağımsız çizim kaydına yüklendi. B'nin rengi değiştirilip B sıfırlandı; A'nın kayıt metni değişmedi. A tekrar açıldığında listesi ve atamaları korundu; B tekrar açıldığında boş kaldı. Hayır yanıtı, kayıt hatası, eski ortak dosyanın yeni çizime sızmaması ve eski çizime ait kayıtların yerel geçişi de kontrol edildi. Bu kontrollerde native AttributeSets çağrıları ayrı kontrollü depolarla temsil edildi; gerçek Inventor dosyası üzerinde canlı doğrulama iddiası değildir.
+
+
+## 1.6.2 — Okuma, kapsam ve pencere düzeni
+
+BOM Listesini Oku aynı pencerede başarılı manuel okumadan sonra grileşir. Layerları Sıfırla tekrar okuma hakkı verir. Pencereyi yeniden açmak da manuel yeniden okumayı mümkün kılar; önceki kayıt otomatik geri yüklense bile düğme kullanılabilir. İlk denemeden sonraki yeniden okumalarda Tamam/İptal sorulur. İptal eski BOM ve planı değiştirmez. Okuma hata verirse düğme tekrar denemeye açık kalır. Okuma geçmişi çizime özeldir ve onaylı layer sıfırlamasında geçmiş sayaç silinmez.
+
+Tüm Sayfalar seçimi çizimdeki bütün sayfaların görünüşlerini; Aktif Sayfa yalnız okuma anındaki aktif sayfayı layer atamasına dahil eder. Engine, her görünüşün kendi Sheet.ChangeLayer çağrısını kullanır. Kapsam değişikliği eski görünüş listesini geçersiz kılar ve uyarılı yeniden okumayı açar; layer planını silmez. Bu seçim layer atama kapsamıdır; DWG çeviricisinin ayrı dışa aktarma sayfa seçimi değildir. Kapsam alanı, Uygula, Bitir ve İptal eşit genişliktedir ve ortalanır.
+
+Alt montaj ve parçalar her seviyede en az 32 piksel, yazı boyutuna göre artan girintiyle gösterilir. Kardeş montajlar kendi hizasında kalır; tıklama alanı ve artı/eksi simgesi aynı girintiyi kullanır.
+
+BOM arama ve Hedef Layer kutularının sol kenarları ile genişlikleri eşittir. Önizleme alanı 300×225 tasarım pikseline büyütülmüştür; başlık küçük çerçevede, sol hizalıdır. Kaynak kayıtlı thumbnail kullanılır; model yeniden render edilmez. Kaynak küçük resim düşük çözünürlüklüyse büyütmek yeni ayrıntı oluşturmaz. Görseller görünür satırlarda yüklenip sınırlı önbellekte tutulur.
+
+Pencere boyutu, yeri, büyütülmüş/normal durumu ve BOM sütun genişlik/sırası kullanıcıya ait WindowView.json dosyasına kaydedilir. Kapatma veya Bitir sonrasında aynı düzen geri yüklenir. Ekran/DPI değişirse görünür çalışma alanına sığdırılır. Bu görünüm ayarı layer listesinden ayrıdır; başka çizimin layer'larını değiştirmez. Çizim planı ve okuma geçmişi ise her çizimin kendi içindedir.
+
+İlk kullanım dili English'tir. Dil tercihi yoksa veya ayar bozuksa English açılır. Kullanıcı Türkçe seçtiyse kayıtlı tercih korunur.
+
+Önceki sürümler uygulanmış/uygulanmamış bilgisini kaydetmiyordu. Eski kayıtta bu bilgi yoksa mevcut plan otomatik yeniden çalıştırılmaz. Henüz uygulanmamış eski bir planı yazdırmak için aileyi seçip hedef layer ile tekrar Layer'a Ekle kullanın; Uygula açılır.
+
+Bu sürümdeki ek kontroller; yeniden uygulama engeli, bekleyen planın geri gelmesi, bağımsız Oluştur/Aç/İptal, iptal/kayıt/oluşturma hataları, dil varsayılanı, pencere ve sütun düzeni, monitör/DPI uyarlaması, okuma kilidi/uyarısı/kapsamı, girinti, geniş önizleme, eşit alanlar, 15 API çizgi tipi ve 500 ms açıklamaları kapsar. Native Inventor/AutoCAD işlemlerinin canlı sonucu bu oturumda doğrulanmadı.

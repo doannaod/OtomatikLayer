@@ -7,6 +7,9 @@ using Inv=Inventor;
 namespace OtomatikLayer {
  public sealed class DrawingPlanSnapshot {
   public int Version {get;set;}=1;
+  public string AppliedPlanSignature {get;set;}
+  public int? BomReadCount {get;set;}
+  public bool ExplicitApplyRequest {get;set;}
   public Dictionary<string,string> Assignments {get;set;}=new Dictionary<string,string>();
   public List<SavedLayer> Styles {get;set;}=new List<SavedLayer>();
   public List<SavedLayer> Library {get;set;}

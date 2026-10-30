@@ -1,4 +1,4 @@
-v1.6.1: 691 dahili kontrol başarılı. İki ayrı çizim deposu; B değişikliği/sıfırlaması A kaydını değiştirmiyor. Onay/iptal/kayıt hatası/eski kayıt geçişi kontrol edildi. Native AttributeSets çağrısı kontrollü depo ile temsil edilmiştir; gerçek Inventor dosyası sonucu değildir.
+v1.6.2: 902 dahili kontrol başarılı. Native AttributeSets, Inventor çizgi ataması ve AutoCAD işlemleri kontrollü karşılıklarla temsil edilmiştir. Gerçek DWG sonucu değildir. Oluşturma/açma, iptal/hata, bekleyen/uygulanmış plan, okuma kilidi/uyarısı/kapsam, dil, pencere/kolon düzeni, DPI/monitör, hizalar, geniş önizleme, ağaç girintisi, 15 çizgi tipi ve tooltip gecikmeleri kontrol edildi.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 BOM rows and geometric occurrence counts remain separate.
 BOM quantities keep their units and grouped instance count; 7000 mm is not 7000 occurrences.
@@ -66,6 +66,9 @@ Hidden checked rows are counted when filtering.
 Language switching preserves BOM checks, draft text and assignment rules.
 Language switching translates UI without rewriting BOM values.
 BOM grid keeps usable height at minimum size and large font.
+Scope selector and all three footer buttons share the same width.
+Large preview fills a wider frame with a bordered left-aligned heading.
+Search and Target Layer have matching left edges and widths: -19878/-19878 widths 450/450
 Button fits: Read BOM
 Control remains in window: scan
 Button fits: Expand All
@@ -106,6 +109,9 @@ Clear Selections does not remove the layer plan.
 Repeated BOM thumbnail requests reuse the cached image.
 The selected preview remains valid while scrolling beyond the thumbnail cache capacity.
 BOM grid keeps usable height at minimum size and large font.
+Scope selector and all three footer buttons share the same width.
+Large preview fills a wider frame with a bordered left-aligned heading.
+Search and Target Layer have matching left edges and widths: -19834/-19834 widths 514/514
 Button fits: BOM Listesini Oku
 Control remains in window: scan
 Button fits: Tümünü Aç
@@ -206,7 +212,16 @@ Control remains in window: cancel
 Result notice stays modal while controls remain locked.
 BOM results do not claim removed segment verification.
 Success and failure keep the BOM window and its plan.
-Export activates only after successful Apply.
+Export remains available after both Apply success and failure.
+Apply disables after success and remains available for retry after a failed pending change. ATAMA TAMAMLANDI
+11 Parça / Ekipman Yerleşimi
+77 Çizgi Segmentine Layer Atandı.
+
+Çizimi Kaydedip Normal DWG Dışa Aktarma İşleminizle Devam Edebilirsiniz.
+
+Süre : 00 : 01
+
+Rapor: EXAMPLE — no native Inventor operation performed.
 Finish activates only after success.
 Controls restore after native result: scan
 Controls restore after native result: auto
@@ -278,7 +293,10 @@ Control remains in window: cancel
 Result notice stays modal while controls remain locked.
 BOM results do not claim removed segment verification.
 Success and failure keep the BOM window and its plan.
-Export activates only after successful Apply.
+Export remains available after both Apply success and failure.
+Apply disables after success and remains available for retry after a failed pending change. Simulated native error
+
+Your Layer Plan Was Kept.
 Finish activates only after success.
 Controls restore after native result: scan
 Controls restore after native result: auto
@@ -293,6 +311,9 @@ Finish closes only the add-in window without requiring or saving a document.
 Large flat BOM keeps all rows available through normal grid scrolling.
 Thumbnails load only for visible rows, not all 5,094 items.
 BOM grid keeps usable height at minimum size and large font.
+Scope selector and all three footer buttons share the same width.
+Large preview fills a wider frame with a bordered left-aligned heading.
+Search and Target Layer have matching left edges and widths: -19860/-19860 widths 450/450
 Button fits: BOM Listesini Oku
 Control remains in window: scan
 Button fits: Tümünü Aç
@@ -369,7 +390,7 @@ Button fits: RGB 18, 52, 86
 Control remains in window: 
 Control remains in window: 
 Button fits: LIN Seç…
-Control remains in window: 
+Control remains in window: linImport
 Control remains in window: 
 Button fits: İptal
 Control remains in window: 
@@ -380,7 +401,7 @@ Control remains in window:
 Button fits: Düzenle
 Control remains in window: 
 Button fits: LAS İçeri Al…
-Control remains in window: 
+Control remains in window: lasImport
 Control remains in window: 
 Button fits: Kapat
 Control remains in window: 
@@ -388,16 +409,18 @@ Button fits: Layer Seç
 Control remains in window: 
 Button fits: Seç…
 Control remains in window: 
-Control remains in window: 
+Control remains in window: exportVersion
 Button fits: İptal
-Control remains in window: 
-Button fits: DWG Oluştur ve Aç
-Control remains in window: 
+Control remains in window: exportCancel
+Button fits: Aç
+Control remains in window: exportOpen
+Button fits: DWG Oluştur
+Control remains in window: exportCreate
 Button fits: RGB 18, 52, 86
 Control remains in window: 
 Control remains in window: 
 Button fits: Select LIN…
-Control remains in window: 
+Control remains in window: linImport
 Control remains in window: 
 Button fits: Cancel
 Control remains in window: 
@@ -408,7 +431,7 @@ Control remains in window:
 Button fits: Edit
 Control remains in window: 
 Button fits: Import LAS…
-Control remains in window: 
+Control remains in window: lasImport
 Control remains in window: 
 Button fits: Close
 Control remains in window: 
@@ -416,11 +439,13 @@ Button fits: Select Layer
 Control remains in window: 
 Button fits: Browse…
 Control remains in window: 
-Control remains in window: 
+Control remains in window: exportVersion
 Button fits: Cancel
-Control remains in window: 
-Button fits: Create And Open DWG
-Control remains in window: 
+Control remains in window: exportCancel
+Button fits: Open
+Control remains in window: exportOpen
+Button fits: Create DWG
+Control remains in window: exportCreate
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
 Two drawings import the same LAS but editing B cannot change A's stored library or assignment.
@@ -434,6 +459,202 @@ Native-shaped records bind repeated groups, repeated assemblies and grouped pipe
 Reopening reset drawing B stays empty without resurrecting shared layers.
 A new drawing starts empty even when a legacy machine-wide library file exists.
 Pre-1.6.1 drawing styles migrate locally without reading the machine-wide library.
+Export is enabled at first open before any BOM read or layer assignment.
+Export asks Yes/No confirmation even without a layer plan.
+No answer leaves the drawing plan and UI unchanged without opening export options or AutoCAD.
+Clearing progress does not disable Export.
+Export is locked while an operation is already running.
+Export becomes available again after the operation ends.
+Resetting layers does not disable Export.
+Export notes match the two specified lines exactly.
+Open starts disabled before creation.
+All export actions are locked during creation.
+Export window cannot close while DWG is being created.
+Create leaves the window open and does not open AutoCAD.
+Create uses the typed scale factor.
+Open receives only created output files.
+Open is separate from creation and keeps the export window open.
+Changing export settings invalidates the previous Open action.
+All export actions are locked during creation.
+Export window cannot close while DWG is being created.
+Creation failure leaves Open disabled and restores the other buttons.
+Cancel closes only the dialog and does not delete created output.
+Apply is disabled on first open.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+BOM scan alone does not enable Apply.
+Selecting a checkbox without assigning a layer does not enable Apply.
+Adding a pending assignment enables Apply even after its selection checkbox is consumed.
+Apply keeps the BOM window open.
+Apply disables scan
+Apply disables auto
+Apply disables reset
+Apply disables expandAll
+Apply disables collapseAll
+Apply disables settings
+Apply disables export
+Apply disables library
+Apply disables grid
+Apply disables groups
+Apply disables target
+Apply disables colors
+Apply disables lines
+Apply disables scope
+Apply disables apply
+Apply disables finish
+Apply disables cancel
+Apply disables clearChecks
+Apply disables add
+Apply disables remove
+Apply disables reveal
+BOM plan is translated into valid existing engine groups before Apply.
+Closing is blocked during Apply.
+BOM Apply retains the real elapsed clock.
+Button fits: BOM Listesini Oku
+Control remains in window: scan
+Button fits: Tümünü Aç
+Control remains in window: expandAll
+Button fits: Tümünü Daralt
+Control remains in window: collapseAll
+Button fits: Otomatik Layer Atama
+Control remains in window: auto
+Button fits: Layerları Sıfırla
+Control remains in window: reset
+Button fits: Layer Kütüphanesi
+Control remains in window: library
+Button fits: AutoCAD'e Gönder
+Control remains in window: export
+Control remains in window: settings
+Button fits: Seçilenleri Temizle
+Control remains in window: clearChecks
+Control remains in window: grid
+Control remains in window: target
+Control remains in window: colors
+Control remains in window: lines
+Button fits: Layer Özellikleri…
+Control remains in window: styleEdit
+Button fits: Layer'a Ekle
+Control remains in window: add
+Button fits: Atamayı Kaldır
+Control remains in window: remove
+Button fits: Ağaçta Bul
+Control remains in window: reveal
+Control remains in window: scope
+Button fits: Uygula
+Control remains in window: apply
+Button fits: Bitir
+Control remains in window: finish
+Button fits: İptal
+Control remains in window: cancel
+Result notice stays modal while controls remain locked.
+BOM results do not claim removed segment verification.
+Successful Apply disables itself.
+A direct repeated Apply call does nothing when the plan is unchanged.
+Explicit Add To Layer can request reapplication of the same target, including legacy pending plans.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+An unapplied saved plan remains pending after reopen.
+Apply keeps the BOM window open.
+Apply disables scan
+Apply disables auto
+Apply disables reset
+Apply disables expandAll
+Apply disables collapseAll
+Apply disables settings
+Apply disables export
+Apply disables library
+Apply disables grid
+Apply disables groups
+Apply disables target
+Apply disables colors
+Apply disables lines
+Apply disables scope
+Apply disables apply
+Apply disables finish
+Apply disables cancel
+Apply disables clearChecks
+Apply disables add
+Apply disables remove
+Apply disables reveal
+BOM plan is translated into valid existing engine groups before Apply.
+Closing is blocked during Apply.
+BOM Apply retains the real elapsed clock.
+Button fits: BOM Listesini Oku
+Control remains in window: scan
+Button fits: Tümünü Aç
+Control remains in window: expandAll
+Button fits: Tümünü Daralt
+Control remains in window: collapseAll
+Button fits: Otomatik Layer Atama
+Control remains in window: auto
+Button fits: Layerları Sıfırla
+Control remains in window: reset
+Button fits: Layer Kütüphanesi
+Control remains in window: library
+Button fits: AutoCAD'e Gönder
+Control remains in window: export
+Control remains in window: settings
+Button fits: Seçilenleri Temizle
+Control remains in window: clearChecks
+Control remains in window: grid
+Control remains in window: target
+Control remains in window: colors
+Control remains in window: lines
+Button fits: Layer Özellikleri…
+Control remains in window: styleEdit
+Button fits: Layer'a Ekle
+Control remains in window: add
+Button fits: Atamayı Kaldır
+Control remains in window: remove
+Button fits: Ağaçta Bul
+Control remains in window: reveal
+Control remains in window: scope
+Button fits: Uygula
+Control remains in window: apply
+Button fits: Bitir
+Control remains in window: finish
+Button fits: İptal
+Control remains in window: cancel
+Result notice stays modal while controls remain locked.
+BOM results do not claim removed segment verification.
+Pending reopened plan becomes applied after success.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reopening an already applied drawing does not enable Apply again.
+Window size and column widths are stored in user view preferences.
+Window restore keeps size and column order and clamps the window to a visible monitor. Bounds={X=-1920,Y=0,Width=1170,Height=790} Expected={X=-1920,Y=0,Width=1170,Height=790} Width=410 Order=1
+Changed monitor/DPI restores a scaled window entirely inside the working area.
+BOM Read starts enabled in a new window.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+First successful manual BOM read has no warning and disables the button.
+Direct repeat read is blocked while locked.
+Layer Reset unlocks BOM Read.
+Repeat read shows OK/Cancel; Cancel keeps the existing BOM and button available.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Confirmed repeat read runs once and locks the button again.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Reopening a window permits a manual reread even when its saved BOM was restored.
+Read history survives reopening and Cancel prevents rereading.
+A failed BOM read does not permanently lock the Read button.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Retry after a failed attempt warns and locks only after success.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Children indent at least 32 pixels beyond their parent assembly.
+Next sibling assembly stays at the parent's level instead of appearing inside the open assembly.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+All Sheets forwards the all-sheets choice to the scan and locks repeated reads.
+Changing sheet scope discards stale view bindings and enables a confirmed reread.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Active Sheet forwards the active-sheet choice and warns before rereading.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+Returning to All Sheets scans all sheets again.
+All 15 actual Inventor standard linetypes are available; Default and Custom placeholders are excluded.
+LIN import has a localized tooltip delayed by 500 ms: tr
+LAS import has a localized tooltip delayed by 500 ms: tr
+LIN import has a localized tooltip delayed by 500 ms: en
+LAS import has a localized tooltip delayed by 500 ms: en
+First use defaults to English when there is no saved preference.
+An explicit Turkish preference survives reload.
+An explicit English preference survives reload.
+Invalid language settings fall back to English.
 TR resource library
 EN resource library
 TR resource styleEdit
