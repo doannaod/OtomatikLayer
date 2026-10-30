@@ -1,11 +1,17 @@
-Otomatik Layer 1.4.0 — Inventor 2027 / Windows x64 / .NET 10
-22 Ekim 2026
+Otomatik Layer 1.5.0 — Inventor 2027 / Windows x64 / .NET 10
+30 Ekim 2026
 
-Yeni: 256'lık toplu layer atama; çizgi başına ve sondaki geri okuma kontrollerinin kaldırılması;
-başarılı işlemden sonra yalnız eklenti penceresini kapatan Bitir düğmesi;
-transaction kapatma/ekran yenileme aşamalarının görünür güncellenmesi ve ayrıntılı süre raporu.
+Gerçek Model Data BOM satırlarından açılır montaj ağacı.
+Sütunlar: seçim, Part Number, Thumbnail, BOM Structure, Unit QTY, QTY,
+Stock Number, Description, REV, Hedef Layer.
+Ayrı Tek Kalem Montajlar adımı kaldırıldı. Üst montajın ataması altlarını birlikte kapsar.
+Farklı gruplardaki aynı ad ailesi birlikte atanır; bütün atanmış ekipmanın içi korunur.
+Atanmayanlar / Atananlar / Tümü / layer filtreleri; çoklu seçim ve tembel resim yükleme.
+1.4.0 toplu atama motoru, ilerleme, Bitir ve runtime son-kontrolün kaldırılması korunmuştur.
 
-Derlendi; dahili davranış kontrolleri geçti. Gerçek 1.4.0 Inventor süresi henüz ölçülmedi.
-Mevcut başarılı çizimi kaydedin, Inventor'u kapatın, Kur.cmd ile güncelleyin.
-Pencere başlığında v1.4.0 görünmelidir. Bitir çizimi kaydetmez veya kapatmaz.
-Kaynak: Kaynak\  |  Kılavuz: KULLANIM.md  |  Eski gerçek süreler: Performans_Ozeti.md
+Inventor kapalıyken Kur.cmd ile güncelleyin. Başlıkta v1.5.0 görünmelidir.
+Çizim otomatik kaydedilmez. Bitir yalnız eklenti penceresini kapatır.
+
+Derleme ve dahili kontroller tamamlandı. Canlı 1.5.0 BOM/atama sonucu henüz doğrulanmadı.
+LAS kütüphane aktarımı bu sürümde yoktur; örnek LAS dosyası bekleniyor.
+Kullanım ayrıntıları ve sınırlar KULLANIM.md içindedir.

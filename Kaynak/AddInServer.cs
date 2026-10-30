@@ -6,9 +6,9 @@ using System.Windows.Forms;
 using Inv=Inventor;
 
 [assembly: AssemblyTitle("Otomatik Layer")]
-[assembly: AssemblyDescription("Inventor 2027 aile ve tek kalem montaj layer ataması")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyDescription("Inventor 2027 gerçek BOM ağacından layer ataması")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0",FrameworkDisplayName=".NET 10.0")]
 [assembly: ComVisible(false)]
 

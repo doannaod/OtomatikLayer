@@ -1,627 +1,546 @@
-﻿Otomatik Layer 1.4.0 — Dahili kontroller
+﻿Otomatik Layer 1.5.0 — Dahili kontroller
 Sonuç: BAŞARILI
-Gerçek Inventor çağrısı bu kontrollerde benzetilmiştir. Canlı hız ölçümü değildir. 35.402 kontrollü nesnede doğru hedefe tek yazma, kuyruk sınırı, kalan grup, hata iletimi, Bitir ve arayüz kontrol edildi.
+Yerleşim bağlama ve plan kodu gerçek; native Inventor okuma/yazma çağrıları bu kontrollerde gerçek modelde yürütülmedi. Küçük resimler kontrollü görsellerdir. Canlı performans veya gerçek model sonucu değildir.
 
-Startup keeps target names and assignments empty.
-Finish starts disabled.
-Approved Turkish selection caption.
-Framed file label is followed by the exact two-space note.
-File name has a visible frame.
-Button text fully fits: Parçaları Tara
-Control stays inside the window: scan {X=18,Y=18,Width=113,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Tek Kalem Montajlar
-Control stays inside the window: assemblies {X=137,Y=18,Width=152,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Otomatik Layer Atama
-Control stays inside the window: auto {X=295,Y=18,Width=163,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Sıfırla
-Control stays inside the window: reset {X=464,Y=18,Width=70,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: settings {X=1026,Y=18,Width=36,Height=36} / {Width=1080, Height=740}
-Button text fully fits: Seçilenleri Temizle
-Control stays inside the window: clearChecks {X=919,Y=114,Width=140,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: grid {X=196,Y=166,Width=863,Height=276} / {Width=1080, Height=740}
-Control stays inside the window: target {X=103,Y=497,Width=812,Height=23} / {Width=1080, Height=740}
-Control stays inside the window: colors {X=103,Y=529,Width=165,Height=32} / {Width=1080, Height=740}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=274,Y=529,Width=145,Height=23} / {Width=1080, Height=740}
-Button text fully fits: Layer'a Ekle
-Control stays inside the window: add {X=103,Y=562,Width=104,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Atamayı Kaldır
-Control stays inside the window: remove {X=213,Y=562,Width=119,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Ağaçta Bul
-Control stays inside the window: reveal {X=338,Y=562,Width=99,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: previewFrame {X=938,Y=489,Width=126,Height=126} / {Width=1080, Height=740}
-Control stays inside the window: scope {X=678,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
-Button text fully fits: Uygula
-Control stays inside the window: apply {X=844,Y=682,Width=79,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Bitir
-Control stays inside the window: finish {X=929,Y=682,Width=62,Height=40} / {Width=1080, Height=740}
-Button text fully fits: İptal
-Control stays inside the window: cancel {X=997,Y=682,Width=65,Height=40} / {Width=1080, Height=740}
-Language changes preserve family assignments and user layer names.
-Language changes preserve an uncommitted target draft.
-Language changes preserve the selected filter by ID.
-English family header.
-Button text fully fits: Scan Components
-Control stays inside the window: scan {X=18,Y=18,Width=139,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Keep Assemblies Together
-Control stays inside the window: assemblies {X=163,Y=18,Width=185,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Assign Layers Automatically
-Control stays inside the window: auto {X=354,Y=18,Width=192,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Reset
-Control stays inside the window: reset {X=552,Y=18,Width=70,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: settings {X=1026,Y=18,Width=36,Height=36} / {Width=1080, Height=740}
-Button text fully fits: Clear Selections
-Control stays inside the window: clearChecks {X=933,Y=114,Width=126,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: grid {X=196,Y=166,Width=863,Height=276} / {Width=1080, Height=740}
-Control stays inside the window: target {X=105,Y=497,Width=810,Height=23} / {Width=1080, Height=740}
-Control stays inside the window: colors {X=105,Y=529,Width=165,Height=32} / {Width=1080, Height=740}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=276,Y=529,Width=145,Height=23} / {Width=1080, Height=740}
-Button text fully fits: Add To Layer
-Control stays inside the window: add {X=105,Y=562,Width=112,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Remove Assignment
-Control stays inside the window: remove {X=223,Y=562,Width=152,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Find In Browser
-Control stays inside the window: reveal {X=381,Y=562,Width=124,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: previewFrame {X=938,Y=489,Width=126,Height=126} / {Width=1080, Height=740}
-Control stays inside the window: scope {X=663,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
-Button text fully fits: Apply
-Control stays inside the window: apply {X=829,Y=682,Width=72,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Finish
-Control stays inside the window: finish {X=907,Y=682,Width=72,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Cancel
-Control stays inside the window: cancel {X=985,Y=682,Width=77,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Scan Components
-Control stays inside the window: scan {X=20,Y=24,Width=169,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Keep Assemblies Together
-Control stays inside the window: assemblies {X=195,Y=24,Width=226,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Assign Layers Automatically
-Control stays inside the window: auto {X=427,Y=24,Width=234,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Reset
-Control stays inside the window: reset {X=667,Y=24,Width=83,Height=48} / {Width=1234, Height=987}
-Control stays inside the window: settings {X=1173,Y=24,Width=41,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Clear Selections
-Control stays inside the window: clearChecks {X=1058,Y=143,Width=153,Height=48} / {Width=1234, Height=987}
-Control stays inside the window: grid {X=223,Y=207,Width=988,Height=404} / {Width=1234, Height=987}
-Control stays inside the window: target {X=127,Y=682,Width=919,Height=28} / {Width=1234, Height=987}
-Control stays inside the window: colors {X=127,Y=722,Width=165,Height=36} / {Width=1234, Height=987}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=298,Y=722,Width=165,Height=28} / {Width=1234, Height=987}
-Button text fully fits: Add To Layer
-Control stays inside the window: add {X=127,Y=767,Width=135,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Remove Assignment
-Control stays inside the window: remove {X=268,Y=767,Width=185,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Find In Browser
-Control stays inside the window: reveal {X=459,Y=767,Width=150,Height=48} / {Width=1234, Height=987}
-Control stays inside the window: previewFrame {X=1072,Y=671,Width=144,Height=144} / {Width=1234, Height=987}
-Control stays inside the window: scope {X=774,Y=918,Width=155,Height=28} / {Width=1234, Height=987}
-Button text fully fits: Apply
-Control stays inside the window: apply {X=941,Y=915,Width=85,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Finish
-Control stays inside the window: finish {X=1032,Y=915,Width=85,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Cancel
-Control stays inside the window: cancel {X=1123,Y=915,Width=91,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Parçaları Tara
-Control stays inside the window: scan {X=20,Y=24,Width=136,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Tek Kalem Montajlar
-Control stays inside the window: assemblies {X=162,Y=24,Width=185,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Otomatik Layer Atama
-Control stays inside the window: auto {X=353,Y=24,Width=198,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Sıfırla
-Control stays inside the window: reset {X=557,Y=24,Width=83,Height=48} / {Width=1234, Height=987}
-Control stays inside the window: settings {X=1173,Y=24,Width=41,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Seçilenleri Temizle
-Control stays inside the window: clearChecks {X=1041,Y=143,Width=170,Height=48} / {Width=1234, Height=987}
-Control stays inside the window: grid {X=223,Y=207,Width=988,Height=404} / {Width=1234, Height=987}
-Control stays inside the window: target {X=124,Y=682,Width=922,Height=28} / {Width=1234, Height=987}
-Control stays inside the window: colors {X=124,Y=722,Width=165,Height=36} / {Width=1234, Height=987}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=295,Y=722,Width=165,Height=28} / {Width=1234, Height=987}
-Button text fully fits: Layer'a Ekle
-Control stays inside the window: add {X=124,Y=767,Width=125,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Atamayı Kaldır
-Control stays inside the window: remove {X=255,Y=767,Width=144,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Ağaçta Bul
-Control stays inside the window: reveal {X=405,Y=767,Width=118,Height=48} / {Width=1234, Height=987}
-Control stays inside the window: previewFrame {X=1072,Y=671,Width=144,Height=144} / {Width=1234, Height=987}
-Control stays inside the window: scope {X=794,Y=918,Width=155,Height=28} / {Width=1234, Height=987}
-Button text fully fits: Uygula
-Control stays inside the window: apply {X=961,Y=915,Width=93,Height=48} / {Width=1234, Height=987}
-Button text fully fits: Bitir
-Control stays inside the window: finish {X=1060,Y=915,Width=72,Height=48} / {Width=1234, Height=987}
-Button text fully fits: İptal
-Control stays inside the window: cancel {X=1138,Y=915,Width=76,Height=48} / {Width=1234, Height=987}
-Preview frame remains square when font size changes.
-Button text fully fits: Parçaları Tara
-Control stays inside the window: scan {X=20,Y=24,Width=136,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Tek Kalem Montajlar
-Control stays inside the window: assemblies {X=162,Y=24,Width=185,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Otomatik Layer Atama
-Control stays inside the window: auto {X=353,Y=24,Width=198,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Sıfırla
-Control stays inside the window: reset {X=557,Y=24,Width=83,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: settings {X=984,Y=24,Width=41,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Seçilenleri Temizle
-Control stays inside the window: clearChecks {X=852,Y=143,Width=170,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: grid {X=223,Y=207,Width=799,Height=258} / {Width=1045, Height=841}
-Control stays inside the window: target {X=124,Y=536,Width=733,Height=28} / {Width=1045, Height=841}
-Control stays inside the window: colors {X=124,Y=576,Width=165,Height=36} / {Width=1045, Height=841}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=295,Y=576,Width=165,Height=28} / {Width=1045, Height=841}
-Button text fully fits: Layer'a Ekle
-Control stays inside the window: add {X=124,Y=621,Width=125,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Atamayı Kaldır
-Control stays inside the window: remove {X=255,Y=621,Width=144,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Ağaçta Bul
-Control stays inside the window: reveal {X=405,Y=621,Width=118,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: previewFrame {X=883,Y=525,Width=144,Height=144} / {Width=1045, Height=841}
-Control stays inside the window: scope {X=605,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
-Button text fully fits: Uygula
-Control stays inside the window: apply {X=772,Y=769,Width=93,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Bitir
-Control stays inside the window: finish {X=871,Y=769,Width=72,Height=48} / {Width=1045, Height=841}
-Button text fully fits: İptal
-Control stays inside the window: cancel {X=949,Y=769,Width=76,Height=48} / {Width=1045, Height=841}
-The main window stays open while applying.
-Busy control disabled: scan
-Busy control disabled: assemblies
-Busy control disabled: auto
-Busy control disabled: reset
-Busy control disabled: settings
-Busy control disabled: grid
-Busy control disabled: groups
-Busy control disabled: target
-Busy control disabled: colors
-Busy control disabled: lines
-Busy control disabled: scope
-Busy control disabled: apply
-Busy control disabled: cancel
-Busy control disabled: finish
-Busy control disabled: add
-Busy control disabled: remove
-Busy control disabled: reveal
-Reset cannot change the plan while busy.
-Closing the window is blocked while applying.
-Current component, view and target are reported before the native curve read.
-Progress file is readable while the operation is still running.
-Elapsed label uses measured elapsed time.
-A delayed progress update says waiting, rather than claiming a failure.
-Button text fully fits: Parçaları Tara
-Control stays inside the window: scan {X=20,Y=24,Width=136,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Tek Kalem Montajlar
-Control stays inside the window: assemblies {X=162,Y=24,Width=185,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Otomatik Layer Atama
-Control stays inside the window: auto {X=353,Y=24,Width=198,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Sıfırla
-Control stays inside the window: reset {X=557,Y=24,Width=83,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: settings {X=984,Y=24,Width=41,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Seçilenleri Temizle
-Control stays inside the window: clearChecks {X=852,Y=143,Width=170,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: grid {X=223,Y=207,Width=799,Height=86} / {Width=1045, Height=841}
-Control stays inside the window: target {X=124,Y=364,Width=733,Height=28} / {Width=1045, Height=841}
-Control stays inside the window: colors {X=124,Y=404,Width=165,Height=36} / {Width=1045, Height=841}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=295,Y=404,Width=165,Height=28} / {Width=1045, Height=841}
-Button text fully fits: Layer'a Ekle
-Control stays inside the window: add {X=124,Y=449,Width=125,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Atamayı Kaldır
-Control stays inside the window: remove {X=255,Y=449,Width=144,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Ağaçta Bul
-Control stays inside the window: reveal {X=405,Y=449,Width=118,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: previewFrame {X=883,Y=353,Width=144,Height=144} / {Width=1045, Height=841}
-Control stays inside the window: scope {X=605,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
-Button text fully fits: Uygula
-Control stays inside the window: apply {X=772,Y=769,Width=93,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Bitir
-Control stays inside the window: finish {X=871,Y=769,Width=72,Height=48} / {Width=1045, Height=841}
-Button text fully fits: İptal
-Control stays inside the window: cancel {X=949,Y=769,Width=76,Height=48} / {Width=1045, Height=841}
-Commit is shown as waiting until Inventor confirms completion.
-The bar completes only after the terminal success update.
-The main window stays locked until the result dialog is acknowledged.
-Cancel stays disabled during the result dialog.
-Result text matches the current application language.
-Window remains open after completion or failure.
-Finish is enabled only after successful Apply, and stays disabled after failure.
-Apply success/failure preserves the plan.
-Restored control: scan
-Restored control: assemblies
-Restored control: auto
-Restored control: settings
-Restored control: apply
-Restored control: cancel
-Restored control: target
-Restored control: colors
-Elapsed time stops after completion.
-The main window stays open while applying.
-Busy control disabled: scan
-Busy control disabled: assemblies
-Busy control disabled: auto
-Busy control disabled: reset
-Busy control disabled: settings
-Busy control disabled: grid
-Busy control disabled: groups
-Busy control disabled: target
-Busy control disabled: colors
-Busy control disabled: lines
-Busy control disabled: scope
-Busy control disabled: apply
-Busy control disabled: cancel
-Busy control disabled: finish
-Busy control disabled: add
-Busy control disabled: remove
-Busy control disabled: reveal
-Reset cannot change the plan while busy.
-Closing the window is blocked while applying.
-Current component, view and target are reported before the native curve read.
-Progress file is readable while the operation is still running.
-Elapsed label uses measured elapsed time.
-A delayed progress update says waiting, rather than claiming a failure.
-Button text fully fits: Scan Components
-Control stays inside the window: scan {X=20,Y=24,Width=169,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Keep Assemblies Together
-Control stays inside the window: assemblies {X=195,Y=24,Width=226,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Assign Layers Automatically
-Control stays inside the window: auto {X=427,Y=24,Width=234,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Reset
-Control stays inside the window: reset {X=667,Y=24,Width=83,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: settings {X=984,Y=24,Width=41,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Clear Selections
-Control stays inside the window: clearChecks {X=869,Y=143,Width=153,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: grid {X=223,Y=207,Width=799,Height=86} / {Width=1045, Height=841}
-Control stays inside the window: target {X=127,Y=364,Width=730,Height=28} / {Width=1045, Height=841}
-Control stays inside the window: colors {X=127,Y=404,Width=165,Height=36} / {Width=1045, Height=841}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=298,Y=404,Width=165,Height=28} / {Width=1045, Height=841}
-Button text fully fits: Add To Layer
-Control stays inside the window: add {X=127,Y=449,Width=135,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Remove Assignment
-Control stays inside the window: remove {X=268,Y=449,Width=185,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Find In Browser
-Control stays inside the window: reveal {X=459,Y=449,Width=150,Height=48} / {Width=1045, Height=841}
-Control stays inside the window: previewFrame {X=883,Y=353,Width=144,Height=144} / {Width=1045, Height=841}
-Control stays inside the window: scope {X=585,Y=772,Width=155,Height=28} / {Width=1045, Height=841}
-Button text fully fits: Apply
-Control stays inside the window: apply {X=752,Y=769,Width=85,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Finish
-Control stays inside the window: finish {X=843,Y=769,Width=85,Height=48} / {Width=1045, Height=841}
-Button text fully fits: Cancel
-Control stays inside the window: cancel {X=934,Y=769,Width=91,Height=48} / {Width=1045, Height=841}
-The main window stays locked until the result dialog is acknowledged.
-Cancel stays disabled during the result dialog.
-Result text matches the current application language.
-Window remains open after completion or failure.
-Finish is enabled only after successful Apply, and stays disabled after failure.
-Apply success/failure preserves the plan.
-Restored control: scan
-Restored control: assemblies
-Restored control: auto
-Restored control: settings
-Restored control: apply
-Restored control: cancel
-Restored control: target
-Restored control: colors
-Elapsed time stops after completion.
-Both success and failure generate one result notice.
-Language preference persists across reload.
-Finish closes only the add-in window; no document object is needed or saved.
-Managed pending buffer stays bounded by layer count and batch size.
-Batches stay on their target sheet and layer.
-All 35,402 example segments are assigned exactly once, including tail batches.
-Batch scheduler needs 141 native write requests rather than 35,402 individual writes for this controlled three-layer distribution.
-Repeated empty flushes do not repeat native layer writes.
-Native batch failures propagate to the engine transaction; they are not counted as successful or silently skipped.
-Batch capacity one and empty input remain valid.
-Invalid batch capacity is rejected.
-Progress increments by the successful batch size and identifies a batch as a batch.
-Native-call checkpoint is flushed before any segments are assigned.
-Progress snapshots cannot change when later counters advance.
-Visited work and assigned segments have exact independent counts, including parts with no curves.
-Transaction commit is not prematurely reported as success.
-Success is present in the final progress checkpoint.
-A failed UI observer does not interrupt layer work.
-Journal failures are reported without claiming a saved log.
-Journal failure does not prevent progress counters from advancing.
-Disposing an unfinished tracker records failure rather than leaving a misleading running status.
-Checkboxes are the editable first column.
-Family hover name popups are disabled.
-Exact sentence text is preserved.
-Exact clear selections caption.
-Preview shows the last checked family, not the first checked one.
-Batch summary counts families and occurrences.
-Language changes keep checkbox selections.
-Hidden selections are explicitly counted.
-Batch assignment applies to exactly the two checked families, including filtered ones.
-Merely previewed or visible unchecked families are not included in a batch.
-Completed batch clears its checkboxes.
-Clear Selections clears only checkboxes, preserving layer assignments.
-Single-row assignment remains supported without checked boxes.
-Batch removal affects only checked families.
-Reset clears checks, layer plan and name history together.
-Auto assignment still covers every unassigned family and clears finished checkbox selections.
-Button text fully fits: Parçaları Tara
-Control stays inside the window: scan {X=18,Y=18,Width=113,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Tek Kalem Montajlar
-Control stays inside the window: assemblies {X=137,Y=18,Width=152,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Otomatik Layer Atama
-Control stays inside the window: auto {X=295,Y=18,Width=163,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Sıfırla
-Control stays inside the window: reset {X=464,Y=18,Width=70,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: settings {X=1026,Y=18,Width=36,Height=36} / {Width=1080, Height=740}
-Button text fully fits: Seçilenleri Temizle
-Control stays inside the window: clearChecks {X=919,Y=114,Width=140,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: grid {X=196,Y=166,Width=863,Height=276} / {Width=1080, Height=740}
-Control stays inside the window: target {X=103,Y=497,Width=812,Height=23} / {Width=1080, Height=740}
-Control stays inside the window: colors {X=103,Y=529,Width=165,Height=32} / {Width=1080, Height=740}
-Color text height fits the selected item.
-Control stays inside the window: lines {X=274,Y=529,Width=145,Height=23} / {Width=1080, Height=740}
-Button text fully fits: Layer'a Ekle
-Control stays inside the window: add {X=103,Y=562,Width=104,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Atamayı Kaldır
-Control stays inside the window: remove {X=213,Y=562,Width=119,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Ağaçta Bul
-Control stays inside the window: reveal {X=338,Y=562,Width=99,Height=40} / {Width=1080, Height=740}
-Control stays inside the window: previewFrame {X=938,Y=489,Width=126,Height=126} / {Width=1080, Height=740}
-Control stays inside the window: scope {X=678,Y=684,Width=155,Height=23} / {Width=1080, Height=740}
-Button text fully fits: Uygula
-Control stays inside the window: apply {X=844,Y=682,Width=79,Height=40} / {Width=1080, Height=740}
-Button text fully fits: Bitir
-Control stays inside the window: finish {X=929,Y=682,Width=62,Height=40} / {Width=1080, Height=740}
-Button text fully fits: İptal
-Control stays inside the window: cancel {X=997,Y=682,Width=65,Height=40} / {Width=1080, Height=740}
-Synchronizing same-family checkboxes does not steal the last selected preview.
-Assembly selection displays its own thumbnail and original name.
-Checking one assembly still checks every same-family occurrence.
-Assembly hover name popups are disabled.
-Button text fully fits: Tamam
-Control stays inside the window:  {X=701,Y=512,Width=91,Height=40} / {Width=810, Height=570}
-Button text fully fits: İptal
-Control stays inside the window:  {X=620,Y=512,Width=75,Height=40} / {Width=810, Height=570}
-Button text fully fits: Seçilenleri Temizle
-Control stays inside the window:  {X=464,Y=512,Width=150,Height=40} / {Width=810, Height=570}
-Selecting a file wrapper clears the previous assembly preview.
-Control stays inside the window:  {X=120,Y=17,Width=180,Height=23} / {Width=464, Height=180}
-Button text fully fits: Tamam
-Control stays inside the window:  {X=357,Y=122,Width=87,Height=38} / {Width=464, Height=180}
-Button text fully fits: İptal
-Control stays inside the window:  {X=276,Y=122,Width=75,Height=38} / {Width=464, Height=180}
-Button text fully fits: Tamam
-Control stays inside the window:  {X=701,Y=512,Width=91,Height=40} / {Width=810, Height=570}
-Button text fully fits: İptal
-Control stays inside the window:  {X=620,Y=512,Width=75,Height=40} / {Width=810, Height=570}
-Button text fully fits: Seçilenleri Temizle
-Control stays inside the window:  {X=464,Y=512,Width=150,Height=40} / {Width=810, Height=570}
-Control stays inside the window:  {X=163,Y=17,Width=180,Height=23} / {Width=454, Height=180}
-Button text fully fits: OK
-Control stays inside the window:  {X=359,Y=122,Width=75,Height=38} / {Width=454, Height=180}
-Button text fully fits: Cancel
-Control stays inside the window:  {X=270,Y=122,Width=83,Height=38} / {Width=454, Height=180}
-Button text fully fits: OK
-Control stays inside the window:  {X=725,Y=512,Width=67,Height=40} / {Width=810, Height=570}
-Button text fully fits: Cancel
-Control stays inside the window:  {X=632,Y=512,Width=87,Height=40} / {Width=810, Height=570}
-Button text fully fits: Clear Selections
-Control stays inside the window:  {X=490,Y=512,Width=136,Height=40} / {Width=810, Height=570}
-Thumbnail cache reuses one image for the same source model.
-Missing thumbnails are handled and cached without repeated errors.
-Thumbnail errors do not interrupt selection or assignment.
-TR resource: brand
-EN resource: brand
-TR resource: scan
-EN resource: scan
-TR resource: assemblies
-EN resource: assemblies
-TR resource: auto
-EN resource: auto
-TR resource: reset
-EN resource: reset
-TR resource: groupTitle
-EN resource: groupTitle
-TR resource: unassigned
-EN resource: unassigned
-TR resource: all
-EN resource: all
-TR resource: search
-EN resource: search
-TR resource: family
-EN resource: family
-TR resource: scope
-EN resource: scope
-TR resource: count
-EN resource: count
-TR resource: target
-EN resource: target
-TR resource: select
-EN resource: select
-TR resource: add
-EN resource: add
-TR resource: remove
-EN resource: remove
-TR resource: reveal
-EN resource: reveal
-TR resource: properties
-EN resource: properties
-TR resource: shared
-EN resource: shared
-TR resource: preview
-EN resource: preview
-TR resource: checkedSummary
-EN resource: checkedSummary
-TR resource: hiddenChecks
-EN resource: hiddenChecks
-TR resource: batchPlanned
-EN resource: batchPlanned
-TR resource: batchRemoved
-EN resource: batchRemoved
-TR resource: checksCleared
-EN resource: checksCleared
-TR resource: checkHint
-EN resource: checkHint
-TR resource: noPreview
-EN resource: noPreview
-TR resource: allSheets
-EN resource: allSheets
-TR resource: activeSheet
-EN resource: activeSheet
-TR resource: apply
-EN resource: apply
-TR resource: finish
-EN resource: finish
-TR resource: cancel
-EN resource: cancel
-TR resource: ok
-EN resource: ok
-TR resource: elapsed
-EN resource: elapsed
-TR resource: phasePreparing
-EN resource: phasePreparing
-TR resource: phaseLayers
-EN resource: phaseLayers
-TR resource: phaseView
-EN resource: phaseView
-TR resource: phaseReading
-EN resource: phaseReading
-TR resource: phaseAssigning
-EN resource: phaseAssigning
-TR resource: batchPart
-EN resource: batchPart
-TR resource: phaseCommitting
-EN resource: phaseCommitting
-TR resource: phaseRedrawing
-EN resource: phaseRedrawing
-TR resource: phaseRollingBack
-EN resource: phaseRollingBack
-TR resource: phaseCompleted
-EN resource: phaseCompleted
-TR resource: phaseRolledBack
-EN resource: phaseRolledBack
-TR resource: phaseFailed
-EN resource: phaseFailed
-TR resource: progressView
-EN resource: progressView
-TR resource: progressPart
-EN resource: progressPart
-TR resource: progressCounts
-EN resource: progressCounts
-TR resource: progressAge
-EN resource: progressAge
-TR resource: progressWaiting
-EN resource: progressWaiting
-TR resource: progressLog
-EN resource: progressLog
-TR resource: progressLogError
-EN resource: progressLogError
-TR resource: firstScan
-EN resource: firstScan
-TR resource: summary
-EN resource: summary
-TR resource: whole
-EN resource: whole
-TR resource: part
-EN resource: part
-TR resource: notAssigned
-EN resource: notAssigned
-TR resource: selection
-EN resource: selection
-TR resource: includesChildren
-EN resource: includesChildren
-TR resource: ready
-EN resource: ready
-TR resource: scanning
-EN resource: scanning
-TR resource: scanned
-EN resource: scanned
-TR resource: scanNotes
-EN resource: scanNotes
-TR resource: report
-EN resource: report
-TR resource: scopeChanged
-EN resource: scopeChanged
-TR resource: boundariesUpdated
-EN resource: boundariesUpdated
-TR resource: savePreferencesFailed
-EN resource: savePreferencesFailed
-TR resource: reviewFirst
-EN resource: reviewFirst
-TR resource: reselect
-EN resource: reselect
-TR resource: chooseFirst
-EN resource: chooseFirst
-TR resource: planned
-EN resource: planned
-TR resource: removed
-EN resource: removed
-TR resource: autoDone
-EN resource: autoDone
-TR resource: resetDone
-EN resource: resetDone
-TR resource: noBrowserNode
-EN resource: noBrowserNode
-TR resource: browserFound
-EN resource: browserFound
-TR resource: browserMissing
-EN resource: browserMissing
-TR resource: noAssignments
-EN resource: noAssignments
-TR resource: working
-EN resource: working
-TR resource: done
-EN resource: done
-TR resource: failed
-EN resource: failed
-TR resource: result
-EN resource: result
-TR resource: unseen
-EN resource: unseen
-TR resource: saveDrawing
-EN resource: saveDrawing
-TR resource: planKept
-EN resource: planKept
-TR resource: settings
-EN resource: settings
-TR resource: language
-EN resource: language
-TR resource: languageNote
-EN resource: languageNote
-TR resource: settingsSaveFailed
-EN resource: settingsSaveFailed
-TR resource: assemblyHelp
-EN resource: assemblyHelp
-TR resource: clearChecks
-EN resource: clearChecks
-TR resource: assemblyTooltip
-EN resource: assemblyTooltip
-TR resource: autoTip
-EN resource: autoTip
-TR resource: assemblyTip
-EN resource: assemblyTip
-TR resource: scopeTip
-EN resource: scopeTip
-TR resource: selectDrawing
-EN resource: selectDrawing
-TR resource: ribbonButton
-EN resource: ribbonButton
-TR resource: ribbonPanel
-EN resource: ribbonPanel
-TR resource: ribbonTip
-EN resource: ribbonTip
-TR resource: color0
-EN resource: color0
-TR resource: color1
-EN resource: color1
-TR resource: color2
-EN resource: color2
-TR resource: color3
-EN resource: color3
-TR resource: color4
-EN resource: color4
-TR resource: color5
-EN resource: color5
-TR resource: color6
-EN resource: color6
-TR resource: color7
-EN resource: color7
-TR resource: color8
-EN resource: color8
-TR resource: color9
-EN resource: color9
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+BOM rows and geometric occurrence counts remain separate.
+BOM quantities keep their units and grouped instance count; 7000 mm is not 7000 occurrences.
+Revision, stock number and raw source part names survive BOM binding.
+Virtual BOM items are retained as read-only data, not fabricated geometry.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Different flange sizes in different routing groups share the global family layer.
+Selecting one pump row owns both same-family pump assemblies and keeps their internal flanges out of the external flange layer.
+A partially assigned assembly is Mixed and belongs to both assigned and unassigned views.
+An explicit child edit under an assigned machine is rejected without partial plan mutation.
+Removing an inherited child cannot accidentally remove the global external flange rule.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Selecting the root and a child produces one whole-project owner, not overlapping child operations.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Removing the root rule restores the retained lower-level plan.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Execution has one layer owner per leaf.
+Automatic assignment keeps checked equipment whole and covers remaining part families globally.
+Reset forgets layer names and assignment rules.
+Occurrence names distinguish separate native BOM rows that reference the same document.
+Ambiguous BOM-to-occurrence mappings fail instead of silently assigning another part.
+Native-shaped records bind repeated groups, repeated assemblies and grouped pipe instances without unmatched real rows.
+BOM window starts without assignments, layer history or enabled Finish.
+The separate whole-assembly selection button is removed.
+All ten approved BOM columns appear in order, with checkboxes first and Target Layer last.
+Initial tree shows the root and routing assemblies; closed groups do not dump every leaf into a flat list.
+BOM Part Number text is raw source text, not normalized family names.
+Displayed total quantity preserves the source unit text.
+Last checked BOM row controls the large preview.
+Different checked families are assigned together.
+Assigned families disappear from Unassigned across routing groups and sizes.
+Assigned view exists and keeps hierarchy context.
+Unassignable BOM data is visible in All with a disabled checkbox.
+UI assembly assignment covers same-family equipment in another group.
+Hidden checked rows are counted when filtering.
+Language switching preserves BOM checks, draft text and assignment rules.
+Language switching translates UI without rewriting BOM values.
+Button fits: Read BOM
+Control remains in window: scan
+Button fits: Expand All
+Control remains in window: expandAll
+Button fits: Collapse All
+Control remains in window: collapseAll
+Button fits: Assign Layers Automatically
+Control remains in window: auto
+Button fits: Reset
+Control remains in window: reset
+Control remains in window: settings
+Button fits: Clear Selections
+Control remains in window: clearChecks
+Control remains in window: grid
+Control remains in window: target
+Control remains in window: colors
+Control remains in window: lines
+Button fits: Add To Layer
+Control remains in window: add
+Button fits: Remove Assignment
+Control remains in window: remove
+Button fits: Find In Browser
+Control remains in window: reveal
+Control remains in window: scope
+Button fits: Apply
+Control remains in window: apply
+Button fits: Finish
+Control remains in window: finish
+Button fits: Cancel
+Control remains in window: cancel
+Clear Selections does not remove the layer plan.
+Repeated BOM thumbnail requests reuse the cached image.
+The selected preview remains valid while scrolling beyond the thumbnail cache capacity.
+Button fits: BOM Listesini Oku
+Control remains in window: scan
+Button fits: Tümünü Aç
+Control remains in window: expandAll
+Button fits: Tümünü Daralt
+Control remains in window: collapseAll
+Button fits: Otomatik Layer Atama
+Control remains in window: auto
+Button fits: Sıfırla
+Control remains in window: reset
+Control remains in window: settings
+Button fits: Seçilenleri Temizle
+Control remains in window: clearChecks
+Control remains in window: grid
+Control remains in window: target
+Control remains in window: colors
+Control remains in window: lines
+Button fits: Layer'a Ekle
+Control remains in window: add
+Button fits: Atamayı Kaldır
+Control remains in window: remove
+Button fits: Ağaçta Bul
+Control remains in window: reveal
+Control remains in window: scope
+Button fits: Uygula
+Control remains in window: apply
+Button fits: Bitir
+Control remains in window: finish
+Button fits: İptal
+Control remains in window: cancel
+Apply keeps the BOM window open.
+Apply disables scan
+Apply disables auto
+Apply disables reset
+Apply disables expandAll
+Apply disables collapseAll
+Apply disables settings
+Apply disables grid
+Apply disables groups
+Apply disables target
+Apply disables colors
+Apply disables lines
+Apply disables scope
+Apply disables apply
+Apply disables finish
+Apply disables cancel
+Apply disables clearChecks
+Apply disables add
+Apply disables remove
+Apply disables reveal
+BOM plan is translated into valid existing engine groups before Apply.
+Closing is blocked during Apply.
+BOM Apply retains the real elapsed clock.
+Button fits: BOM Listesini Oku
+Control remains in window: scan
+Button fits: Tümünü Aç
+Control remains in window: expandAll
+Button fits: Tümünü Daralt
+Control remains in window: collapseAll
+Button fits: Otomatik Layer Atama
+Control remains in window: auto
+Button fits: Sıfırla
+Control remains in window: reset
+Control remains in window: settings
+Button fits: Seçilenleri Temizle
+Control remains in window: clearChecks
+Control remains in window: grid
+Control remains in window: target
+Control remains in window: colors
+Control remains in window: lines
+Button fits: Layer'a Ekle
+Control remains in window: add
+Button fits: Atamayı Kaldır
+Control remains in window: remove
+Button fits: Ağaçta Bul
+Control remains in window: reveal
+Control remains in window: scope
+Button fits: Uygula
+Control remains in window: apply
+Button fits: Bitir
+Control remains in window: finish
+Button fits: İptal
+Control remains in window: cancel
+Result notice stays modal while controls remain locked.
+BOM results do not claim removed segment verification.
+Success and failure keep the BOM window and its plan.
+Finish activates only after success.
+Controls restore after native result: scan
+Controls restore after native result: auto
+Controls restore after native result: expandAll
+Controls restore after native result: collapseAll
+Controls restore after native result: cancel
+Controls restore after native result: target
+Apply keeps the BOM window open.
+Apply disables scan
+Apply disables auto
+Apply disables reset
+Apply disables expandAll
+Apply disables collapseAll
+Apply disables settings
+Apply disables grid
+Apply disables groups
+Apply disables target
+Apply disables colors
+Apply disables lines
+Apply disables scope
+Apply disables apply
+Apply disables finish
+Apply disables cancel
+Apply disables clearChecks
+Apply disables add
+Apply disables remove
+Apply disables reveal
+BOM plan is translated into valid existing engine groups before Apply.
+Closing is blocked during Apply.
+BOM Apply retains the real elapsed clock.
+Button fits: Read BOM
+Control remains in window: scan
+Button fits: Expand All
+Control remains in window: expandAll
+Button fits: Collapse All
+Control remains in window: collapseAll
+Button fits: Assign Layers Automatically
+Control remains in window: auto
+Button fits: Reset
+Control remains in window: reset
+Control remains in window: settings
+Button fits: Clear Selections
+Control remains in window: clearChecks
+Control remains in window: grid
+Control remains in window: target
+Control remains in window: colors
+Control remains in window: lines
+Button fits: Add To Layer
+Control remains in window: add
+Button fits: Remove Assignment
+Control remains in window: remove
+Button fits: Find In Browser
+Control remains in window: reveal
+Control remains in window: scope
+Button fits: Apply
+Control remains in window: apply
+Button fits: Finish
+Control remains in window: finish
+Button fits: Cancel
+Control remains in window: cancel
+Result notice stays modal while controls remain locked.
+BOM results do not claim removed segment verification.
+Success and failure keep the BOM window and its plan.
+Finish activates only after success.
+Controls restore after native result: scan
+Controls restore after native result: auto
+Controls restore after native result: expandAll
+Controls restore after native result: collapseAll
+Controls restore after native result: cancel
+Controls restore after native result: target
+Both success and failure emit one result notice.
+Reset clears names and rules and returns to Unassigned instead of leaving an empty assigned filter.
+Finish closes only the add-in window without requiring or saving a document.
+5,094 native-shaped sibling rows bind and auto-plan without missing geometry or dropped families.
+Large flat BOM keeps all rows available through normal grid scrolling.
+Thumbnails load only for visible rows, not all 5,094 items.
+Button fits: BOM Listesini Oku
+Control remains in window: scan
+Button fits: Tümünü Aç
+Control remains in window: expandAll
+Button fits: Tümünü Daralt
+Control remains in window: collapseAll
+Button fits: Otomatik Layer Atama
+Control remains in window: auto
+Button fits: Sıfırla
+Control remains in window: reset
+Control remains in window: settings
+Button fits: Seçilenleri Temizle
+Control remains in window: clearChecks
+Control remains in window: grid
+Control remains in window: target
+Control remains in window: colors
+Control remains in window: lines
+Button fits: Layer'a Ekle
+Control remains in window: add
+Button fits: Atamayı Kaldır
+Control remains in window: remove
+Button fits: Ağaçta Bul
+Control remains in window: reveal
+Control remains in window: scope
+Button fits: Uygula
+Control remains in window: apply
+Button fits: Bitir
+Control remains in window: finish
+Button fits: İptal
+Control remains in window: cancel
+One native parent BOM row spanning two assembly instances maps its child row to both local occurrence paths.
+TR resource brand
+EN resource brand
+TR resource scan
+EN resource scan
+TR resource assemblies
+EN resource assemblies
+TR resource auto
+EN resource auto
+TR resource reset
+EN resource reset
+TR resource groupTitle
+EN resource groupTitle
+TR resource unassigned
+EN resource unassigned
+TR resource all
+EN resource all
+TR resource assigned
+EN resource assigned
+TR resource mixed
+EN resource mixed
+TR resource expandAll
+EN resource expandAll
+TR resource collapseAll
+EN resource collapseAll
+TR resource noBom
+EN resource noBom
+TR resource bomStateMismatch
+EN resource bomStateMismatch
+TR resource unmappedBom
+EN resource unmappedBom
+TR resource ambiguousBom
+EN resource ambiguousBom
+TR resource parentOwns
+EN resource parentOwns
+TR resource bomReady
+EN resource bomReady
+TR resource bomSummary
+EN resource bomSummary
+TR resource bomAssembly
+EN resource bomAssembly
+TR resource bomChecked
+EN resource bomChecked
+TR resource bomHidden
+EN resource bomHidden
+TR resource bomNoGeometry
+EN resource bomNoGeometry
+TR resource search
+EN resource search
+TR resource family
+EN resource family
+TR resource scope
+EN resource scope
+TR resource count
+EN resource count
+TR resource target
+EN resource target
+TR resource select
+EN resource select
+TR resource add
+EN resource add
+TR resource remove
+EN resource remove
+TR resource reveal
+EN resource reveal
+TR resource properties
+EN resource properties
+TR resource shared
+EN resource shared
+TR resource preview
+EN resource preview
+TR resource checkedSummary
+EN resource checkedSummary
+TR resource hiddenChecks
+EN resource hiddenChecks
+TR resource batchPlanned
+EN resource batchPlanned
+TR resource batchRemoved
+EN resource batchRemoved
+TR resource checksCleared
+EN resource checksCleared
+TR resource checkHint
+EN resource checkHint
+TR resource noPreview
+EN resource noPreview
+TR resource allSheets
+EN resource allSheets
+TR resource activeSheet
+EN resource activeSheet
+TR resource apply
+EN resource apply
+TR resource finish
+EN resource finish
+TR resource cancel
+EN resource cancel
+TR resource ok
+EN resource ok
+TR resource elapsed
+EN resource elapsed
+TR resource phasePreparing
+EN resource phasePreparing
+TR resource phaseLayers
+EN resource phaseLayers
+TR resource phaseView
+EN resource phaseView
+TR resource phaseReading
+EN resource phaseReading
+TR resource phaseAssigning
+EN resource phaseAssigning
+TR resource batchPart
+EN resource batchPart
+TR resource phaseCommitting
+EN resource phaseCommitting
+TR resource phaseRedrawing
+EN resource phaseRedrawing
+TR resource phaseRollingBack
+EN resource phaseRollingBack
+TR resource phaseCompleted
+EN resource phaseCompleted
+TR resource phaseRolledBack
+EN resource phaseRolledBack
+TR resource phaseFailed
+EN resource phaseFailed
+TR resource progressView
+EN resource progressView
+TR resource progressPart
+EN resource progressPart
+TR resource progressCounts
+EN resource progressCounts
+TR resource progressAge
+EN resource progressAge
+TR resource progressWaiting
+EN resource progressWaiting
+TR resource progressLog
+EN resource progressLog
+TR resource progressLogError
+EN resource progressLogError
+TR resource firstScan
+EN resource firstScan
+TR resource summary
+EN resource summary
+TR resource whole
+EN resource whole
+TR resource part
+EN resource part
+TR resource notAssigned
+EN resource notAssigned
+TR resource selection
+EN resource selection
+TR resource includesChildren
+EN resource includesChildren
+TR resource ready
+EN resource ready
+TR resource scanning
+EN resource scanning
+TR resource scanned
+EN resource scanned
+TR resource scanNotes
+EN resource scanNotes
+TR resource report
+EN resource report
+TR resource scopeChanged
+EN resource scopeChanged
+TR resource boundariesUpdated
+EN resource boundariesUpdated
+TR resource savePreferencesFailed
+EN resource savePreferencesFailed
+TR resource reviewFirst
+EN resource reviewFirst
+TR resource reselect
+EN resource reselect
+TR resource chooseFirst
+EN resource chooseFirst
+TR resource planned
+EN resource planned
+TR resource removed
+EN resource removed
+TR resource autoDone
+EN resource autoDone
+TR resource resetDone
+EN resource resetDone
+TR resource noBrowserNode
+EN resource noBrowserNode
+TR resource browserFound
+EN resource browserFound
+TR resource browserMissing
+EN resource browserMissing
+TR resource noAssignments
+EN resource noAssignments
+TR resource working
+EN resource working
+TR resource done
+EN resource done
+TR resource failed
+EN resource failed
+TR resource result
+EN resource result
+TR resource unseen
+EN resource unseen
+TR resource saveDrawing
+EN resource saveDrawing
+TR resource planKept
+EN resource planKept
+TR resource settings
+EN resource settings
+TR resource language
+EN resource language
+TR resource languageNote
+EN resource languageNote
+TR resource settingsSaveFailed
+EN resource settingsSaveFailed
+TR resource assemblyHelp
+EN resource assemblyHelp
+TR resource clearChecks
+EN resource clearChecks
+TR resource assemblyTooltip
+EN resource assemblyTooltip
+TR resource autoTip
+EN resource autoTip
+TR resource assemblyTip
+EN resource assemblyTip
+TR resource scopeTip
+EN resource scopeTip
+TR resource selectDrawing
+EN resource selectDrawing
+TR resource ribbonButton
+EN resource ribbonButton
+TR resource ribbonPanel
+EN resource ribbonPanel
+TR resource ribbonTip
+EN resource ribbonTip
+TR resource color0
+EN resource color0
+TR resource color1
+EN resource color1
+TR resource color2
+EN resource color2
+TR resource color3
+EN resource color3
+TR resource color4
+EN resource color4
+TR resource color5
+EN resource color5
+TR resource color6
+EN resource color6
+TR resource color7
+EN resource color7
+TR resource color8
+EN resource color8
+TR resource color9
+EN resource color9

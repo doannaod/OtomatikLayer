@@ -34,7 +34,7 @@ namespace OtomatikLayer {
   public bool IsAssembly;
   public Inventor.ComponentOccurrence Occurrence;
   public Inventor.Document ModelDocument;
-  public string ModelKey="";
+  public string ModelKey="",OccurrenceName="";
   public PartNode Parent;
   public readonly List<PartNode> Children=new List<PartNode>();
   public IEnumerable<PartNode> Leaves() {

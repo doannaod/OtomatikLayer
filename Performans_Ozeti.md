@@ -1,3 +1,7 @@
+﻿# 1.5.0 notu
+
+BOM ana ekranı yenilendi; 1.4.0 toplu çizim atama metodu aynen korundu. 1.5.0 gerçek Inventor hızı henüz ölçülmedi. Aşağıdaki değerler eski 1.3.0 çalışmasına aittir; yeni sürümün süresi değildir.
+
 # 1.3.0 gerçek çalışma raporu ve 1.4.0 değişikliği
 
 Kaynak: Layer_20261022_175222_721.txt ve Progress_20261022_173402_550_a7a34d83.txt.

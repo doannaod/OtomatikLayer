@@ -1,71 +1,92 @@
-# Otomatik Layer 1.4.0 — Inventor 2027
+# Otomatik Layer 1.5.0 — Inventor 2027
 
-## Kurulum ve güncelleme
+## Bu sürüm
 
-1. Mevcut atama işleminiz tamamlandıysa sonucu kaydedin; çalışan işlemi güncelleme için kesmeyin.
-2. Inventor'u kapatın.
-3. ZIP'in tamamını klasöre çıkarıp **Kur.cmd** çalıştırın. Yönetici yetkisi gerekmez.
-4. Inventor 2027'de IDW/DWG çiziminizi açın. **Otomatik Layer → Layer Ata** düğmesini kullanın. İngilizce seçiliyse **Automatic Layer → Assign Layers** görünür.
-5. Pencere başlığında **v1.4.0** bulunmalıdır. Kurulum önceki eklentiyi yerel yedeklere taşır; çizimlerinize ve tek kalem montaj tercihlerinize dokunmaz.
+Ana ekran, kaynak montajın gerçek **Model Data BOM** satırlarını okuyan açılır bir tabloya dönüştürüldü. Ayrı **Tek Kalem Montajlar** seçme adımı yoktur. Montajı veya parçayı aynı tabloda seçersiniz.
 
-Sekme görünmüyorsa Tools → Add-Ins altında Otomatik Layer için Loaded ve Load Automatically durumunu kontrol edin. Kullanıcı kurulumu `%APPDATA%\Autodesk\Inventor 2027\Addins\OtomatikLayer` klasöründedir. DLL ve .addin birlikte bulunmalıdır. Kaldırmak için Inventor kapalıyken Kaldir.cmd kullanılır.
+Sütunlar: **☐, Part Number, Thumbnail, BOM Structure, Unit QTY, QTY, Stock Number, Description, REV, Hedef Layer**.
 
-## 1.4.0 değişiklikleri
+Tablo verileri Inventor BOMRows/ChildRows ve ilgili model özelliklerinden okunur. Küçük resimler BOMRow.Thumbnail üzerinden, bulunamazsa modelin kayıtlı Thumbnail değerinden alınır. Parça adları tabloya normalleştirilmeden yazılır. Satırları gruplarken kullanılan ad ailesi kuralı arka planda korunur.
 
-- Çizgi başına ayrı Layer setter yerine aynı görünüşte, aynı hedef layer'a gidecek çizgiler **en fazla 256'lık gruplarla** Sheet.ChangeLayer üzerinden atanır. Farklı sayfaların nesneleri karıştırılmaz.
-- Çizgi layer'larının atama sırasında tekrar okunması ve sondaki ayrı doğrulama turu kaldırıldı. Başarı mesajı **layer atandı** der; **doğrulandı** demez. Son kontrol aşaması ve sayacı yoktur.
-- Bir API atama çağrısı hata verirse mevcut transaction geri alınır. Hata sessizce geçilmez ve başarılı sayılmaz. Ayrı doğrulama turu olmadığı için bir API çağrısının hata vermeden yanlış sonuç üretmesi ayrıca aranmaz.
-- Sonda tutulan bütün segment referanslarının listesi kaldırıldı. Yalnız henüz yazılmamış, layer başına en fazla 256 segment tamponda tutulur.
-- **Bitir** düğmesi eklendi. Başlangıçta ve işlem sırasında gri kalır. Başarı mesajına Tamam dedikten sonra aktif olur; yalnız eklenti penceresini kapatır. Çizimi kaydetmez ve teknik resmi kapatmaz. Başarısız işlemden sonra aktif olmaz.
-- Inventor işlemini kapatma ve ekranı yenileme aşamaları uzun API çağrılarından önce ekrana yansıtılır. Atama sayısı doldu diye işlem bitmiş sayılmaz.
-- Rapora çizgileri alma, geçersiz kılmaları temizleme, nesne koleksiyonu hazırlama, toplu yazma, transaction kapatma ve ekran yenileme süreleri eklendi. Diğer süre; enumerasyon, arayüz, günlük ve kalan yönetim işlerini içerir.
+Bu, Inventor'un BOM penceresine düğme ekleyen veya onu doğrudan gömen bir eklenti değildir. Gerçek BOM verilerini kullanan kendi tablomuzdur. BOM hücreleri salt okunurdur; modelin Part Number, miktar, Stock Number, açıklama ve revizyon değerleri bu programdan değiştirilmez. Kaynak BOM'un Structured/Parts Only seçenekleri veya aktif model durumu değiştirilmez.
 
-Gerçek 1.3.0 çalışmasının süreleri Performans_Ozeti.md dosyasındadır. 1.4.0 derlenmiş ve dahili kontrollerden geçmiştir; **yeni sürümün gerçek Inventor süresi henüz ölçülmedi**. Çağrı sayısındaki değişiklik, aynı oranda süre kazancı garantisi değildir.
+## Güncelleme
+
+1. Çiziminizi kaydedip Inventor'u kapatın. Çalışan atama işlemini kurulum için kesmeyin.
+2. ZIP'in tamamını klasöre çıkarın ve **Kur.cmd** çalıştırın. Yönetici olarak açmanız gerekmez.
+3. Inventor 2027'de IDW/DWG teknik resmi açın.
+4. **Otomatik Layer → Layer Ata** düğmesini kullanın. Pencere başlığında **v1.5.0** görünmelidir.
+
+İngilizce seçiliyse sekme Automatic Layer, komut Assign Layers olarak görünür. Sekme yoksa Tools → Add-Ins altında Otomatik Layer için Loaded ve Load Automatically durumunu kontrol edin.
+
+Kurulum mevcut eklentiyi `%APPDATA%\Autodesk\Inventor 2027\Addins\OtomatikLayer` altında günceller. Önceki kurulum `%LOCALAPPDATA%\OtomatikLayer\Yedekler` altına taşınır; çizim dosyalarına dokunulmaz. Kaldırmak için Inventor kapalıyken Kaldir.cmd kullanılır.
 
 ## Kullanım
 
-1. **Parçaları Tara** ile seçili sayfa kapsamını tarayın. İlk açılışta layer adı veya atama yüklenmez. Varsayılan kapsam Tüm Sayfalar'dır.
-2. **Tek Kalem Montajlar** ekranında bütün kalması gereken makine, pompa ve vana montajlarını bir kere işaretleyip Tamam deyin. Borulama gruplarını işaretlemeyin. Ana projenin tamamını seçerseniz her şey tek kalem olur. Aynı ailedeki montajlar birlikte işaretlenir. Seçilen öğenin kayıtlı küçük resmi sağ üstte gösterilir.
-3. Ana liste, diğer gruplardaki aynı ad ailesine ait parçaları birleştirir. Makine içindeki flanş makinenin layer'ına gider; dışarıdaki flanş ailesine karışmaz.
-4. Birden çok ailenin kutusunu işaretleyin. Hedef Layer adını yazın veya bu oturumda oluşturulmuş adı seçin. Renk ve çizgi tipini seçip **Layer'a Ekle** deyin. İşaretli aileler birlikte aynı layer planına alınır. Hiç kutu işaretli değilse yalnız seçili satıra uygulanır.
-5. **Otomatik Layer Atama**, arama ve kutu seçimlerini dikkate almadan taranan bütün atanmamış ailelere Layer1, Layer2… verir. Elle verilen atamalar korunur. Varsayılan renk siyah, çizgi tipi Continuous'tur.
-6. **Uygula**, planı çizime yazar. Bütün düğmeler kilitlenir ve pencere açık kalır. Sonuç bildirimi kapanınca kontroller açılır. Başarılı işlemde Bitir ile yalnız pencereyi kapatabilirsiniz.
-7. Çizimi siz kaydedin ve normal DWG dışa aktarma yönteminizle devam edin. Eklenti DWG çeviricisinin layer eşleştirme ayarlarını değiştirmez. AutoCAD'deki layer kalınlıkları ve ByLayer davranışı kendi aktarım/çizim ayarlarınıza bağlıdır.
+1. **BOM Listesini Oku** deyin. IDW/DWG görünüşlerinin kaynak modelleri ve Model Data BOM satırları okunur. Aynı kaynak montajın birden fazla görünüşü varsa BOM listesi görünüş sayısıyla çoğaltılmaz.
+2. Montajın yanındaki **+/−** kutusuyla içini açıp kapatın. Tümünü Aç ve Tümünü Daralt düğmeleri de vardır. Üste ana montajı bütün olarak seçebilmeniz için bir kaynak montaj satırı eklenir; bu satırın QTY değeri bir kaynak montajı temsil eder.
+3. Soldaki kutularla istediğiniz montajları veya parçaları işaretleyin. Son tıklanan öğenin resmi sağ altta da gösterilir.
+4. Alttaki **Hedef Layer** alanına isim yazın veya bu oturumda oluşturduğunuz isimlerden seçin. Renk ve çizgi tipini seçip **Layer'a Ekle** deyin. Bu işlem henüz çizime yazmaz; planı hazırlar. Hiç kutu işaretli değilse yalnız seçili satıra uygulanır.
+5. **Uygula**, planı çizime yazar. Toplu atama motoru 1.4.0'daki gibi aynı görünüş ve layer için en fazla 256 segmentlik gruplar kullanır. Kaldırılan çizgi geri okuma ve son doğrulama turu yeniden eklenmedi.
+6. Sonuç bildirimini Tamam ile kapatın. Başarılı işlemde **Bitir** aktif olur; yalnız eklenti penceresini kapatır. Çizimi kaydetmez ve teknik resmi kapatmaz. Çizimi siz kaydedip normal DWG dışa aktarma yönteminizle devam edin.
 
-## Seçimler, sıfırlama ve görünüm
+Hedef Layer sütunu mevcut planı gösterir; yeni isim yazma ve çoklu atama alttaki Hedef Layer alanı ve Layer'a Ekle ile yapılır. Sütunlar elle genişletilebilir ve yeniden sıralanabilir. Dar pencerede bütün sütunlara yatay kaydırmayla ulaşılır.
 
-- Son tıklanan aile önizlenir. Ana listede resim ailenin ilk kaynak modelinin kayıtlı küçük resmidir; ölçülerin birleşik görüntüsü değildir. Montaj penceresinde tıklanan montajın kendisi gösterilir. Modelde kayıtlı resim yoksa Önizleme Bulunamadı yazılır. Model açılmaz ve yeniden resim üretilmez.
-- Seçilenleri Temizle ana ekranda yalnız çoklu seçim kutularını boşaltır; atamaları silmez. Montaj penceresinde montaj işaretlerini temizler; Tamam ile onaylanır.
-- Kutular arama/filtre değişince korunur. Filtre dışında kalan seçili aile sayısı açıkça belirtilir. Toplu atama/kaldırma veya otomatik atama bitince kutular temizlenir.
-- Atanmayanlar filtresinde atanmış aileler listeden çıkar. Tümü veya layer adı üzerinden yeniden ulaşılır.
-- Atamayı Kaldır, seçili ailelerin ekran planını kaldırır; çizime daha önce yazılmış layer'ları geri taşımaz.
-- Sıfırla, planı, isim geçmişini ve kutuları boşaltır. Çizimdeki layer'ları silmez; tek kalem montaj tercihlerini korur. Yeniden tarama planı temizler. Kapsam değişirse yeniden tarama gerekir.
-- Aynı hedef layer'ı paylaşan ailelerin renk ve çizgi tipi ortaktır. Var olan layer seçilirse onun özellikleri de seçtiğiniz değerlere ayarlanır. Çizgilerin renk/çizgi tipi/kalınlık geçersiz kılmaları temizlenir.
-- Ağaçta Bul, ailenin ilk yerleşimine ait Inventor ağaç düğümünü görünür yapmayı dener. Geometriyi vurgulamaz. Parça adlarında fareyle üzerine gelince tekrar isim kutusu çıkmaz.
-- Dişli düğmesinden Türkçe/English seçilir. Pencere dili hemen, Inventor sekmesinin dili ana pencere kapanınca yenilenir. Model/dosya/layer adları çevrilmez. Dil tercihi hatırlanır; layer isimleri ve atama planı pencere kapanınca hatırlanmaz.
-- İptal işlem başlamadan pencereyi kapatır. İşlem sırasında iptal veya kapatma yapılamaz. Bitir de işlem sürerken kullanılamaz.
+## Montaj ve aile sahipliği
 
-## İsimler ve kapsam
+- Ana montaja layer verirseniz bütün alt yerleşimleri o layer'a gider.
+- Bir makine, pompa veya vana montajına layer verirseniz aynı ailedeki montajlar bütün tutulur; iç parçaları ayrı aile atamalarına karışmaz.
+- Bir flanşa layer vermek, farklı borulama gruplarındaki aynı ad ailesinden flanşları çap farklarından bağımsız birlikte atar. Tablo satırları ölçülerine göre ayrı görünmeye devam eder; hedefleri ortak olur.
+- Bir makinenin içindeki flanş, dışarıdaki flanş ailesinin layer'ından etkilenmez; atanmış üst montajın layer'ı önceliklidir.
+- Atanmış bir üst montajın içindeki parçayı ayrı atamak istiyorsanız önce üst montajın atamasını kaldırın. Program çakışmayı sessizce yok saymaz; hangi üst layer'ın geçerli olduğunu bildirir.
+- Aynı işlemde bir montajı ve altındaki parçaları işaretlerseniz montaj bütün olarak ele alınır; alt parçalar iki defa yazılmaz.
+- BOM Structure yalnız gösterilir. Purchased/Normal gibi yapı değerlerinden ekipman türü veya bütün tutulacak montaj tahmin edilmez.
 
-Gruplama önce modelin Part Number alanını, boşsa dosya adını kullanır. Standart kodlarını koruyarak DN/PN ve ölçü tekrarlarını ayıran mevcut kurallar değişmedi. Ürün kodlarının anlamı tahmin edilmez. Farklı isimli ailelere aynı layer verilerek birlikte kullanılabilir.
+## Otomatik atama
 
-Kaynak IPT/IAM model görünüşlerinin çizgi segmentleri işlenir. Ölçüler, notlar, antet, taramalar ve elle çizilmiş eskizler aile sınıflandırmasına katılmaz. Model ve BOM değiştirilmez. IPN desteklenmez. Eksik model bağlantısında veya çakışan model durumlarında işlem sessizce devam etmez.
+**Bütün kalmasını istediğiniz montajları önce kutularından işaretleyin**, sonra Otomatik Layer Atama deyin. İşaretli montajlara bütün olarak birer otomatik layer verilir. Kalan atanmamış parça aileleri Layer1, Layer2… ile tamamlanır. Arama ve filtre, otomatik atamanın kapsamını daraltmaz. İşaretli montajların dışında önceden atanmış aileler korunur.
 
-## İlerleme ve raporlar
+Bir üst montajı yeni atamak, onun altındaki önceki aile kurallarından önceliklidir. Alt kurallar bellekte tutulur; üst atama kaldırılırsa yeniden geçerli olur. Montaj işaretlemeden otomatik atama yaparsanız montaj içleri de parça aileleri olarak ele alınır; program hangi montajın makine olduğunu isim veya satın alma durumundan tahmin etmez.
 
-İşlenen parça/görünüş sayısı, çizgisi alınan kaynak yerleşimleri sayar. Aynı alt IPT farklı görünüşlerde tekrar sayılır; çizgisi olmayan yerleşimler de dahildir. Atanan çizgi sayısı yalnız başarılı toplu API çağrılarından sonra artar. Taranmış parça sayısı dolduğunda kalan küçük gruplar henüz yazılıyor olabilir. Sonra transaction kapatılır ve ekran yenilenir; başarı ancak bunların sonunda bildirilir.
+## Filtreler ve sıfırlama
 
-Tek bir bloklayan Inventor API çağrısı içinde pencere yenilenemeyebilir. Öncesindeki parça/aşama ilerleme dosyasına yazılır. Son bildirimin gecikmesi tek başına kilitlenme veya hata kanıtı değildir. Çizgi toplamını bulmak için ayrıca bir ön tarama yapılmaz.
+- **Atanmayanlar:** henüz hedefi olmayan satırları gösterir. Atadığınız parçalar ve aynı ailedeki diğer satırlar buradan çıkar.
+- **Atananlar:** en az bir atanmış alt yerleşimi bulunan satırları gösterir.
+- **Tümü:** bütün BOM satırlarını, salt okunur sanal veya eşleşmeyen satırlar dahil gösterir.
+- Soldaki layer adları o layer'a ait satırları gösterir.
+- Hiyerarşiyi kaybetmemek için eşleşen satırların üst montajları bağlam olarak gösterilebilir. Bir montajın alt parçaları farklı layer'lardaysa veya kısmen atanmışsa Hedef Layer **Karma** görünür. Bu, tek bir montaj layer'ı atandığı anlamına gelmez.
+- Arama Part Number, Stock Number, Description ve REV alanlarında çalışır; sonuç yolu açılır.
+- Çoklu seçim kutuları filtre ve daraltma değişince korunur. Gizlenen seçili satır sayısı altta belirtilir. Toplu işlemden sonra kutular temizlenir.
+- **Seçilenleri Temizle** kutuları boşaltır; layer planını kaldırmaz.
+- **Atamayı Kaldır** seçili satırların aile/montaj kurallarını plandan kaldırır. Daha önce çizime yazılmış layer'ları geri taşımaz.
+- **Sıfırla**, layer planını, isim geçmişini ve seçim kutularını temizler; Atanmayanlar görünümüne döner. Çizimdeki layer'ları değiştirmez.
+- Yeniden BOM okuma veya sayfa kapsamı değişikliği planı temizler. Başlangıçta mevcut çizim layer'ları veya eski isimler yüklenmez. Eski sürümün Tek Kalem Montajlar tercihleri dosyada korunur ama bu yeni planı otomatik doldurmaz.
+
+## Miktarlar ve resimler
+
+Unit QTY ve QTY değerleri BOM API'sinin verdiği metinlerdir. Borunun toplam uzunluğu adet gibi yorumlanmaz; örneğin 7000 mm bir miktar/uzunluktur. Bir BOM satırının temsil ettiği gerçek yerleşimler ayrıca çizim bağlantısı için tutulur. Üst montajın altında görünen miktarlar elle üst montaj adediyle çarpılmaz.
+
+Thumbnail sütunundaki resimler yalnız görünür satırlarda okunur ve sınırlı bellekte tutulur; bütün modeller birden açılmaz veya yeniden görüntülenmez. Kaynakta resim yoksa boş küçük resim ve sağ altta Önizleme Bulunamadı gösterilir. Modelde bulunmayan revizyon/açıklama gibi alanlar uydurulmaz.
+
+Sanal veya aktif çizim kaynağında karşılığı bulunmayan BOM satırları Tümü görünümünde salt okunur kalır. Eşleşmeyen gerçek satır sayısı tarama notunda belirtilir. Bir yerleşim birden fazla BOM satırına belirsiz biçimde eşleşirse okuma durur. İlgili model durumları uyuşmuyorsa değiştirilmeden hata açıklanır.
+
+## Korunan işlevler ve sınırlar
+
+Türkçe/English seçimi dişli düğmesindedir. Dosya ve BOM verileri çevrilmez; uygulama yazıları çevrilir. Dil tercihi saklanır; layer atama planı ve isim geçmişi pencere kapanınca hatırlanmaz.
+
+Renkler, çizgi tipi, ortak layer özellikleri, Ağaçta Bul, ilerleme dosyası, süre, hata halinde transaction geri alma ve Bitir davranışı korunmuştur. İşlem sırasında bütün düğmeler kilitlenir. Tek bir uzun Inventor API çağrısında pencere yenilemesi gecikebilir; son ulaşılan aşama ilerleme kaydında bulunur.
+
+Ölçüler, notlar, antet, taramalar ve elle çizilmiş eskizler parça ailelerine dahil edilmez. IPT/IAM kaynakları desteklenir; IPN desteklenmez. Birden çok farklı model durumu aynı kaynak için birlikte işlenmez. Çizim otomatik kaydedilmez. DWG çeviricisinin veya AutoCAD'in layer/plot ayarları değiştirilmez.
+
+**LAS kütüphane içe aktarma bu sürüme eklenmedi; örnek LAS dosyası henüz sağlanmadı.** Layer isimleri mevcut alt açılır listede oluşturulup yeniden seçilir. Inventor'un bütün BOM düzenleme komutları veya özel sütun ayarları klonlanmadı; onaylanan sekiz BOM alanı kullanılır.
+
+## Raporlar ve durum
 
 ```text
-%LOCALAPPDATA%\OtomatikLayer\Raporlar\Layer_*.txt
-%LOCALAPPDATA%\OtomatikLayer\Raporlar\Progress_*.txt
-%LOCALAPPDATA%\OtomatikLayer\MontajTercihleri\
+%LOCALAPPDATA%\OtomatikLayer\Raporlar\
 %LOCALAPPDATA%\OtomatikLayer\Ayarlar.json
 ```
 
-İlerleme dosyası işlem sırasında paylaşımlı okumaya açıktır. Bu dosya çizim yedeği veya kaldığı yerden devam etme dosyası değildir. Raporlar yereldir; internet bağlantısı ve hesap girişi yoktur. Başarı raporu atanan aileleri, segment sayılarını ve süre ölçümlerini içerir.
+Bu paket Inventor 2027 API'sine karşı derlendi. BOM satırı/yerleşim eşleştirmesi, aile/üst montaj önceliği, filtreler, miktar metinleri, büyük liste, çoklu seçim, dil ve işlem durumları dahili kontrollerden geçti. Kontrollü 5.094 satırlık veri kullanıldı; bu gerçek Inventor performans ölçümü değildir. **1.5.0'ın gerçek modelde BOM okuma ve atama işlemi henüz canlı doğrulanmadı.** Paket ekranları Örnek Veriler olarak işaretlenmiş kontrollü arayüz görüntüleridir.
 
-## Teknik kaynak
-
-Toplu atama Autodesk'in [Sheet.ChangeLayer](https://help.autodesk.com/cloudhelp/2027/ENU/Inventor-API/files/Sheet_ChangeLayer.htm) API'sini kullanır; bir koleksiyondaki nesnelerin aynı sayfaya ait olması gerekir. Kaynak kodu Kaynak klasöründedir. Kullanmak için .NET SDK kurulumu gerekmez.
+Kaynak kodu Kaynak klasöründedir. Inventor'un kendi BOM penceresine gömme veya model özelliklerini düzenleme yapılmamıştır.

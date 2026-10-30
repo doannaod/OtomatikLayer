@@ -20,6 +20,7 @@ namespace OtomatikLayer {
   public readonly List<string> Notes=new List<string>();
   public string DrawingName="", InternalName="";
   public bool BoundariesReviewed;
+  public BomCatalog Bom;
   public int Suppressed, Virtual;
  }
  public static class LocalStore {
@@ -89,8 +90,8 @@ namespace OtomatikLayer {
     } else throw new InvalidOperationException(I18n.S("Bu görünüşün kaynağı IPT/IAM değil: ","The source of this view is not IPT/IAM: ")+model.DisplayName+I18n.S(". IPN ve diğer kaynaklar bu sürümde desteklenmiyor.",". IPN and other sources are not supported in this version."));
    }
    if(result.Model.Roots.Count==0)throw new InvalidOperationException(I18n.S("Seçilen sayfalarda okunabilir IPT veya IAM yerleşimi bulunamadı.","No readable IPT or IAM occurrences were found on the selected sheets."));
-   try {result.Model.Atomic.UnionWith(LocalStore.ReadAtomic(drawing));result.BoundariesReviewed=LocalStore.HasAtomic(drawing);}
-   catch(Exception ex){result.Notes.Add(I18n.S("Önceki tek kalem tercihleri okunamadı: ","Could not read previous whole-assembly preferences: ")+ex.Message);}
+   result.BoundariesReviewed=true;
+   result.Bom=BomReader.Read(result);
    result.Model.Rebuild();
    if(!result.Model.AllNodes().Any(n=>n.IsAssembly))result.BoundariesReviewed=true;
    if(result.Suppressed>0)result.Notes.Add(result.Suppressed+I18n.S(" bastırılmış yerleşim atlandı."," suppressed occurrences were skipped."));
@@ -112,7 +113,7 @@ namespace OtomatikLayer {
    string key=model.FullDocumentName;
    if(!labels.TryGetValue(key,out var label)) {
     string name="",description="";
-    try {var p=model.PropertySets["{32853F0F-3444-11D1-9E93-0060B03C1CA6}"];name=Convert.ToString(p["Part Number"].Value);description=Convert.ToString(p["Description"].Value);}catch{}
+    try {var p=model.PropertySets["{32853F0F-3444-11D1-9E93-0060B03C1CA6}"];name=Convert.ToString(p.ItemByPropId[(int)Inv.PropertiesForDesignTrackingPropertiesEnum.kPartNumberDesignTrackingProperties].Value);description=Convert.ToString(p.ItemByPropId[(int)Inv.PropertiesForDesignTrackingPropertiesEnum.kDescriptionDesignTrackingProperties].Value);}catch{}
     if(string.IsNullOrWhiteSpace(name))name=Path.GetFileNameWithoutExtension(model.FullFileName);
     if(string.IsNullOrWhiteSpace(name))name=occurrence?.Name??model.DisplayName;
     label=Tuple.Create(name,description);labels[key]=label;
@@ -121,7 +122,7 @@ namespace OtomatikLayer {
    string family=Names.Family(label.Item1);
    if(string.IsNullOrWhiteSpace(family))family=Names.Family(Path.GetFileNameWithoutExtension(model.FullFileName));
    if(string.IsNullOrWhiteSpace(family))family="ADSIZ "+model.InternalName;
-   return new PartNode{Id=id,SourceId=source,Name=label.Item1,Description=label.Item2,File=model.FullFileName,Parent=parent,Occurrence=occurrence,ModelDocument=model,ModelKey=key,IsAssembly=assembly,FamilyName=family,FamilyKey=(assembly?"A|":"P|")+family};
+   return new PartNode{Id=id,SourceId=source,Name=label.Item1,Description=label.Item2,File=model.FullFileName,Parent=parent,Occurrence=occurrence,OccurrenceName=occurrence?.Name??"",ModelDocument=model,ModelKey=key,IsAssembly=assembly,FamilyName=family,FamilyKey=(assembly?"A|":"P|")+family};
   }
   public ApplyResult Apply(ScanData data,LayerPlan plan,Action<ApplyProgress> progress=null) {
    if(plan.Assignments.Count==0)throw new InvalidOperationException(I18n.S("Henüz layer ataması yapılmadı.","No layers have been assigned yet."));

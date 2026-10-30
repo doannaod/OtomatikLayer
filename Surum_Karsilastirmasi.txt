@@ -1,5 +1,8 @@
-﻿1.3.0 -> 1.4.0
-Model.cs, ThumbnailCache.cs ve Dialogs.cs aynı kaldı. Aile kuralları ve tek kalem sahipliği değişmedi. Atama motorunda toplu kuyruk eklendi; çizgi geri okuma/son doğrulama kaldırıldı. Bitir yalnız pencereyi kapatır.
-58B6FF0DF6B262FC59AB8484D6C6DA05E0D65CA0311FFAC1D740CF716170EC8F  Model.cs
-97C2BC8A7070573D0ACA5538A393EFA2E45FBEE3F42903086DC0C2B59A79A5AF  ThumbnailCache.cs
+﻿1.4.0 -> 1.5.0
+InventorEngine.Apply metodu metin olarak 1.4.0 ile aynıdır. Çizgi doğrulama döngüsü yeniden eklenmedi. Yeni BOM planı önce bu motorun mevcut FamilyGroup/LayerPlan girdilerine çevrilir.
+Yeni kaynaklar: BomReader.cs, BomModel.cs, BomImages.cs. Ana ekranın tablo/seçim akışı değiştirilmiştir. Kaynak iProperties standart sabit property ID değerleriyle okunur.
+Yerel Autodesk.Inventor.Interop.dll ve XML açıklamalarında BOMViews, kModelDataBOMViewType, BOMRows, ChildRows, ComponentDefinitions, ComponentOccurrences, Thumbnail, UnitQuantity ve TotalQuantity doğrulandı.
+Native görüntü gerçek modelde bu sürümle henüz doğrulanmadı.
+B4832D8C566CC4830B404003D6CCBE9FE1EEB92AF606AC2FBF30D72253B41FEC  LayerBatchQueue.cs
+23FC0E781EB37EE74040F355E0B74643ADAFD19A8F637AA2E6FDCE2CDC64CA28  ApplyProgress.cs
 5B034C70EDE8348980FE6BA03FDE711FCBF0186F27BB9898983A9689271F4CEC  Dialogs.cs
