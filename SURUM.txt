@@ -1,6 +1,14 @@
-﻿Otomatik Layer 1.7.0 — Inventor 2027 / Windows x64 / .NET 10
-30 Ekim 2026
+﻿Otomatik Layer 1.7.1 — Inventor 2027 / Windows x64 / .NET 10
+2 Kasım 2026
 
+Düzeltme sürümü. Arayüz ve iş akışı 1.7.0 ile aynıdır.
+
+- Bütün parçalar atandığında veya bitmiş bir çizim tekrar açıldığında liste boş görünmez; filtre kendiliğinden Tümü'ne geçer.
+- Okunamayan thumbnail'ler kalıcı olarak gizlenmez; kısa süre sonra, pencere tekrar öne geldiğinde ve Uygula/DWG aktarımından sonra yeniden okunur.
+- DWG penceresi açıkken ana pencere meşgul durumuna geçmez; thumbnail okuması yalnızca DWG üretimi sırasında durur.
+- DWG aktarımı, kaydet/kapat/aç sonrasında plan, layer'lar ve thumbnail'ler korunur ve düzenleme devam edebilir (gerçek Inventor 2027.1 üzerinde test edildi).
+
+1.7.0 değişiklikleri:
 Kararlılık sürümü. Arayüz ve iş akışı 1.6.4 ile aynıdır.
 
 - Inventor ana iş parçacığındaki Application.DoEvents döngüleri kaldırıldı (yeniden giriş ve donma riski).

@@ -52,7 +52,7 @@ dotnet build Kaynak/OtomatikLayer.csproj -c Release -p:InventorBin="D:\Autodesk\
 
 ## Sürümler
 
-Her sürüm bir git etiketiyle (`v1.0.0` … `v1.7.0`) işaretlidir.
+Her sürüm bir git etiketiyle (`v1.0.0` … `v1.7.1`) işaretlidir.
 - Etiketleri listelemek için: `git tag`
 - Bir sürüme geçmek için: `git checkout v1.6.4`
 - İki sürümü karşılaştırmak için: `git diff v1.6.4 v1.7.0`
@@ -67,6 +67,7 @@ Her sürüm bir git etiketiyle (`v1.0.0` … `v1.7.0`) işaretlidir.
 | 1.5.x | BOM montaj ağacı, filtreler, çizim içinde kalıcı plan |
 | 1.6.x | Çizime özel layer listesi, yeni DWG penceresi, Inventor çeviricisiyle DWG |
 | 1.7.0 | Kararlılık: thumbnail, çok sayfalı çizim, hız ve DWG çizgi tipi düzeltmeleri |
+| 1.7.1 | Liste boş kalmaz; thumbnail'ler DWG aktarımı ve tekrar açma sonrasında da görünür |
 
 ## Sorun giderme
 

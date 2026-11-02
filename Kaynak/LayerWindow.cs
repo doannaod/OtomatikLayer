@@ -126,7 +126,7 @@ namespace OtomatikLayer {
    scope=new ComboBox{Name="scope",Width=155,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(4,5,8,3)};scope.Anchor=AnchorStyles.Left;scope.SelectedIndexChanged+=ScopeChanged;footer.Controls.Add(scope,1,2);
    apply=Btn("apply",ApplyPlan);apply.Enabled=false;footer.Controls.Add(apply,2,2);finish=Btn("finish",(s,e)=>{if(!busy&&completed){DialogResult=DialogResult.OK;Close();}});finish.Enabled=false;footer.Controls.Add(finish,3,2);cancel=Btn("cancel",(s,e)=>{if(!busy){DialogResult=DialogResult.Cancel;Close();}});footer.Controls.Add(cancel,4,2);CancelButton=cancel;root.Controls.Add(footer,0,5);
    interactive.Add(scope);interactive.Add(apply);interactive.Add(finish);interactive.Add(cancel);
-   clock.Tick+=(s,e)=>UpdateElapsed();FormClosing+=(s,e)=>{if(busy||scanning){e.Cancel=true;DialogResult=DialogResult.None;return;}try{SavePlan();if(app!=null)ViewPreferences.Save(this,grid);}catch(Exception ex){e.Cancel=true;DialogResult=DialogResult.None;Error(ex);}};
+   clock.Tick+=(s,e)=>UpdateElapsed();Activated+=(s,e)=>RefreshThumbnails();FormClosing+=(s,e)=>{if(busy||scanning){e.Cancel=true;DialogResult=DialogResult.None;return;}try{SavePlan();if(app!=null)ViewPreferences.Save(this,grid);}catch(Exception ex){e.Cancel=true;DialogResult=DialogResult.None;Error(ex);}};
    target.SizeChanged+=(s,e)=>AlignSearch();search.SizeChanged+=(s,e)=>AlignSearch();root.Layout+=(s,e)=>AlignSearch();editFields.Layout+=(s,e)=>AlignSearch();searchStrip.Layout+=(s,e)=>AlignSearch();I18n.LanguageChanged+=ApplyLanguage;ApplyLanguage();appliedSignature=PlanSignature();
   }
   static FlowLayoutPanel Flow()=>new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=true,Margin=Padding.Empty};
@@ -172,7 +172,7 @@ namespace OtomatikLayer {
     string message=I18n.T("result",result.Members,result.Segments)+(result.Unseen>0?"\n"+I18n.T("unseen",result.Unseen):"")+(result.SkippedViews.Count>0?"\n\n"+I18n.S("Okunamadığı için atlanan görünüşler: ","Views skipped because they could not be read: ")+string.Join(", ",result.SkippedViews.Take(6))+(result.SkippedViews.Count>6?" …":""):"")+(result.FailedReads>0?"\n"+I18n.S("Çizgileri okunamayan parça/görünüş sayısı: ","Part/view combinations whose curves could not be read: ")+result.FailedReads:"")+(result.OverrideCheckStopped?"\n"+I18n.S("Not: Çizim daha önce işlendiği için çizgi renk ayarı kontrolü hız nedeniyle kısaltıldı.","Note: The drawing was processed before, so the curve override check was shortened for speed."):"")+"\n\n"+I18n.T("saveDrawing")+"\n\n"+elapsed.Text+"\n\n"+I18n.T("report")+": "+result.Report+saveWarning;
     Dialogs.Show(this,I18n.T("brand"),message);
    }catch(Exception ex){completed=false;watch.Stop();clock.Stop();UpdateElapsed();SetStatus("failed");Dialogs.Show(this,I18n.T("brand"),ex.Message+"\n\n"+I18n.T("planKept"),true);}
-   finally{thumbnails.Suspended=false;watch.Stop();clock.Stop();UpdateElapsed();SetBusy(false);finish.Enabled=completed;export.Enabled=true;}
+   finally{thumbnails.Suspended=false;watch.Stop();clock.Stop();UpdateElapsed();SetBusy(false);finish.Enabled=completed;export.Enabled=true;RefreshThumbnails();}
   }
   void DrawColor(object sender,DrawItemEventArgs e) {
    e.DrawBackground();if(e.Index<0)return;int h=Math.Max(8,Math.Min(20,e.Bounds.Height-8)),y=e.Bounds.Top+(e.Bounds.Height-h)/2;
@@ -211,6 +211,9 @@ namespace OtomatikLayer {
   void DefaultFilter(){bool before=updating;updating=true;groups.SelectedIndex=0;updating=before;}
   void RefreshList(){if(updating||busy||grid==null)return;updating=true;string previous=Selected?.Id??"";int scroll=grid.FirstDisplayedScrollingRowIndex;
    try{grid.Rows.Clear();if(Data?.Bom!=null){planning.Recalculate(Data.Bom);string filter=FilterId,query=search.Text.Trim();
+     // When nothing is left unassigned (after assigning everything, or when a finished drawing is reopened) the
+     // "Unassigned" filter would show an empty list; switch to "All" so every row stays visible and editable.
+     if(filter=="none"&&query==""&&!Data.Bom.All.Any(e=>e.Assignable&&planning.State(e).Unassigned)){groups.SelectedIndex=2;filter=FilterId;}
      var matches=new Dictionary<string,bool>(StringComparer.OrdinalIgnoreCase);var subMatches=new Dictionary<string,bool>(StringComparer.OrdinalIgnoreCase);
      bool Match(BomEntry entry){var state=planning.State(entry);bool f=filter=="all"||filter=="none"&&state.Unassigned||filter=="assigned"&&state.Assigned||filter.StartsWith("layer:",StringComparison.Ordinal)&&state.Targets.Contains(filter.Substring(6));return f&&(query==""||string.Join(" ",entry.PartNumber,entry.StockNumber,entry.Description,entry.Revision).Contains(query,StringComparison.CurrentCultureIgnoreCase));}
      bool Evaluate(BomEntry entry){bool own=Match(entry),child=false;foreach(var c in entry.Children)child=Evaluate(c)||child;matches[entry.Id]=own;return subMatches[entry.Id]=own||child;}
@@ -230,6 +233,9 @@ namespace OtomatikLayer {
    thumbnails.PinnedId=entry?.Id??"";Bitmap shown=null;try{shown=entry==null?null:thumbnails.Preview(entry);}catch{shown=null;}SetPreview(shown);preview.Visible=preview.Image!=null;previewPlaceholder.Text=I18n.T(entry==null?"select":"noPreview");previewPlaceholder.Visible=preview.Image==null;if(preview.Image==null)previewPlaceholder.BringToFront();else preview.BringToFront();
   }
   void SetPreview(Bitmap image){var old=preview.Image;preview.Image=image;if(old!=null&&!ReferenceEquals(old,image))old.Dispose();}
+  // Runs when the window becomes active again (for example after checking the DWG in AutoCAD) and after Apply
+  // or DWG export: thumbnails that could not be read earlier are retried, and the grid and preview are repainted.
+  void RefreshThumbnails(){if(busy||scanning||grid==null||Data?.Bom==null)return;thumbnails.RetryFailed();grid.Invalidate();if(preview!=null&&preview.Image==null&&Selected!=null)SelectionChanged(false);}
   BomEntry[] Picked()=>Data?.Bom==null?Array.Empty<BomEntry>():Data.Bom.All.Where(e=>checkedFamilies.Contains(e.Id)&&e.Assignable).ToArray();
   BomEntry[] Targets(){var picked=Picked();return picked.Length>0?picked:Selected?.Assignable==true?new[]{Selected}:Array.Empty<BomEntry>();}
   void ClearSelections(object sender,EventArgs e){if(busy||scanning)return;checkedFamilies.Clear();updating=true;try{foreach(DataGridViewRow row in grid.Rows)row.Cells["Pick"].Value=false;}finally{updating=false;}SelectionChanged(false);SetStatus("checksCleared");}
@@ -282,9 +288,12 @@ namespace OtomatikLayer {
   void OpenLibrary(object sender,EventArgs e){if(busy||scanning)return;try{var current=libraryStyles.Values.Concat(Plan.Styles.Values.Where(s=>!libraryStyles.ContainsKey(s.Name)));using(var dialog=new LibraryWindow(current,SetDrawingLibrary)){if(dialog.ShowDialog(this)==DialogResult.OK&&dialog.SelectedLayer!=null){var s=dialog.SelectedLayer;target.Text=s.Name;LoadStyle();SavePlan();}}}catch(Exception ex){Error(ex);}}
 
   bool ConfirmExport()=>MessageBox.Show(this,I18n.S("Çizim AutoCAD'e aktarılacak. Emin misiniz?","The drawing will be exported to AutoCAD. Are you sure?"),I18n.T("export"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
-  void ExportDrawing(object sender,EventArgs e){if(busy||scanning||!ConfirmExport())return;string drawingName=document?.DisplayName??"Drawing";SetBusy(true);thumbnails.Suspended=true;
-   // Single thread: the dialog is an ordinary modal window on Inventor's UI thread and the translator is called directly.
-   try{ExportWindow dialog=null;using(dialog=new ExportWindow(drawingName,(request,_)=>DwgExporter.Export(app,document,request,p=>{try{dialog.ReportProgress(p);}catch{}}))){dialog.ShowDialog(this);}}catch(Exception ex){Error(ex);}finally{thumbnails.Suspended=false;SetBusy(false);}}
+  void ExportDrawing(object sender,EventArgs e){if(busy||scanning||!ConfirmExport())return;RunExport();}
+  // Single thread: the dialog is an ordinary modal window on Inventor's UI thread and the translator is called directly.
+  // The modal dialog already blocks the main window, so the main window is not put into a busy state while the dialog
+  // stays open (for example while the DWG is checked in AutoCAD). Thumbnail reading pauses only during the translator call.
+  void RunExport(){string drawingName=document?.DisplayName??"Drawing";
+   try{ExportWindow dialog=null;using(dialog=new ExportWindow(drawingName,(request,_)=>{thumbnails.Suspended=true;try{return DwgExporter.Export(app,document,request,p=>{try{dialog.ReportProgress(p);}catch{}});}finally{thumbnails.Suspended=false;}})){dialog.ShowDialog(this);}}catch(Exception ex){Error(ex);}finally{thumbnails.Suspended=false;RefreshThumbnails();}}
 
   void Settings(object sender,EventArgs e){if(busy||scanning)return;using(var dialog=new SettingsWindow()){if(dialog.ShowDialog(this)!=DialogResult.OK)return;try{I18n.SetLanguage(dialog.SelectedLanguage);}catch(Exception ex){Dialogs.Show(this,I18n.T("settings"),I18n.T("settingsSaveFailed",ex.Message),true);}}}
   void Error(Exception ex){string text=ex.Message;try{text+="\n\n"+I18n.T("report")+": "+LocalStore.Log(ex.ToString());}catch{}Dialogs.Show(this,I18n.T("brand"),text,true);}

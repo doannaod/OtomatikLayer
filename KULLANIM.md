@@ -1,15 +1,21 @@
-﻿# Otomatik Layer 1.7.0 — Inventor 2027
+﻿# Otomatik Layer 1.7.1 — Inventor 2027
 
 ## Kurulum ve güncelleme
 
 1. Devam eden bir layer ataması veya DWG aktarımı varsa bitmesini bekleyin.
 2. Çiziminizi kaydedin ve Inventor'u kapatın.
 3. ZIP'in tamamını bir klasöre çıkarın ve Kur.cmd dosyasını çalıştırın. Yönetici yetkisi gerekmez.
-4. Inventor 2027'yi açın, bir IDW/DWG çizimi açın ve Otomatik Layer → Layer Ata komutunu kullanın. Pencere başlığında v1.7.0 yazmalıdır.
+4. Inventor 2027'yi açın, bir IDW/DWG çizimi açın ve Otomatik Layer → Layer Ata komutunu kullanın. Pencere başlığında v1.7.1 yazmalıdır.
 
 Kur.cmd, eklentinin başka eklenti klasörlerinde kalmış eski kopyalarını bulur ve yedek klasörüne taşır (%LOCALAPPDATA%\OtomatikLayer\Yedekler). Aynı eklentinin iki kopyası Inventor açılışında çakışmaya yol açabilir.
 
 Yeni kullanıcıda varsayılan dil English'tir; daha önce seçilmiş Türkçe/English tercihi korunur. Dişli düğmesinden değiştirilebilir.
+
+## 1.7.1'de düzeltilenler
+
+- **Boş liste:** Bütün parçalar atandığında liste "Atanmayanlar" filtresinde kalıyor ve tamamen boş görünüyordu. Bu durum hem atama bittiğinde hem de kaydedilip kapatılan çizim tekrar açıldığında oluşuyordu. Artık atanmamış parça kalmadığında liste kendiliğinden **Tümü** filtresine geçer. Bütün satırlar, thumbnail'ler ve layer'lar görünür ve düzenlenebilir kalır.
+- **Thumbnail'lerin kaybolması:** Bir thumbnail bir kez okunamazsa (Inventor meşgulken, ağ sürücüsü yavaşken veya dosya kilitliyken) pencere kapanana kadar bir daha denenmiyordu. Artık okunamayan resimler kısa bir süre sonra tekrar okunur. Pencere tekrar öne geldiğinde (örneğin AutoCAD'den dönünce) ve Uygula ile DWG aktarımından sonra liste ve önizleme yenilenir.
+- **DWG penceresi açıkken:** Ana pencere artık meşgul (bekleme imleci, gri düğmeler) durumuna geçmez. Thumbnail okuması yalnızca DWG dosyası üretilirken kısa süre durur.
 
 ## 1.7.0'da düzeltilenler (özet)
 
