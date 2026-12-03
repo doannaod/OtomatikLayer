@@ -1,5 +1,9 @@
 # Otomatik Layer — Inventor 2027 Eklentisi
 
+> **English:** An add-in for Autodesk Inventor 2027. It puts the parts of a drawing on layers automatically, based on the assembly's BOM, and exports the drawing to DWG with those layers. The interface is available in English.
+>
+> **Download:** [OtomatikLayer.zip](https://github.com/doannaod/OtomatikLayer/releases/latest/download/OtomatikLayer.zip) — unzip it, close Inventor, and run `Kur.cmd`. To uninstall, run `Kaldir.cmd`.
+
 Autodesk Inventor 2027 için bir eklenti. Çizimdeki parçaları montajın BOM listesine göre gruplar, her gruba bir layer atar ve çizimi bu layer'larla DWG olarak dışa aktarır.
 
 - **Platform:** Inventor 2027, Windows x64, .NET 10
