@@ -1,22 +1,22 @@
-﻿Otomatik Layer 1.7.1 — Inventor 2027 / Windows x64 / .NET 10
-2 Kasım 2026
+﻿Otomatik Layer 1.7.1 (Inventor 2027)
 
-Düzeltme sürümü. Arayüz ve iş akışı 1.7.0 ile aynıdır.
+1.7.1
+- Bütün parçalar atandığında liste artık boş görünmüyor.
+- DWG aktarımından ve çizim tekrar açıldıktan sonra küçük resimler görünüyor.
 
-- Bütün parçalar atandığında veya bitmiş bir çizim tekrar açıldığında liste boş görünmez; filtre kendiliğinden Tümü'ne geçer.
-- Okunamayan thumbnail'ler kalıcı olarak gizlenmez; kısa süre sonra, pencere tekrar öne geldiğinde ve Uygula/DWG aktarımından sonra yeniden okunur.
-- DWG penceresi açıkken ana pencere meşgul durumuna geçmez; thumbnail okuması yalnızca DWG üretimi sırasında durur.
-- DWG aktarımı, kaydet/kapat/aç sonrasında plan, layer'lar ve thumbnail'ler korunur ve düzenleme devam edebilir (gerçek Inventor 2027.1 üzerinde test edildi).
+1.7.0
+- Inventor'un donması ve çökmesine yol açan sorunlar giderildi.
+- Çok sayfalı çizimlerde Uygula düzgün çalışıyor.
+- Uygula çok daha hızlı.
+- DWG'de layer çizgi tipleri (kesikli, eksen vb.) korunuyor.
 
-1.7.0 değişiklikleri:
-Kararlılık sürümü. Arayüz ve iş akışı 1.6.4 ile aynıdır.
+1.6
+- Her çizimin kendi layer listesi var.
+- Yeni DWG penceresi.
 
-- Inventor ana iş parçacığındaki Application.DoEvents döngüleri kaldırıldı (yeniden giriş ve donma riski).
-- DWG aktarımı ek iş parçacığı olmadan, normal pencerede yapılır; başarılı aktarımdan sonra geçici dosyalar silinir.
-- Thumbnail'ler önce dosyanın içinden okunur; Inventor'un kendi resim yolları yedektir. GDI sızıntısı giderildi.
-- Çok sayfalı çizimlerde hesaplanmamış görünüşler artık işlemi çökertmez; sayfa etkinleştirilir, okunamayan görünüş/parça atlanıp bildirilir.
-- Layer uygulama iki aşamalıdır: önce okuma (işlem dışında), sonra tek işlemde yazma. Aynı çizime tekrar Uygula çok hızlandı (4.221 çizgide 280 sn yerine 10 sn).
-- DWG ayarları Inventor'un kendi yapılandırmasından başlar; layer çizgi tipleri artık DWG'ye taşınır.
-- Eklenti açılış kodu tamamen korumalıdır; Kur.cmd eski/çift kopyaları devre dışı bırakır.
+1.5
+- BOM montaj ağacı ve filtreler.
+- Layer planı çizimin içinde saklanıyor.
 
-Gerçek Inventor 2027.1 üzerinde test edildi; ayrıntılar TEST_RAPORU.md dosyasında.
+1.0 - 1.4
+- BOM'a göre layer atama, dil seçimi, küçük resimler, toplu atama.

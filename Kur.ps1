@@ -75,7 +75,7 @@ try {
  $exportTemp=Join-Path $env:LOCALAPPDATA 'OtomatikLayer\Export'
  if(Test-Path -LiteralPath $exportTemp){Remove-Item -LiteralPath $exportTemp -Recurse -Force -ErrorAction SilentlyContinue}
  Write-Host ''
- Write-Host 'KURULUM TAMAMLANDI - v1.7.0' -ForegroundColor Green
+ Write-Host 'KURULUM TAMAMLANDI - v1.7.1' -ForegroundColor Green
  Write-Host $destination
  Write-Host ''
  Write-Host '1. Inventor 2027 uygulamasini acin.'
